@@ -1,0 +1,14 @@
+beautifulsoup4>=4.15.0
+chromadb>=1.5.9
+docling>=2.145.0
+nicegui>=4.0.0
+ollama>=0.6.3
+openpyxl>=3.1.5
+pandas>=3.1.0
+python-dotenv>=1.2.4
+requests>=2.34.2
+scikit-learn>=1.9.1
+seleniumbase>=4.56.4
+typesafe-sdk>=0.7.5
+urllib3>=2.8.0
+pywebview>=6.2.1

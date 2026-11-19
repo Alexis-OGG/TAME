@@ -6,8 +6,8 @@ import logging
 import urllib.parse
 import os 
 import sys
-
-
+import json
+from dotenv import load_dotenv
 logger = logging.getLogger(__name__)
 #Mots-clés
 Dico_MSL ={
@@ -62,7 +62,7 @@ Dico_MSL ={
   }
 }
      
-
+load_dotenv()
 def info_MSL(msl):
 
     if "1" in msl :
@@ -150,46 +150,48 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
     payload = {
         "Keywords": mpn,
         "Limit" : 5, 
-        "FilterOptions":{}
+        "FilterOptionsRequest":{"SearchOptions":[]}
     }
     if Actif :
-        payload["FilterOptions"]["LifecycleStatuses"] = ["Active"]
-        payload["FilterOptions"]["SearchOptions"] = ["InStock"]
+        payload["FilterOptionsRequest"]["StatusFilter"] = [{"Id":"Actif"}]
+        payload["FilterOptionsRequest"]["SearchOptions"].append("InStock")
     if Rohs :
-        payload["FilterOptions"]["RohsStatuses"] = ["RoHS Compliant"]
+        payload["FilterOptionsRequest"]["SearchOptions"].append("RohsCompliant")
 
     try:
 
         res = requests.post(url, json=payload, headers=headers)
+        
         if res.status_code in [429,401,403]: 
 
-                return {"Erreur" : "Conexion API échoué"}
+                return {"Erreur" : "Conexion API échouée"}
         data = res.json()
+        
         parts = data.get('Products', [])
         # print(json.dumps(data, indent=2, ensure_ascii=False))        
         if not parts and data.get('ExactMatches'):
             parts = data.get('ExactMatches', [])
         
         if res.status_code == 200 and parts:
-            toutes_offres = []
-            fabricant = ""
-            datasheet = ""
-            status = "Unknown"
-            boitier=""
-            temp_fonc=""
-            Dimensions=""
+            toutes_offres = []  
             for index, prod in enumerate(parts):
+                fabricant = ""
+                datasheet = ""
+                status = "Unknown"
+                boitier=""
+                temp_fonc=""
+                Dimensions=""
                 # On récupère les informations génériques sur le premier composant valide
-                if index == 0:
-                    fabricant = prod.get("Manufacturer", {}).get("Name", "")
-                    datasheet = prod.get("DatasheetUrl", "")
-                    status_dict = prod.get("ProductStatus", {})
-                    status = status_dict.get("Status", "Unknown") if isinstance(status_dict, dict) else "Unknown"
-                # Extraction de toutes les variations (conditionnements) du composant
+                fabricant = prod.get("Manufacturer", {}).get("Name", "")
+                datasheet = prod.get("DatasheetUrl", "")
+                status_dict = prod.get("ProductStatus", {})
+                status = status_dict.get("Status", "Unknown") if isinstance(status_dict, dict) else "Unknown"
                 
                 MSL = info_MSL(prod.get("Classifications","").get("MoistureSensitivityLevel",""))
 
                 touts_conditionnement = []
+
+                #OFFRES
                 for var in prod.get("ProductVariations", []):
                     conditionnement = var.get("PackageType", {}).get("Name", "Inconnu")
                     stock = var.get("QuantityAvailableforPackageType", 0)
@@ -215,6 +217,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
                         moq = 1
                         
                     touts_conditionnement.append({
+                        "Distributeur": "DigiKey",
                         "Conditionnement": conditionnement,
                         "Stock_Disponible": stock,
                         "MOQ": moq,
@@ -238,8 +241,10 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
                         # })
 
                 toutes_offres.append({
-                    "Distributeur": "DigiKey",
                     "REF" : prod.get("ManufacturerProductNumber"),
+                    "fabricant": fabricant,
+                    "datasheet": datasheet,
+                    "status": status,
                     "Description" : prod.get("Description",{}).get("DetailedDescription","") ,
                     "Package" : touts_conditionnement,
                     "Rohs" : prod.get("Classifications","").get("RohsStatus",""),
@@ -252,16 +257,11 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
                     "Floor_life" : MSL.get("Floor Life","")
                 })
 
-            if not( status =="Unknown")   : 
-                return {
-                    "fabricant": fabricant,
-                    "datasheet": datasheet,
-                    "status": status,
+            return {
                     "offres": toutes_offres,
                     "alternatives": [],
                 }
-            else:
-                return {"Erreur" : "Aucun Produits trouvés"}
+        return {"Erreur" : "Aucun produits trouvés"}
     except Exception as e:
         logger.info(f" [Crash Python/Réseau] Erreur sur {mpn} : {e}")
         return {"Erreur" : f"Crash {mpn} : {e}"}
@@ -285,22 +285,22 @@ def query_digikey_sub(mpn,token_digykey):
 
         res = requests.get(url, headers=headers)
         if res.status_code in [429,401,403]: 
-                return {"Status": "Failed","content" : "Conexion API échoué"}
+                return {"Status": "Failed","content" : "Conexion API échouée"}
         data = res.json()
         parts = data.get('ProductSubstitutes', [])
         if res.status_code == 200 and parts!=[]:
-            liste=[]
+            liste:list[str]=[]
+            # print(json.dumps(data, indent=2, ensure_ascii=False))  
             # part.get("SubstituteType","")
             for index, part in enumerate(parts):
                 liste.append(part.get("ManufacturerProductNumber","")) 
             return {"Status": "Success","content":list(set(liste))}
         else:
-            return {"Status": "Failed","content":"Erreur Inconnu"}
+            return {"Status": "Failed","content":"Erreur Inconnue"}
 
     except Exception as e:
         logger.info(f" [Crash Python/Réseau] Erreur sur {mpn} : {e}")
-        return {"Status": "Failed","content" : f"Conexion API échoué : {e}"}
-
+        return {"Status": "Failed","content" : f"Erreur de code : {e}"}
 
 #API MOUSER
 def query_mouser(mpn,Actif,Rohs,Type_Research):
@@ -337,19 +337,18 @@ def query_mouser(mpn,Actif,Rohs,Type_Research):
     #print(payload)
     try:
         res = session_ms.post(url, json=payload, headers={'Content-Type': 'application/json'})
-        # print(json.dumps(res.json(), indent=2, ensure_ascii=False))
+        print(json.dumps(res.json(), indent=2, ensure_ascii=False))
         donnees_json = res.json() or {}
         search_results = donnees_json.get('SearchResults') or {}
         parts = search_results.get('Parts') or []
-        if res.status_code == 200 :
+        if res.status_code == 200 and parts :
             # print(json.dumps(parts, indent=2, ensure_ascii=False))
             toutes_offres = []
-            fabricant = ""
-            datasheet = ""
-            status = "Unknown"
             alternatives = set()
-            Main_info = True #Récupère les Principales infos de l'ensenmble des produits
             for  prod in parts:
+                fabricant = ""
+                datasheet = ""
+                status = "Unknown"
                 boitier=""
                 temp_fonc=""
                 temp_stock=""
@@ -362,12 +361,11 @@ def query_mouser(mpn,Actif,Rohs,Type_Research):
                 if not ManufacturerPartNumber.lower().startswith(mpn.lower()):
                     alternatives.add(ManufacturerPartNumber)
                     continue
-                if Main_info :
-                    fabricant = prod.get("Manufacturer", "")
-                    datasheet = prod.get("DataSheetUrl", "")
-                    status = prod.get("LifecycleStatus", "Unknown") or "Unknown"
-                    spec = prod.get("Description",None)
-                    Main_info = False
+                
+                fabricant = prod.get("Manufacturer", "")
+                datasheet = prod.get("DataSheetUrl", "")
+                status = prod.get("LifecycleStatus", "Unknown") or "Active"
+                spec = prod.get("Description",None)
                 remplacement = prod.get("SuggestedReplacement", "")
                 if remplacement:
                     alternatives.add(remplacement)
@@ -401,47 +399,42 @@ def query_mouser(mpn,Actif,Rohs,Type_Research):
                     except ValueError:
                         continue
                 
-                # # Ajout de l'offre uniquement s'il y a un prix ou du stock
-                if  normalize_status(status) =="Actif" and prod.get("AvailabilityInStock")==None:
-                    toutes_offres.append({
-                        "Distributeur": "Mouser",
-                        "REF" : prod.get("ManufacturerPartNumber"),
-                        "Description" : prod.get("Description"),
-                        "Package": [{
-                            "Conditionnement" : conditionnement,
-                            "Stock_Disponible": stock,
-                            "MOQ": moq,
-                            "Prix": prix_list
-                            }],
-                        "Rohs" : prod.get("ROHSStatus",""),
-                        "Reach" : prod.get("ReachStatus",""),
-                        "Floor_life":"",
-                        "boitier":boitier,
-                        "Dimensions":Dimensions,
-                        "Temp_fonc": temp_fonc,
-                        "Temp_stock" : temp_stock,
-                        "humidity": humidity
-                        
-                    })
-
-
-            if not  ( status == "Unknown"):
-            
-                return {
+                
+                toutes_offres.append({
                     "fabricant": fabricant,
                     "datasheet": datasheet,
                     "status": status,
+                    "REF" : prod.get("ManufacturerPartNumber"),
+                    "Description" : prod.get("Description"),
+                    "Package": [{
+                        "Distributeur": "Mouser",
+                        "Conditionnement" : conditionnement,
+                        "Stock_Disponible": stock,
+                        "MOQ": moq,
+                        "Prix": prix_list
+                        }],
+                    "Rohs" : prod.get("ROHSStatus",""),
+                    "Reach" : prod.get("REACH-SVHC",[""])[0] or "",
+                    "Floor_life":"",
+                    "boitier":boitier,
+                    "Dimensions":Dimensions,
+                    "Temp_fonc": temp_fonc,
+                    "Temp_stock" : temp_stock,
+                    "humidity": humidity
+                    
+                })
+
+
+            return {
                     "offres": toutes_offres,
                     "alternatives": list(alternatives),
-                    
                 }
-            else :
-                return {"Erreur" : "Aucun produits trouvés"}
+            
 
         
         if res.status_code in [429,401,403]: 
 
-            return {"Erreur" : "Conexion API échoué"}
+            return {"Erreur" : "Conexion API échouée"}
         return {"Erreur" : "Aucun produits trouvés"}
         
     except Exception as e:
@@ -490,23 +483,24 @@ def query_farnell(mpn,Actif,Rohs,Type_Research):
             if parts:
                 toutes_offres = []
                 alternatives = set()
-                fabricant = ""
-                datasheet = ""
-                status = "Unknown"
+                
 
-                for index, prod in enumerate(parts):
+                for prod in parts:
+                    fabricant = ""
+                    datasheet = ""
+                    status = "Unknown"
                     ref_farnell = prod.get("translatedManufacturerPartNumber", "")
                     if not ref_farnell.lower().startswith(mpn.lower()):
                         alternatives.add(f"{ref_farnell}")
                         continue
 
-                    if index == 0:
-                        fabricant = prod.get("vendorName", "")
-                        datasheets_list = prod.get("datasheets", [])
-                        if datasheets_list:
-                            datasheet = datasheets_list[0].get("url", "")
-                        
-                        status = prod.get("productStatus", "")or "Unknown"
+                    
+                    fabricant = prod.get("vendorName", "")
+                    datasheets_list = prod.get("datasheets", [])
+                    if datasheets_list:
+                        datasheet = datasheets_list[0].get("url", "")
+                    
+                    status = prod.get("productStatus", "")or "Unknown"
                     
                     conditionnement = prod.get("unitOfMeasure")
                     if prod.get("packaging"):
@@ -527,12 +521,13 @@ def query_farnell(mpn,Actif,Rohs,Type_Research):
                     for param in prod.get("attributes"):
                         valueLabel = param.get("attributeLabel")
                         value = param.get("attributeValue")
-                        if "min" in valueLabel: temp_fonc = value + temp_fonc
                         match valueLabel:
                             case "rohsCompliant":
                                 rohs = value
                             case "Boîtier de condensateur":
                                 boitier=value
+                            case "Température d'utilisation min":
+                                temp_fonc = value +" "+ param.get("attributeUnit","") + temp_fonc
                             case "Température d'utilisation Max.":
                                 temp_fonc = temp_fonc + " to " + value +" "+ param.get("attributeUnit","")
                             case "Largeur du produit":
@@ -566,13 +561,15 @@ def query_farnell(mpn,Actif,Rohs,Type_Research):
                         except (ValueError, TypeError):
                             continue
                             
-                    # # Ajout de l'offre si elle est valide
-                    if  normalize_status(status) =="Actif" :
-                        toutes_offres.append({
-                            "Distributeur": "Farnell",
+
+                    toutes_offres.append({
+                            "fabricant": fabricant,
+                            "datasheet": datasheet,
+                            "status": status,
                             "REF" : ref_farnell,
                             "Description" : prod.get("displayName","") ,
                             "Package" :[{
+                                "Distributeur": "Farnell",
                                 "Conditionnement" : conditionnement,
                                 "Stock_Disponible": stock_dispo,
                                 "MOQ": moq,
@@ -587,22 +584,18 @@ def query_farnell(mpn,Actif,Rohs,Type_Research):
                             "humidity": MSL.get("humidite",""),
                             "Floor_life" : MSL.get("Floor Life","")
                         })
-                if not  ( status == "Unknown"):
-                    return {
-                        "fabricant": fabricant,
-                        "datasheet": datasheet,
-                        "status": status,
+                
+                return {
                         "offres": toutes_offres,
                         "alternatives": list(alternatives),
-                    }
-                else: 
-                    return {"Erreur" : "Aucun Produits trouvés"}
+                }
+                
         elif res.status_code in [429,401,403]: 
-            return {"Erreur" : "Conexion API échoué ou produit non trouvé"}
+            return {"Erreur" : "Conexion API échouée ou produit non trouvé"}
         return {"Erreur" : "Aucun produits trouvés"}
     except Exception as e:
         logger.info(f" [Crash Python/Réseau] Erreur sur {mpn} : {e}")
-        return {"Erreur" : f"Conexion API échoué {e}"}
+        return {"Erreur" : f"Erreur code : {e}"}
 
 def query_future_electronics(mpn, Actif, Rohs, Type_Research):
     # L'endpoint exact dépend de la version de l'API Future Electronics (v1/v2)
@@ -635,11 +628,12 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
             if parts:
                 toutes_offres = []
                 alternatives = set()
-                fabricant = ""
-                datasheet = ""
-                status = "Unknown"
                 
-                for index, prod in enumerate(parts):
+                
+                for prod in parts:
+                    fabricant = ""
+                    datasheet = ""
+                    status = "Unknown"
                     # Mapping des clés spécifiques à Future Electronics
                     ref_future = prod.get("part_id", "").get("mpn","")
                     
@@ -647,8 +641,10 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                         alternatives.add(f"{ref_future}")
                         continue
 
-                    if index == 0:
-                        datasheet = prod.get("documents", [])[0].get("url","")
+                    
+                    verif = prod.get("documents", [{}])
+                    if verif!=[]:
+                        datasheet = verif[0].get("url","")
                     
                     
                     # # Récupération du stock
@@ -676,7 +672,7 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                                 rohs_status = value
                                 continue
                             case "manufacturerName" :
-                                if index==0 : fabricant = value
+                                fabricant = value
                                 continue
                             case "description (en)":
                                 description = value
@@ -693,12 +689,14 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                             continue
                             
                     # Ajout de l'offre si le stock est valide
-                    if normalize_status(status) =="Actif" and conditionnement:
-                        toutes_offres.append({
-                            "Distributeur": "Future Electronics",
+                    toutes_offres.append({
+                            "fabricant": fabricant,
+                            "datasheet": datasheet,
+                            "status": status,
                             "REF": ref_future,
                             "Description" :description, 
                             "Package": [{
+                                "Distributeur": "Future Electronics",
                                 "Conditionnement": conditionnement,
                                 "Stock_Disponible": stock_dispo,
                                 "MOQ": moq,
@@ -714,25 +712,20 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                             "boitier":""
                         })
 
-                if not (status == "Unknown"):
-                    return {
-                        "fabricant": fabricant,
-                        "datasheet": datasheet,
-                        "status": status,
+                
+                return {
                         "offres": toutes_offres,
                         "alternatives": list(alternatives),
                     }
-                else: 
-                    return {"Erreur" : "Aucun Produits trouvés"}
             else:
-                return {"Erreur": f"Aucun Offres disponibles pour le produit {mpn})"}
+                return {"Erreur": f"Aucune produits trouvés)"}
         elif res.status_code in [401, 403, 429,406]: 
             return {"Erreur": f"Connexion API échouée (Erreur {res.status_code})"}
 
 
     except Exception as e:
         logger.info(f" [Crash Python/Réseau] Erreur sur {mpn} chez Future Electronics : {e}")
-        return {"Erreur": f"Connexion API échouée {e}"}
+        return {"Erreur": f"Erreur Code {e}"}
 
 #Normalistion status Produits
 def normalize_status(raw_status):
@@ -745,4 +738,7 @@ def normalize_status(raw_status):
 
 
 if __name__ == "__main__":
-    pass
+    from dotenv import load_dotenv
+    load_dotenv()
+    response = query_mouser("BAS116T,115 NXP",False,True,True)
+    print(json.dumps(response,indent=2,ensure_ascii=False))
