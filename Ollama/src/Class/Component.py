@@ -146,7 +146,7 @@ class Component:
         self.keywords_to_find_equivalent = keywords_to_find_equivalent #Dictionnaire qui contient pour chaque distributeur/Fournisseur des mot-clés de recherche de composant équivalent
         # Offres associées à ce composant (une par conditionnement).
         self.offres=[] #Liste offre associé aux mpn entières
-
+        self.parameters = None
         #Variables IA
         # Chemin local du PDF de la datasheet (None tant qu'elle n'est pas téléchargée).
         self.md_datasheet=None

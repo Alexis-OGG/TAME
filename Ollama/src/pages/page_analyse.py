@@ -65,22 +65,24 @@ def analyse_page():
         
         if st.session_state.text :
             with st.spinner("Analyse du ou des composants recherché(s)...", show_time=True):
-                List_to_analyze = st.session_state.text.strip().split(";") #Séprateur ;
-                wrong_fromat_mpn =[]
-                for elem in List_to_analyze:
-                    if not is_likely_mpn(elem):
-                        wrong_fromat_mpn.append(f"- {elem}")
-            if wrong_fromat_mpn:
-                st.session_state.button = False
-                st.warning(body=f"""Veuillez vérifier le format des éléments suivants : 
+                (st.session_state.Analyse).extract_mpns([str(st.session_state.text)],st.session_state.type_AI)
+                response = {"Status":"Success"}  
+            #   List_to_analyze = st.session_state.text.strip().split(";") #Séprateur ;
+            #     wrong_fromat_mpn =[]
+            #     for elem in List_to_analyze:
+            #         if not is_likely_mpn(elem):
+            #             wrong_fromat_mpn.append(f"- {elem}")
+            # if wrong_fromat_mpn:
+            #     st.session_state.button = False
+#                 st.warning(body=f"""Veuillez vérifier le format des éléments suivants : 
                 
             
-{"\n".join(wrong_fromat_mpn)} 
+# {"\n".join(wrong_fromat_mpn)} 
                 
 
-L'erreur peut venir du séparteur utilisé, ou du format des MPN. Un MPN est composé d'au moins un chiffre et sa taille ne dépasse pas 30 caractères. Si le problème persiste, veuillez le signaler.""")
-            else:
-                response = (st.session_state.Analyse).add_mpn(List_to_analyze)
+# L'erreur peut venir du séparteur utilisé, ou du format des MPN. Un MPN est composé d'au moins un chiffre et sa taille ne dépasse pas 30 caractères. Si le problème persiste, veuillez le signaler.""")
+            # else:
+            #     response = (st.session_state.Analyse).add_mpn(List_to_analyze)
         elif st.session_state.file :
             with st.spinner("Analyse du fichier joint...", show_time=True):
                 response = (st.session_state.Analyse).find_list_mpn_excel(st.session_state.file,st.session_state.type_AI,verifier_annulation)
@@ -158,7 +160,13 @@ L'erreur peut venir du séparteur utilisé, ou du format des MPN. Un MPN est com
                         df_affichage = df.astype(str)
                         st.dataframe(
                             df_affichage, 
-                            width="stretch",)
+                            width="stretch",
+                            column_config={
+                            "Fiche technique": st.column_config.LinkColumn(
+                                "Lien vers le PDF", # Titre affiché pour la colonne
+                                display_text="Ouvrir le document" # Optionnel : remplace la longue URL par ce texte cliquable
+                            )
+                        })
             else:
                 st.warning("Le ou les équivalents n'ont pas été trouvés")
             

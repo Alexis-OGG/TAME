@@ -45,9 +45,9 @@ class Ref(BaseModel):
   line: int|None
 
 class ExtractedPart(BaseModel):
-    manufacturer: str = Field(description="Manufacturer name only, as written in the text. Empty string if absent.")
-    mpn: str = Field(description="Part number only, WITHOUT the manufacturer name. Empty string if absent.")
-    description: str = Field(description="Only if there is no MPN but the text clearly describes a specific component. Otherwise empty string.")
+    manufacturer: str|None = Field(description="Manufacturer name only, as written in the text. Empty string if absent.")
+    mpn: str|None = Field(description="Part number only, WITHOUT the manufacturer name. Empty string if absent.")
+    description: str|None = Field(description="Only if there is no MPN but the text clearly describes a specific component. Otherwise empty string.")
 
 class ExtractedParts(BaseModel):
     parts: list[ExtractedPart] = Field(description="Empty list if no valid component is found.")
@@ -204,24 +204,30 @@ class Analyse:
             for line in strings_list:
                 #Nettoyage caractères inutiles
                 line= re.sub(r'[:;$@}{#¤£&"|`^=+§*_]', ' ', line)
-                words = re.split(r'[\s,]+', line)
+                words = line.split()
                 # Cas 1 : Un seul mot dans la ligne
+                
                 if len(words)==1:
                     extracted_mpns.append(words[0])
-                    continue
+                    strings_list.remove(line)
+                    if strings_list ==[]:
+                        print(self.add_mpn(extracted_mpns))
+                        return {"Status" : "Success", "content" : extracted_mpns}
+                    else:
+                        continue
 
-                # # Cas 2 : on garde les mots qui ressemblent à un MPN ; s'il n'y en a qu'un, c'est lui.
-                # potential_mpns = [w for w in words if is_likely_mpn(w)]    
-                # if len(potential_mpns) == 1:
-                #     extracted_mpns.append(potential_mpns[0])
-                #     continue
-                # Cas 3 : ligne ambiguë (0 ou plusieurs candidats) -> l'IA tranche.
-                print(f"[{line}] -> Délégation à l'IA...")
-                # message= f"""You are an expert in electronic components. 
-                # Analyze the following text and extract the different Manufacturer Part Numbers (MPN) with their Manufacturer name, or description. 
-                # If no valid MPN and no valid description are found, return NOT_FOUND
-                # Text: {line}"""
-                message = f"""Extract electronic components from the text below.
+            # # Cas 2 : on garde les mots qui ressemblent à un MPN ; s'il n'y en a qu'un, c'est lui.
+            # potential_mpns = [w for w in words if is_likely_mpn(w)]    
+            # if len(potential_mpns) == 1:
+            #     extracted_mpns.append(potential_mpns[0])
+            #     continue
+            # Cas 3 : ligne ambiguë (0 ou plusieurs candidats) -> l'IA tranche.
+            print(f"[{strings_list}] -> Délégation à l'IA...")
+            # message= f"""You are an expert in electronic components. 
+            # Analyze the following text and extract the different Manufacturer Part Numbers (MPN) with their Manufacturer name, or description. 
+            # If no valid MPN and no valid description are found, return NOT_FOUND
+            # Text: {line}"""
+            message = f"""Extract electronic components from the text below.
 
 For each component fill:
 - manufacturer: manufacturer name only ("" if not in the text)
@@ -229,7 +235,7 @@ For each component fill:
 - description: ONLY if there is no MPN but the text clearly describes one specific component (type + key values). Otherwise "".
 
 Rules:
-1. One physical component = ONE entry. Never list the same part twice (with and without the manufacturer).
+1. Never list the same part twice (with and without the manufacturer).
 2. A valid MPN is a short code (3-30 chars, no spaces) that identifies a part.
 3. Ignore document/drawing/plan numbers, revision codes (IND 02, REV A), specification or panelization wording, quantities, dates, reference designators (R1, C12).
 4. If nothing valid is found, return {{"parts": []}}.
@@ -240,30 +246,30 @@ Output: {{"parts":[{{"manufacturer":"KEYSTONE","mpn":"3039","description":""}}]}
 Text: SPECIFICATION 1355PCB001 IND 02 PLANS 1355CI001 IND 02 PANNELISATION PAN 511 REMO 019 IND 00
 Output: {{"parts":[]}}
 
-Text: Murata GRM31CD70G107MEA8K
-Output: {{"parts":[{{"manufacturer":"Murata","mpn":"GRM31CD70G107MEA8K","description":""}}]}}
+Text: VISHAY CRCW060320K0FKEA YAGEO RC0603FR-0720KL"
+Output: {{"parts":[{{"manufacturer":"VISHAY","mpn":"CRCW060320K0FKEA","description":""}},{{"manufacturer":"YAGEO","mpn":"RC0603FR-0720KL","description":""}}]}}
 
 Text: Resistor 10k 0603 1%
 Output: {{"parts":[{{"manufacturer":"","mpn":"","description":"Resistor 10k 0603 1%"}}]}}
 
-Text: {line}
+Text: {";".join(strings_list)}
 Output:"""
-                AI_extract_mpc_Agent = Agent_AI(type=type_AI, systemprompt= "You are a strict data extraction assistant. Output JSON only, never explain.",format=ExtractedParts.model_json_schema())
-                response = AI_extract_mpc_Agent.run(message,think=False,fonction_annulation=fonction_annulation)
-                response = ExtractedParts.model_validate_json(response)
-                for elem in response.parts:
-                    if elem.mpn :
-                        keywords = elem.mpn
-                        if elem.manufacturer : keywords = keywords + " " + elem.manufacturer
-                        extracted_mpns.append(keywords)
-                    elif elem.description:
-                        extracted_mpns.append(elem.description)
-                    
-                # extracted_mpns.extend(response.parts)
+            AI_extract_mpc_Agent = Agent_AI(type=type_AI, systemprompt= "You are a strict data extraction assistant. Output JSON only, never explain.",format=ExtractedParts.model_json_schema())
+            response = AI_extract_mpc_Agent.run(message,think=False,fonction_annulation=fonction_annulation)
+            response = ExtractedParts.model_validate_json(response)
+            for elem in response.parts:
+                if elem.mpn :
+                    keywords = elem.mpn
+                    if elem.manufacturer : keywords = keywords + " " + elem.manufacturer
+                    extracted_mpns.append(keywords)
+                elif elem.description:
+                    extracted_mpns.append(elem.description)
+                
+            # extracted_mpns.extend(response.parts)
                 
             # Dédoublonne en conservant l'ordre, puis ajoute à la file d'attente.
-            print(self.add_mpn(list(dict.fromkeys(extracted_mpns))))
-            return {"Status" : "Success", "content" : list(dict.fromkeys(extracted_mpns))}
+            print(self.add_mpn(extracted_mpns))
+            return {"Status" : "Success", "content" : extracted_mpns}
         except Exception as e:
                 return {"Status" : "Failed", "content" : str(e)}
      
@@ -286,7 +292,7 @@ Output:"""
         except :
             return {"Status":"Failed","content" :" Erreur lors de l'ajout"}
 
-    def analyse_components(self,Actif=True,Rohs=True):
+    def analyse_components(self,Actif=False,Rohs=True):
         """Analyse en parallèle (3 threads) tous les MPN de la file d'attente.
 
         Pour chaque MPN, une `Demande` interroge les distributeurs. Les MPN réussis vont
@@ -321,13 +327,12 @@ Output:"""
                     result = future.result()
                     if result["Status"]=="Success":
                         i+=1
-                        print(f"✅ Traité ({i}) : {mpn}",file=sys.stderr)
+                        print(f"✅ Traité ({i}) : {mpn}")
                         self.treated.append(mpn)
                     else:
                         self.liste_mpn_demandes_echoue.append(mpn)
                         print(
                             f" {mpn} : Analyse échoué",
-                            file=sys.stderr
                         )
                     # Conserve le détail des erreurs (par distributeur) pour chaque MPN.
                     errors[mpn] = result["content"]
@@ -465,7 +470,8 @@ Output:"""
 
                 # Feuille Obso_NRND : uniquement pour les composants dont un équivalent a été analysé.
                 if demande.Equiv_treated:
-                    for mpn_equiv in demande.equivalent:
+                    for mpn_equiv_t in demande.equivalent:
+                        mpn_equiv, source = mpn_equiv_t
                         if mpn_equiv.istreated   : 
                             # lignes_obso.append({
                             #     "MPN Obsolète ou NRND": demande.mpn_demande,
@@ -490,16 +496,29 @@ Output:"""
                                     "Equivalent(s) trouvé(s)" : mpn_equiv.mpn_demande,
                                     "Remplace": demande.mpn_demande,
                                     "Statut": mpn_equiv.global_status,
+                                    "Source" : source,
                                     "Description" : mpn_equiv.list_mpn_response[0].Description,
                                     "Status Rohs":mpn_equiv.list_mpn_response[0].Rohs,
+                                    "Température de fonctionnement":mpn_equiv.list_mpn_response[0].Temp_fonc,
+                                    "Température de stockage":mpn_equiv.list_mpn_response[0].Temp_stock,
+                                    "Boîtier":mpn_equiv.list_mpn_response[0].boitier,
+                                    "Dimensions":mpn_equiv.list_mpn_response[0].Dimensions,
+                                    "Fiche technique" : mpn_equiv.list_mpn_response[0].Fiche_Technique
                                 })
                             else:
                                  lignes_obso.append({
                                     "Equivalent(s) trouvé(s)" : mpn_equiv.mpn_demande,
                                     "Remplace": demande.mpn_demande,
                                     "Statut": mpn_equiv.global_status,
+                                    "Source" : source,
                                     "Description" : None,
                                     "Status Rohs":None,
+                                    "Température de fonctionnement":None,
+                                    "Température de stockage":None,
+                                    "Boîtier":None,
+                                    "Dimensions":None,
+                                    "Fiche technique" :None
+
                                 })
         
         # Tableau des métadonnées (propriété / valeur).
@@ -623,6 +642,7 @@ Output:"""
                 # Largeurs de colonnes sur-mesure
                 for col_letter, width in largueurs.items():
                     worksheet_offres.column_dimensions[col_letter].width = width[0]
+                worksheet_offres.auto_filter.ref =worksheet_offres.dimensions
             # === Feuille « Technique » ===
             if lignes_excel_technique:
                 df_technique = pd.DataFrame(lignes_excel_technique)
@@ -696,6 +716,7 @@ Output:"""
                 # Largeurs de colonnes sur-mesure
                 for col_letter, width in largueurs.items():
                     worksheet_technique.column_dimensions[col_letter].width = width[1]
+                worksheet_technique.auto_filter.ref =worksheet_technique.dimensions
             # === Feuille « Obso_NRND » ===
             if lignes_obso:
                 df_obso = pd.DataFrame(lignes_obso)
@@ -751,6 +772,8 @@ Output:"""
                 for col_letter, width in largueurs.items():
                     # NOTE : devrait probablement être worksheet_obso (voir la docstring).
                     worksheet_obso.column_dimensions[col_letter].width = width[2]
+                worksheet_obso.auto_filter.ref =worksheet_obso.dimensions
+
 
         # processed_data = output.getvalue()
         # processed_data = base64.b64encode(processed_data).decode('utf-8')
@@ -822,7 +845,10 @@ Output:"""
 # Test manuel : analyse d'un MPN d'exemple (l'export Excel et l'archivage pickle sont commentés plus bas).
 if __name__=="__main__":
     test = Analyse()
-    test.extract_mpns(["KEYSTONE  3039"],True)
+    test.extract_mpns(["KEYSTONE 3039","RENATA  CR2477N ","AVX  06033C104KAT2A","SDR08540M3-01 TDK","NXP  BAS116T,115 ON SEMICONDUCTOR  BAS116TT1G","INTERNATIONAL RECTIFIER  IRLML2502TRPBF",
+"RFDIGITAL RFD21733",
+"MAXIM MAX6778XK+", "BRADY THT-38-727-10", 
+],True)
     mes_metadonnees = {
         'Projet': 'Analyse BOM'}
     test.add_metadatas(mes_metadonnees)

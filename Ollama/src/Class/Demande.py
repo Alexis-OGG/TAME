@@ -67,12 +67,13 @@ class Demande:
         """
         self.mpn_demande:str=mpn
         self.list_mpn_response:list[Component]= []
-        self.equivalent:list[Demande]=[]
+        self.equivalent:list[tuple[Demande,str]]=[]
         self.nb_equivalent_ask= None
         self.global_status="Unknown"
         self.istreated:bool=False 
         self.Equiv_treated:bool=False
-        
+        self.productNumber=None
+        self.ParametricFilter=None
 
     def __find_gobal_status(self):
         """Calcule `self.global_status` à partir des statuts des composants trouvés.
@@ -92,7 +93,7 @@ class Demande:
         """Retourne la liste des MPN Equvalents à la demande"""
         liste=[]
         for demande in self.equivalent:
-            liste.append(demande.mpn_demande)
+            liste.append(demande[0].mpn_demande)
         return liste
     def analyse_mpn(self,token_digykey,Actif=True,Rohs=True,Type_Research=False):
             """Interroge les 4 distributeurs en parallèle et construit les `Component`/`Offre`.
@@ -160,9 +161,15 @@ class Demande:
             valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
             print(json.dumps(valid_results,indent=2,ensure_ascii=False))
             if not valid_results:
+                target_component=Component(mpn="Aucun")
+                self.list_mpn_response.append(target_component)
                 return {
                     "Status": "Failed", "content" :erreurs,
                 }
+            #Récupération PN si Digikey
+            PN_sub= valid_results.get("DigiKey",None)
+            if PN_sub :
+                self.productNumber = PN_sub.get("PN",None)
             
             # Regroupement de toutes les offres
             toutes_offres = []
@@ -174,7 +181,7 @@ class Demande:
                                 toutes_alternatives.add(alt)
             # Chaque alternative devient une `Demande` à analyser plus tard (cf. find_and_analyse_equiv).
             for comp in list(toutes_alternatives):
-                if comp != self.mpn_demande : self.equivalent.append(Demande(comp))
+                if comp != self.mpn_demande : self.equivalent.append((Demande(comp),"Alternative Distributeur"))
 
             # Pour chaque offre : valeurs vides ("") si l'information est absente, puis fusion dans un Component.
             # NOTE : pour Reach, une valeur contenant "Non" est ignorée (traitée comme absente).
@@ -196,7 +203,7 @@ class Demande:
                 Dimensions = chargement if offre["Dimensions"]=="" else offre["Dimensions"]
                 
                 # Cherche si un Component existe déjà pour cette référence distributeur.
-                target_component= next((comp for comp in self.list_mpn_response if comp.mpn == ref_dist), None)
+                target_component= next((comp for comp in self.list_mpn_response if comp.mpn == ref_dist and are_same_manufacturer(comp.Fabricant,fabricant)), None)
                 # Composant déjà connu : on complète uniquement les champs encore vides.
                 if target_component :
                     if status==("Obsolète" or "Non Recommandé") or target_component.status == "Autre" : target_component.status = status
@@ -267,26 +274,22 @@ class Demande:
         self.nb_equivalent_ask=nb_max_equiv
         # Premier appel : on récupère les équivalents proposés par DigiKey.
         if len(self.equivalent) < self.nb_equivalent_ask :
-            liste = query_digikey_sub(self.mpn_demande,token_digykey)
+            liste = query_digikey_sub(self.productNumber or self.mpn_demande,token_digykey)
 
             #Ajout de ou des équivalents trouvés par Digikey (fiable)
             if liste["Status"]=="Success":
                 current_mpn_equiv = self.__get_mpn_equiv()
-                print("current_mpn_equiv ->",current_mpn_equiv)
                 for comp in liste["content"]:
-                    if comp not in current_mpn_equiv and len(self.equivalent)<self.nb_equivalent_ask: self.equivalent.append(Demande(comp))
+                    if comp not in current_mpn_equiv and len(self.equivalent)<self.nb_equivalent_ask: self.equivalent.append((Demande(comp),"Alternative Digikey"))
             
-        
+        # Analyse équivalents proposés par les distributeurs.
         nb_analyzed=0
-        # Self.quivalent not empty
-        # Traite les équivalents un par un (voir la note sur les `return` dans la docstring).
         for i in range(min(self.nb_equivalent_ask,len(self.equivalent))):
-            response = self.equivalent[i].analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=Type_Research)
+            print("equiv-> ",self.equivalent[i][0].mpn_demande)
+            response = self.equivalent[i][0].analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=Type_Research)
+            print(response)
             if response["Status"]=="Success" : 
                 nb_analyzed+=1
-
-
-
                 # #=====PARTIE A CHANGER POUR CISTEO 
                 # response = self.equivalent[i].list_mpn_response[0].find_category(type_AI,fonction_annulation)
                 # if response["Status"]=="Success" : 
@@ -298,16 +301,14 @@ class Demande:
                 #         return response
                 # else:
                 #     return response
-                
             else:
                 return response
 
-        if self.nb_equivalent_ask > len(self.equivalent) and self.list_mpn_response and self.list_mpn_response[0].Description != "" :
-            #Recherche équivalents par keywords (Description)
-            print("liste", self.__get_mpn_equiv())
-            print("Description ->",self.list_mpn_response[0].Description)            
+        #Recherche Paramétrique
+        if self.nb_equivalent_ask > len(self.equivalent) and self.ParametricFilter  :
+            #Recherche équivalents par keywords (Description)            
             demande_description = Demande(self.list_mpn_response[0].Description)
-            response = demande_description.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=Type_Research)
+            response = demande_description.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=True)
             if response["Status"]=="Success" : 
                 nombre_restant = self.nb_equivalent_ask- len(self.equivalent)
                 for i in range(min(nombre_restant,len(demande_description.list_mpn_response))):
@@ -315,7 +316,7 @@ class Demande:
                     tempo = Demande(mpn=composant.mpn)
                     tempo.list_mpn_response=[composant]
                     tempo.istreated = True 
-                    self.equivalent.append(tempo)
+                    self.equivalent.append((tempo,"Recherche Paramétrique"))
         #Boucle terminée
         self.Equiv_treated = True
         return {"Status" :"Success","content":f"{nb_analyzed}/{min(self.nb_equivalent_ask,len(self.equivalent))} Equivalents analysé(s)"}
@@ -325,7 +326,7 @@ class Demande:
         """
         liste_temp:list[str]=[]
         for comp in self.equivalent:
-             liste_temp.append(comp.mpn_demande)
+             liste_temp.append(comp[0].mpn_demande)
         return liste_temp
 
     def get_liste_mpn_response(self):
@@ -351,7 +352,10 @@ class Demande:
 
 # Test manuel : analyse d'un MPN d'exemple et affichage du résultat.
 if __name__=="__main__":
-    demande = Demande("BAS116T,115 NXP")
-    print(demande.analyse_mpn(get_digikey_token(),False,True))
-    print(demande.global_status)
+    token = get_digikey_token()
+    demande = Demande("BAS716F")
+    print(demande.analyse_mpn(token,False,True))
+    print(demande.find_and_analyse_equiv(token,False,True,True,False,1))
+    print(demande.equivalent[0][0])
+    # print(demande)
    
