@@ -159,7 +159,7 @@ class Demande:
     
             # On ne garde que les distributeurs qui ont répondu sans erreur.
             valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
-            print(json.dumps(valid_results,indent=2,ensure_ascii=False))
+            # print(json.dumps(valid_results,indent=2,ensure_ascii=False))
             if not valid_results:
                 target_component=Component(mpn="Aucun")
                 self.list_mpn_response.append(target_component)
@@ -274,6 +274,7 @@ class Demande:
         self.nb_equivalent_ask=nb_max_equiv
         # Premier appel : on récupère les équivalents proposés par DigiKey.
         if len(self.equivalent) < self.nb_equivalent_ask :
+            print("Seek : ",self.productNumber or self.mpn_demande)
             liste = query_digikey_sub(self.productNumber or self.mpn_demande,token_digykey)
 
             #Ajout de ou des équivalents trouvés par Digikey (fiable)

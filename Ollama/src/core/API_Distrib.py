@@ -169,7 +169,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
         data = res.json()
         
         parts = data.get('Products', [])
-        print(json.dumps(data, indent=2, ensure_ascii=False))        
+        # print(json.dumps(data, indent=2, ensure_ascii=False))        
         if not parts and data.get('ExactMatches'):
             parts = data.get('ExactMatches', [])
         
@@ -277,8 +277,8 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
         return {"Erreur" : f"Crash {mpn} : {e}"}
 
 def query_digikey_sub(mpn,token_digykey):
-    
-    mpn_encode = urllib.parse.quote(mpn, safe='')
+    keywords = mpn.split()
+    mpn_encode = urllib.parse.quote(keywords[0], safe='')
     if token_digykey == None : return {"Status": "Failed","content" : "Token API échoué OU Erreur réseau"}
     DIGIKEY_CLIENT_ID= os.getenv("DIGIKEY_CLIENT_ID")
     url=f"https://api.digikey.com/products/v4/search/{mpn_encode}/substitutions"
@@ -361,7 +361,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
     #print(payload)
     try:
         res = session_ms.post(url, json=payload, headers={'Content-Type': 'application/json'})
-        print(json.dumps(res.json(), indent=2, ensure_ascii=False))
+        # print(json.dumps(res.json(), indent=2, ensure_ascii=False))
         donnees_json = res.json() or {}
         search_results = donnees_json.get('SearchResults') or {}
         parts = search_results.get('Parts') or []
@@ -773,5 +773,5 @@ def normalize_status(raw_status):
 if __name__ == "__main__":
     from dotenv import load_dotenv
     load_dotenv()
-    response = query_digikey("BAS716F",get_digikey_token(),True,True,False)
+    response = query_digikey_sub("THT-38-727-10 BRADY",get_digikey_token())
     print(json.dumps(response,indent=2,ensure_ascii=False))

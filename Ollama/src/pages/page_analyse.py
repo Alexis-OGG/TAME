@@ -2,6 +2,7 @@ import streamlit as st
 from src.Class.Analyse import Analyse
 import pandas as pd
 from src.core.utils_excel import is_likely_mpn
+from src.core.lecture_excel import lire_excel_sans_fusion, pour_affichage  
 from src.Class.Data import archiver_instance
 import time
 
@@ -146,7 +147,8 @@ def analyse_page():
         
         #Affichage analyse composant NRND/OBSO
         if st.session_state.complete_status_2 :
-            feuilles_excel = pd.read_excel(st.session_state.Analyse.data_excel, sheet_name=None,engine='openpyxl')
+            feuilles_excel = lire_excel_sans_fusion(st.session_state.Analyse.data_excel)
+            # feuilles_excel = pd.read_excel(st.session_state.Analyse.data_excel, sheet_name=None,engine='openpyxl')
             noms_onglets = list(feuilles_excel.keys())
             noms_onglets.remove("Metadata")
             noms_onglets.remove("Technique")
@@ -156,8 +158,7 @@ def analyse_page():
                 for onglet, nom_feuille in zip(onglets, noms_onglets):
                     with onglet:
                         df = feuilles_excel[nom_feuille]
-                        df = df.ffill()
-                        df_affichage = df.astype(str)
+                        df_affichage = pour_affichage(df)
                         st.dataframe(
                             df_affichage, 
                             width="stretch",
@@ -189,15 +190,17 @@ def analyse_page():
         #Affichage donnees brutes composants
         st.divider()
         st.subheader("Données brutes")
-        feuilles_excel = pd.read_excel(st.session_state.Analyse.data_excel, sheet_name=None,engine='openpyxl')
+        feuilles_excel = lire_excel_sans_fusion(st.session_state.Analyse.data_excel)
+        # feuilles_excel = pd.read_excel(st.session_state.Analyse.data_excel, sheet_name=None,engine='openpyxl')
         noms_onglets = list(feuilles_excel.keys())
         noms_onglets.remove("Metadata")
         onglets = st.tabs(noms_onglets)
         for onglet, nom_feuille in zip(onglets, noms_onglets):
             with onglet:
                 df = feuilles_excel[nom_feuille]
-                df = df.ffill()
-                df_affichage = df.astype(str)
+                # df = df.ffill()
+                # df_affichage = df.astype(str)
+                df_affichage = pour_affichage(df)
                 st.dataframe(
                     df_affichage, 
                     width="stretch",
