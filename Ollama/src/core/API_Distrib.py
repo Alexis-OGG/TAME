@@ -135,7 +135,7 @@ def get_digikey_token():
         return None
 
 #API DIGIKEY
-def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
+def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
     url = "https://api.digikey.com/products/v4/search/keyword"
     if token_digykey == None : return {"Erreur" : "Token API échoué OU Erreur réseau"}
     DIGIKEY_CLIENT_ID= os.getenv("DIGIKEY_CLIENT_ID")
@@ -153,6 +153,9 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
         "Limit" : 5, 
         "FilterOptionsRequest":{"SearchOptions":[]}
     }
+    if extras:
+        payload["FilterOptionsRequest"]["ParameterFilterRequest"] = extras
+
     if Actif :
         payload["FilterOptionsRequest"]["StatusFilter"] = [{"Id":"0"}]
         # payload["FilterOptionsRequest"]["SearchOptions"].append("InStock")
@@ -161,7 +164,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
 
     try:
 
-        res = requests.post(url, json=payload, headers=headers)
+        res = session_dk.post(url, json=payload, headers=headers,timeout=20) #or requests
         
         if res.status_code in [429,401,403]: 
 
@@ -177,6 +180,8 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
             toutes_offres = []  
             alternatives = set()
             PN = None
+            CategoryID= None
+            Parameter=[]
             for index, prod in enumerate(parts):
                 fabricant = ""
                 datasheet = ""
@@ -195,9 +200,26 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
                 MSL = info_MSL(prod.get("Classifications","").get("MoistureSensitivityLevel",""))
 
                 touts_conditionnement = []
-                if not ref_digikey.lower().startswith(keywords[0].lower()):
+                if not Type_Research and not ref_digikey.lower().startswith(keywords[0].lower()):
                     alternatives.add(f"{ref_digikey}")
                     continue
+
+                if not CategoryID : 
+                    current = prod.get("Category",{})
+                    while current.get("ChildCategories"):
+                        # Prend la première branche enfant (généralement unique dans la fiche d'un produit)
+                        current = current["ChildCategories"][0]
+                    CategoryID = current.get("CategoryId",None)
+                if not Parameter : 
+                    current = prod.get("Parameters",None)
+                    for param in current:
+                        paramederid= param.get("ParameterId",None)
+                        valueid = param.get("ValueId",None)
+                        if valueid and paramederid:
+                            Parameter.append({
+                                "ParameterId" : paramederid,
+                                "FilterValues" : [{"Id":valueid }]
+                            })
                 #OFFRES
                 for var in prod.get("ProductVariations", []):
                     conditionnement = var.get("PackageType", {}).get("Name", "Inconnu")
@@ -231,7 +253,6 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
                         "MOQ": moq,
                         "Prix": prix_list,
                     })
-
                 for param in prod.get("Parameters"):
                     valueLabel = param.get("ParameterText")
                     value = param.get("ValueText")
@@ -264,13 +285,16 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research):
                     "humidity": MSL.get("humidite",""),
                     "Floor_life" : MSL.get("Floor Life","")
                 })
-
-            return {
-                    "offres": toutes_offres,
-                    "alternatives": list(alternatives),
-                    "filter" : data.get('FilterOptions', {}).get('ParametricFilters', []),
-                    "PN" : PN
-                }
+            if toutes_offres :
+                return {
+                        "offres": toutes_offres,
+                        "alternatives": list(alternatives),
+                        "CategoryID" : CategoryID,
+                        "Parameter": Parameter,
+                        "PN" : PN
+                    }
+            else :
+                return {"Erreur": f"Veuillez vérifier la syntaxe du MPN"}
         return {"Erreur" : "Aucun produits trouvés"}
     except Exception as e:
         logger.info(f" [Crash Python/Réseau] Erreur sur {mpn} : {e}")
@@ -320,12 +344,13 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
     MOUSER_API_KEY= os.getenv("MOUSER_API_KEY")
     keywords = mpn.split()
     if Type_Research :
-        url = f"https://api.mouser.com/api/v2/search/keywordandmanufacturer?apiKey={MOUSER_API_KEY}"
+        url = f"https://api.mouser.com/api/v1/search/keyword?apiKey={MOUSER_API_KEY}"
         Search_Request="SearchByKeywordRequest"
         payload={
             Search_Request: {
                 "keyword": mpn,
                 "records": 5,
+                "searchWithYourSignUpLanguage":"true",
                 "partSearchOptions": "2"
             }
         }
@@ -360,7 +385,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
             payload[Search_Request]["PartSearchOptions"] = "RoHS"
     #print(payload)
     try:
-        res = session_ms.post(url, json=payload, headers={'Content-Type': 'application/json'})
+        res = session_ms.post(url, json=payload, headers={'Content-Type': 'application/json'},timeout=60)
         # print(json.dumps(res.json(), indent=2, ensure_ascii=False))
         donnees_json = res.json() or {}
         search_results = donnees_json.get('SearchResults') or {}
@@ -369,7 +394,11 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
             # print(json.dumps(parts, indent=2, ensure_ascii=False))
             toutes_offres = []
             alternatives = set()
+            all_description = []
             for  prod in parts:
+                description = prod.get("Description","")
+                if description:
+                    all_description.append(description)
                 fabricant = ""
                 datasheet = ""
                 status = "Unknown"
@@ -382,7 +411,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                 if ManufacturerPartNumber == "N/A":
                     continue
 
-                if not ManufacturerPartNumber.lower().startswith(keywords[0].lower()) and keywords[0].lower()!=prod.get("MouserPartNumber").lower():
+                if not Type_Research and not ManufacturerPartNumber.lower().startswith(keywords[0].lower()) and keywords[0].lower()!=prod.get("MouserPartNumber").lower():
                     alternatives.add(ManufacturerPartNumber)
                     continue
                 
@@ -431,7 +460,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                     "datasheet": datasheet,
                     "status": status,
                     "REF" : prod.get("ManufacturerPartNumber"),
-                    "Description" : prod.get("Description"),
+                    "Description" : description,
                     "Package": [{
                         "Distributeur": "Mouser",
                         "Conditionnement" : conditionnement,
@@ -450,12 +479,14 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                     
                 })
 
-
-            return {
-                    "offres": toutes_offres,
-                    "alternatives": list(alternatives),
-                }
-            
+            if toutes_offres:
+                return {
+                        "offres": toutes_offres,
+                        "alternatives": list(alternatives),
+                        "Parameters" : all_description
+                    }
+            else :
+                return {"Erreur": f"Veuillez vérifier la syntaxe du MPN"}
 
         
         if res.status_code in [429,401,403]: 
@@ -498,7 +529,7 @@ def query_farnell(mpn,Actif,Rohs,Type_Research):
     }
     
     try:
-        res = session_fn.get(url, params=params,headers=headers)
+        res = session_fn.get(url, params=params,headers=headers,timeout=60)
         if res.status_code == 200:
             data = res.json()
             # print(json.dumps(data, indent=2, ensure_ascii=False))
@@ -615,11 +646,14 @@ def query_farnell(mpn,Actif,Rohs,Type_Research):
                             "humidity": MSL.get("humidite",""),
                             "Floor_life" : MSL.get("Floor Life","")
                         })
-                
-                return {
-                        "offres": toutes_offres,
-                        "alternatives": list(alternatives),
-                }
+
+                if toutes_offres :
+                    return {
+                            "offres": toutes_offres,
+                            "alternatives": list(alternatives),
+                    }
+                else :
+                    return {"Erreur": f"Veuillez vérifier la syntaxe du MPN"}
                 
         elif res.status_code in [429,401,403]: 
             return {"Erreur" : "Conexion API échouée ou produit non trouvé"}
@@ -649,7 +683,7 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
         
     try:
         # L'API Future utilise souvent GET pour la recherche, mais vérifiez si votre version nécessite un POST avec un payload JSON.
-        res = session_fe.get(url, params=params, headers=headers)
+        res = session_fe.get(url, params=params, headers=headers,timeout=60)
         if res.status_code == 200:
             data = res.json()
             # print(json.dumps(data, indent=2, ensure_ascii=False))  
@@ -745,11 +779,13 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                             "boitier":""
                         })
 
-                
-                return {
-                        "offres": toutes_offres,
-                        "alternatives": list(alternatives),
-                    }
+                if toutes_offres !=[]:
+                    return {
+                            "offres": toutes_offres,
+                            "alternatives": list(alternatives),
+                        }
+                else :
+                    return {"Erreur": f"Veuillez vérifier la syntaxe du MPN"}
             else:
                 return {"Erreur": f"Aucune produits trouvés)"}
         elif res.status_code in [401, 403, 429,406]: 
@@ -773,5 +809,75 @@ def normalize_status(raw_status):
 if __name__ == "__main__":
     from dotenv import load_dotenv
     load_dotenv()
-    response = query_digikey_sub("THT-38-727-10 BRADY",get_digikey_token())
+    # response = query_mouser("771-BAS716-T/R",True,True,False)
+    extras = {
+        "CategoryFilter" : {"Id":280},
+        "ParameterFilters" : [
+    {
+      "ParameterId": 570,
+      "FilterValues": [
+        {
+          "Id": "407938"
+        }
+      ]
+    },
+    {
+      "ParameterId": 2071,
+      "FilterValues": [
+        {
+          "Id": "75 V"
+        }
+      ]
+    },
+    {
+      "ParameterId": 914,
+      "FilterValues": [
+        {
+          "Id": "145788"
+        }
+      ]
+    },
+    {
+      "ParameterId": 2261,
+      "FilterValues": [
+        {
+          "Id": "1.25 V @ 150 mA"
+        }
+      ]
+    },
+    {
+      "ParameterId": 143,
+      "FilterValues": [
+        {
+          "Id": "407971"
+        }
+      ]
+    },
+    {
+      "ParameterId": 552,
+      "FilterValues": [
+        {
+          "Id": "3 µs"
+        }
+      ]
+    },
+    {
+      "ParameterId": 2269,
+      "FilterValues": [
+        {
+          "Id": "5 nA @ 75 V"
+        }
+      ]
+    },
+    {
+      "ParameterId": 718,
+      "FilterValues": [
+        {
+          "Id": "168575"
+        }
+      ]
+    
+    }]}
+    response = query_digikey("",get_digikey_token(),True,True,True,extras)
+    # response = query_digikey("BAS116T,115",get_digikey_token(),False,True,False)
     print(json.dumps(response,indent=2,ensure_ascii=False))

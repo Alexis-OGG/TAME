@@ -26,8 +26,9 @@ def main():
     if 'is_saved'not in st.session_state:
             st.session_state.is_saved = False  
     if 'debug'not in st.session_state:
-                st.session_state.debug = None  
-             
+        st.session_state.debug = None  
+    if "id_Analyse" not in st.session_state:
+        st.session_state.id_Analyse = None
     
     page_intro = st.Page(
             "pages/intro.py", 

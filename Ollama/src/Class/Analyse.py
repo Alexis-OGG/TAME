@@ -326,6 +326,7 @@ Output:"""
                     
                     result = future.result()
                     if result["Status"]=="Success":
+                        print(result)
                         i+=1
                         print(f"✅ Traité ({i}) : {mpn}")
                         self.treated.append(mpn)
@@ -546,7 +547,7 @@ Output:"""
                 bottom=Side(style='thin', color='D9D9D9')
             )
             # Largeurs de colonnes : {colonne: [largeur_Achat, largeur_Technique, largeur_Obso_NRND]}.
-            largueurs = {'A': [20,20,20], 'B': [20,20,20], 'C':[15,25,15], 'D': [30,15,20], 'E':[20,30,20,20] , 'F': [50,120,20], 'G': [10,15,20], 'H':  [10,15,20], 'I':[150,20,20], 'J': [20,20,20],'K': [20,20,20],'L': [20,20,20],'M': [20,40,20],'N': [20,40,20],'O':[20,40,20]}
+            largueurs = {'A': [40,40,20], 'B': [40,40,30], 'C':[15,25,15], 'D': [30,15,30], 'E':[20,30,120] , 'F': [50,120,20], 'G': [10,15,20], 'H':  [10,15,20], 'I':[150,20,30], 'J': [20,20,30],'K': [20,20,40],'L': [20,20,20],'M': [20,40,20],'N': [20,40,20],'O':[20,40,20]}
         
             # === Feuille « Metadata » ===
             df_meta.to_excel(writer, sheet_name='Metadata', index=False)
@@ -664,8 +665,10 @@ Output:"""
                     rupture_ref = is_last_row or worksheet_technique.cell(row=i, column=1).value != worksheet_technique.cell(row=i+1, column=1).value
                                     
                     # Gestion alignement pour la grille tarifaire (Col K)
-                    worksheet_technique[f"J{i}"].alignment = left_align_top
-                        
+                    worksheet_technique[f"A{i}"].alignment = center_align
+                    worksheet_technique[f"C{i}"].alignment = center_align
+                    worksheet_technique[f"B{i}"].alignment = left_align_top
+                    
                     if rupture_ref:
                         end_row = i
                         if start_row < end_row:
@@ -687,15 +690,15 @@ Output:"""
                                     # ref_start = r + 1
                         worksheet_technique[f"C{start_row}"].alignment = center_align
                         # Lien hypertexte de la Fiche Technique
-                        # All_cell_lien = worksheet_technique[f"N{start_row}:N{end_row}"]
-                        # for tuple in All_cell_lien:
-                        #     cell_lien = tuple[0]
-                        #     if cell_lien.value and str(cell_lien.value).startswith("http"):
-                        #         url = cell_lien.value
-                        #         cell_lien.value = "📄 Ouvrir la datasheet"
-                        #         cell_lien.hyperlink = url
-                        #         cell_lien.font = link_font
-                        #         cell_lien.alignment = center_align
+                        All_cell_lien = worksheet_technique[f"N{start_row}:N{end_row}"]
+                        for tuple in All_cell_lien:
+                            cell_lien = tuple[0]
+                            if cell_lien.value and str(cell_lien.value).startswith("http"):
+                                url = cell_lien.value
+                                cell_lien.value = "📄 Ouvrir la datasheet"
+                                cell_lien.hyperlink = url
+                                cell_lien.font = link_font
+                                cell_lien.alignment = center_align
                             
         
                         # Couleurs Actif
@@ -735,42 +738,49 @@ Output:"""
                     is_last_row = (i == len(df_obso) + 1)
                     
                     # Condition de rupture pour les blocs globaux du composant (Cols A-E)
-                    rupture_ref = is_last_row or worksheet_obso.cell(row=i, column=1).value != worksheet_obso.cell(row=i+1, column=1).value
+                    rupture_ref = is_last_row or worksheet_obso.cell(row=i, column=2).value != worksheet_obso.cell(row=i+1, column=1).value
                     
                     # Gestion alignement pour la grille tarifaire (Col K)
                     # worksheet_obso[f"J{i}"].alignment = left_align_top
         
+                    # Couleurs Actif
+                    All_cell_status = worksheet_obso[f"C{i}"]
+                    for tuple in All_cell_status:
+                        cell_status = tuple[0]
+                        if cell_status.value == "Actif":
+                            cell_status.fill = PatternFill(start_color="0DF34F", fill_type="solid")
+                            cell_status.font = Font(color="040404", bold=True)
+                        elif cell_status.value == "Obsolète":
+                            cell_status.fill = PatternFill(start_color="EE1212", fill_type="solid")
+                            cell_status.font = Font(color="040404", bold=True)
+                        elif cell_status.value == "Non Recommandé":
+                                cell_status.fill = PatternFill(start_color="F69C0A", fill_type="solid")
+                                cell_status.font = Font(color="040404", bold=True)
+
+                    # Lien hypertexte de la Fiche Technique
+                    All_cell_lien = worksheet_obso[f"K{i}"]
+                    for tuple in All_cell_lien:
+                        cell_lien = tuple[0]
+                        if cell_lien.value and str(cell_lien.value).startswith("http"):
+                            url = cell_lien.value
+                            cell_lien.value = "📄 Ouvrir la datasheet"
+                            cell_lien.hyperlink = url
+                            cell_lien.font = link_font
+                            cell_lien.alignment = center_align
+
+
                     if rupture_ref:
                         end_row = i
                         if start_row < end_row:
                             # Fusion des informations générales
-                            for col in ['A']:
+                            for col in ['B']:
                                 worksheet_obso.merge_cells(f"{col}{start_row}:{col}{end_row}")
                                 worksheet_obso[f"{col}{start_row}"].alignment = center_align
-        
-                            # Fusion secondaire des MPN_trouvés
-                            ref_start = start_row
-                            for r in range(start_row, end_row + 1):
-                                worksheet_obso[f"B{r}"].alignment = center_align
             
-                        # Couleurs Actif
-                        All_cell_status = worksheet_obso[f"C{start_row}:C{end_row}"]
-                        for tuple in All_cell_status:
-                            cell_status = tuple[0]
-                            if cell_status.value == "Actif":
-                                cell_status.fill = PatternFill(start_color="0DF34F", fill_type="solid")
-                                cell_status.font = Font(color="040404", bold=True)
-                            elif cell_status.value == "Obsolète":
-                                cell_status.fill = PatternFill(start_color="EE1212", fill_type="solid")
-                                cell_status.font = Font(color="040404", bold=True)
-                            elif cell_status.value == "Non Recommandé":
-                                    cell_status.fill = PatternFill(start_color="F69C0A", fill_type="solid")
-                                    cell_status.font = Font(color="040404", bold=True)
-                            
+                        
                         start_row = end_row + 1
                 # Largeurs de colonnes sur-mesure
                 for col_letter, width in largueurs.items():
-                    # NOTE : devrait probablement être worksheet_obso (voir la docstring).
                     worksheet_obso.column_dimensions[col_letter].width = width[2]
                 worksheet_obso.auto_filter.ref =worksheet_obso.dimensions
 
@@ -845,13 +855,11 @@ Output:"""
 # Test manuel : analyse d'un MPN d'exemple (l'export Excel et l'archivage pickle sont commentés plus bas).
 if __name__=="__main__":
     test = Analyse()
-    test.extract_mpns(["KEYSTONE 3039","RENATA  CR2477N ","AVX  06033C104KAT2A","SDR08540M3-01 TDK","NXP  BAS116T,115 ON SEMICONDUCTOR  BAS116TT1G","INTERNATIONAL RECTIFIER  IRLML2502TRPBF",
-"RFDIGITAL RFD21733",
-"MAXIM MAX6778XK+", "BRADY THT-38-727-10", 
-],True)
+    test.extract_mpns(["R-6002"],True)
     mes_metadonnees = {
         'Projet': 'Analyse BOM'}
     test.add_metadatas(mes_metadonnees)
+    print(test.analyse_components(False,True))
     
 
     # test.exporter_excel(Path("C:/Users/alexis.auger/Documents/GitHub/Ollama/src/assets/V2.xlsx"))

@@ -18,7 +18,7 @@ archives produites par cette application.
 import sqlite3
 import os 
 import pickle
-import uuid
+
 from contextlib import contextmanager
 # Chemin de la base SQLite : <dossier parent du module>/data/archives/dataset.db
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)),"data","archives","dataset.db")
@@ -58,7 +58,7 @@ def init_archives():
             )
         """)
 
-def archiver_instance(instance_objet, date_creation: str):
+def archiver_instance(instance_objet, date_creation: str,archive_id:str):
     """Sauvegarde une instance en .pkl et référence son chemin dans SQLite.
 
     Parameters
@@ -74,7 +74,7 @@ def archiver_instance(instance_objet, date_creation: str):
     L'identifiant est tronqué à 8 caractères d'un UUID4.
     """
     # Identifiant court aléatoire, utilisé aussi dans le nom du fichier .pkl.
-    archive_id = str(uuid.uuid4())[:8]
+    
     pkl_path = os.path.join(OBJECTS_DIR , f"archive_{archive_id}.pkl")
 
     # Étape 1 : fichier .pkl sur disque ; étape 2 : référence dans SQLite.

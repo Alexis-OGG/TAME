@@ -73,8 +73,11 @@ class Demande:
         self.istreated:bool=False 
         self.Equiv_treated:bool=False
         self.productNumber=None
-        self.ParametricFilter=None
 
+        #Recherche Paramétriques
+        self.Mouser_parameters = None
+        self.Digikey_Parameter:list=[]
+        self.CategoryID=None
     def __find_gobal_status(self):
         """Calcule `self.global_status` à partir des statuts des composants trouvés.
 
@@ -168,20 +171,25 @@ class Demande:
                 }
             #Récupération PN si Digikey
             PN_sub= valid_results.get("DigiKey",None)
+            Keywords= valid_results.get("Mouser",None)
             if PN_sub :
                 self.productNumber = PN_sub.get("PN",None)
+                self.CategoryID = PN_sub.get("CategoryID",None)
+                self.Digikey_Parameter = PN_sub.get("Parameter",None)
+            if Keywords :
+                self.Mouser_parameters = Keywords.get("Parameters")
             
             # Regroupement de toutes les offres
             toutes_offres = []
-            toutes_alternatives = set()
-            for data in valid_results.values():
+            # toutes_alternatives = set()
+            for dist, data in valid_results.items():
                 toutes_offres.extend(data.get("offres", []))
                 for alt in data.get("alternatives", []):
-                            if alt:
-                                toutes_alternatives.add(alt)
+                            if alt and alt != self.mpn_demande:
+                                self.equivalent.append((Demande(alt),f"Alternative {dist}"))
             # Chaque alternative devient une `Demande` à analyser plus tard (cf. find_and_analyse_equiv).
-            for comp in list(toutes_alternatives):
-                if comp != self.mpn_demande : self.equivalent.append((Demande(comp),"Alternative Distributeur"))
+            # for comp,dist in list(toutes_alternatives):
+            #     if comp != self.mpn_demande : self.equivalent.append((Demande(comp),f"Alternative {dist}"))
 
             # Pour chaque offre : valeurs vides ("") si l'information est absente, puis fusion dans un Component.
             # NOTE : pour Reach, une valeur contenant "Non" est ignorée (traitée comme absente).
@@ -197,7 +205,7 @@ class Demande:
                 Temp_Stock = chargement if offre["Temp_stock"]=="" else offre["Temp_stock"]
                 humidity = chargement if offre["humidity"]=="" else offre["humidity"]
                 Floor_life = chargement if offre["Floor_life"]=="" else offre["Floor_life"]
-                Rohs = chargement if offre["Rohs"]=="" else offre["Rohs"]
+                Rohs_value = chargement if offre["Rohs"]=="" else offre["Rohs"]
                 Reach = chargement if offre["Reach"]=="" or "Non" in offre["Reach"] else offre["Reach"]
                 boitier = chargement if offre["boitier"]=="" else offre["boitier"]
                 Dimensions = chargement if offre["Dimensions"]=="" else offre["Dimensions"]
@@ -213,7 +221,7 @@ class Demande:
                     if target_component.Description==chargement: target_component.Description = Description
                     if target_component.Temp_stock==chargement:target_component.Temp_stock=Temp_Stock
                     if target_component.humidity==chargement:target_component.humidity=humidity
-                    if target_component.Rohs==chargement:target_component.Rohs=Rohs
+                    if target_component.Rohs==chargement:target_component.Rohs=Rohs_value
                     if target_component.Reach==chargement:target_component.Reach=Reach
                     if target_component.boitier==chargement: target_component.boitier=boitier
                     if target_component.Dimensions==chargement: target_component.Dimensions=Dimensions
@@ -270,57 +278,151 @@ class Demande:
         * Si `self.equivalent` était déjà rempli, la fonction peut retourner None
           (aucun `return` après la boucle si elle n'est pas parcourue).
         """
-        liste= []
         self.nb_equivalent_ask=nb_max_equiv
-        # Premier appel : on récupère les équivalents proposés par DigiKey.
-        if len(self.equivalent) < self.nb_equivalent_ask :
-            print("Seek : ",self.productNumber or self.mpn_demande)
-            liste = query_digikey_sub(self.productNumber or self.mpn_demande,token_digykey)
 
-            #Ajout de ou des équivalents trouvés par Digikey (fiable)
-            if liste["Status"]=="Success":
-                current_mpn_equiv = self.__get_mpn_equiv()
-                for comp in liste["content"]:
-                    if comp not in current_mpn_equiv and len(self.equivalent)<self.nb_equivalent_ask: self.equivalent.append((Demande(comp),"Alternative Digikey"))
+        #Equivalents Distributeurs
+        def src_distributeurs()->list[tuple[Demande, str]]:
+            return self.equivalent
+
+        #Equivalents Digikey
+        def src_digikey_sub()->list[tuple[Demande, str]]:
+            liste= []
+            print("Seek : ",self.productNumber or self.mpn_demande)
+            response = query_digikey_sub(self.productNumber or self.mpn_demande,token_digykey)
+            if response["Status"]=="Success":
+                for comp in response["content"]:
+                    liste.append((Demande(comp),"Alternative Digikey"))  
+            return liste
+
+        #Equivalents Paramétrique
+        def src_description()->list[tuple[Demande, str]]:
             
+            liste : list[tuple[Demande, str]] = []
+            results = {}  
+            
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:           
+                
+                list_mpn_response : list[Component]= []   
+                #via Mouser    
+                if self.Mouser_parameters :
+                    print(self.Mouser_parameters)
+                    future_ms = executor.submit(query_mouser, self.Mouser_parameters[0],Actif,Rohs,True)
+                    results["Mouser"] = future_ms.result()
+                # via Digikey
+                if self.Digikey_Parameter and self.CategoryID:
+                    extras = {
+                        "CategoryFilter" : {"Id":self.CategoryID},
+                        "ParameterFilters" : self.Digikey_Parameter
+                    }
+                    tempo = {"Erreur" : "Aucun produits trouvés"}
+                    tries=0
+                    while tempo == {"Erreur" : "Aucun produits trouvés"} and tries<10:
+                        future_dk = executor.submit(query_digikey, "",token_digykey,Actif,Rohs,True,extras)
+                        tempo = future_dk.result()
+                        tries +=1
+                        print(tempo)
+                        extras["ParameterFilters"].pop()
+                    results["DigiKey"] = tempo
+            # print(results)
+            valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
+            # Regroupement de toutes les offres
+        
+            # toutes_alternatives = set()
+            for dist, data in valid_results.items():
+                offres = data.get("offres",[])
+                for offre in offres:
+                        chargement = ""
+        
+                        ref_dist = re.sub(r'[:;$@}{#¤£&"|`^=+§*_]',"",offre["REF"])
+                        if ref_dist in self.mpn_demande or ref_dist==self.mpn_demande:
+                            continue
+                        fabricant = chargement if offre["fabricant"]==""else offre["fabricant"]
+                        datasheet=chargement if offre["datasheet"]==""else offre["datasheet"]
+                        status=normalize_status(offre["status"])
+                        if status !="Actif":
+                            continue
+                        Temp_fonc = chargement if offre["Temp_fonc"]=="" else offre["Temp_fonc"]
+                        Description = chargement if offre["Description"]=="" else offre["Description"]
+                        Temp_Stock = chargement if offre["Temp_stock"]=="" else offre["Temp_stock"]
+                        humidity = chargement if offre["humidity"]=="" else offre["humidity"]
+                        Floor_life = chargement if offre["Floor_life"]=="" else offre["Floor_life"]
+                        Rohs_value = chargement if offre["Rohs"]=="" else offre["Rohs"]
+                        Reach = chargement if offre["Reach"]=="" or "Non" in offre["Reach"] else offre["Reach"]
+                        boitier = chargement if offre["boitier"]=="" else offre["boitier"]
+                        Dimensions = chargement if offre["Dimensions"]=="" else offre["Dimensions"]
+                        
+                        # Cherche si un Component existe déjà pour cette référence distributeur.
+                        target_component= next((comp for comp in list_mpn_response if comp.mpn == ref_dist and are_same_manufacturer(comp.Fabricant,fabricant)), None)
+                        # Composant déjà connu : on complète uniquement les champs encore vides.
+                        if target_component :
+                            if status==("Obsolète" or "Non Recommandé") or target_component.status == "Autre" : target_component.status = status
+                            if target_component.Fabricant==chargement: target_component.Fabricant = fabricant
+                            if target_component.Fiche_Technique==chargement: target_component.Fiche_Technique = datasheet
+                            if target_component.Temp_fonc==chargement: target_component.Temp_fonc = Temp_fonc
+                            if target_component.Description==chargement: target_component.Description = Description
+                            if target_component.Temp_stock==chargement:target_component.Temp_stock=Temp_Stock
+                            if target_component.humidity==chargement:target_component.humidity=humidity
+                            if target_component.Rohs==chargement:target_component.Rohs=Rohs_value
+                            if target_component.Reach==chargement:target_component.Reach=Reach
+                            if target_component.boitier==chargement: target_component.boitier=boitier
+                            if target_component.Dimensions==chargement: target_component.Dimensions=Dimensions
+                            if target_component.Floor_life==chargement: target_component.Floor_life=Floor_life
+                        else:
+                            demande = Demande(mpn=ref_dist)
+                            target_component=Component(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs,Reach=Reach,boitier=boitier,Dimensions=Dimensions,fabricant=fabricant,datasheet=datasheet,status=status)
+                            demande.list_mpn_response.append(target_component)
+                            liste.append((demande, f"Recherche paramétriques {dist}"))
+            
+                        # Une `Offre` par conditionnement ; la grille de prix est mise en forme en texte (ex. '0.12 € (< 100)').
+                        packages = offre["Package"]
+                        for pkg in packages:
+                            target_component.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,MOQ= pkg["MOQ"]))
+                        
+            # Analyse terminée : marque la demande comme traitée et calcule le statut global.
+            for d,src_type in liste:
+                d.istreated = True
+                d.__find_gobal_status()
+            return liste
+        
+        
+        def concat(liste:list[tuple[Demande, str]]):
+            liste_mpn =[]
+            final:list[tuple[Demande, str]] = []
+            for d,type_src in liste:
+                if d.mpn_demande in liste_mpn or len(final)>=self.nb_equivalent_ask:
+                    continue
+                liste_mpn.append(d.mpn_demande)
+                final.append((d,type_src))
+            return final
+
+        def find_all_equivalent():    
+            found : list[tuple[Demande, str]]=[]
+            sources = [src_digikey_sub,src_distributeurs,src_description]    
+            for source in sources:
+                if fonction_annulation and fonction_annulation():
+                    break
+                new = source()
+                if new == []:
+                    continue
+                found = concat(found + new)
+                if len(found) >= self.nb_equivalent_ask:
+                    break
+            return found    
+        
         # Analyse équivalents proposés par les distributeurs.
         nb_analyzed=0
-        for i in range(min(self.nb_equivalent_ask,len(self.equivalent))):
-            print("equiv-> ",self.equivalent[i][0].mpn_demande)
-            response = self.equivalent[i][0].analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=Type_Research)
-            print(response)
-            if response["Status"]=="Success" : 
-                nb_analyzed+=1
-                # #=====PARTIE A CHANGER POUR CISTEO 
-                # response = self.equivalent[i].list_mpn_response[0].find_category(type_AI,fonction_annulation)
-                # if response["Status"]=="Success" : 
-                #     #Remplir les champs 
-                #     self.equivalent[i].list_mpn_response[0].fill_champs_category(type_AI,fonction_annulation)
-                #     if response["Status"]=="Success" :
-                #         continue
-                #     else:
-                #         return response
-                # else:
-                #     return response
+        self.equivalent = find_all_equivalent()
+        for d,type_src in self.equivalent:
+            print("equiv-> ",d.mpn_demande)
+            if not d.istreated :
+                response = d.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=False)
+                if response["Status"]=="Success" : 
+                    nb_analyzed+=1
             else:
-                return response
-
-        #Recherche Paramétrique
-        if self.nb_equivalent_ask > len(self.equivalent) and self.ParametricFilter  :
-            #Recherche équivalents par keywords (Description)            
-            demande_description = Demande(self.list_mpn_response[0].Description)
-            response = demande_description.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=True)
-            if response["Status"]=="Success" : 
-                nombre_restant = self.nb_equivalent_ask- len(self.equivalent)
-                for i in range(min(nombre_restant,len(demande_description.list_mpn_response))):
-                    composant = demande_description.list_mpn_response[i]
-                    tempo = Demande(mpn=composant.mpn)
-                    tempo.list_mpn_response=[composant]
-                    tempo.istreated = True 
-                    self.equivalent.append((tempo,"Recherche Paramétrique"))
-        #Boucle terminée
+                nb_analyzed+=1
         self.Equiv_treated = True
-        return {"Status" :"Success","content":f"{nb_analyzed}/{min(self.nb_equivalent_ask,len(self.equivalent))} Equivalents analysé(s)"}
+        return {"Status" :"Success","content":f"{nb_analyzed}/{len(self.equivalent)} Equivalents analysé(s)"}
     
     def get_liste_mpn_equiv(self):
         """Retourne la liste des MPN équivalents trouvés (list[str])
@@ -354,9 +456,8 @@ class Demande:
 # Test manuel : analyse d'un MPN d'exemple et affichage du résultat.
 if __name__=="__main__":
     token = get_digikey_token()
-    demande = Demande("BAS716F")
-    print(demande.analyse_mpn(token,False,True))
+    demande = Demande("BAS116T,115")
+    demande.analyse_mpn(token,False,True,False)
     print(demande.find_and_analyse_equiv(token,False,True,True,False,1))
-    print(demande.equivalent[0][0])
     # print(demande)
    

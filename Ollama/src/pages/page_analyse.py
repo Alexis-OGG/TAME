@@ -5,7 +5,7 @@ from src.core.utils_excel import is_likely_mpn
 from src.core.lecture_excel import lire_excel_sans_fusion, pour_affichage  
 from src.Class.Data import archiver_instance
 import time
-
+import uuid
 def analyse_page():
 
     def click_button_equiv():
@@ -22,6 +22,7 @@ def analyse_page():
             st.session_state.debug=None
         st.session_state.button_state = not st.session_state.button_state
         st.session_state.Analyse = Analyse()
+        st.session_state.id_Analyse = str(uuid.uuid4())[:8]
 
     def verifier_annulation():
         return not st.session_state.button_state
@@ -111,38 +112,44 @@ def analyse_page():
     if st.session_state.complete_status_1 : 
         #Affichage Tableau de bords
         with st.spinner("Affichage tableau de bords...", show_time=True):
+            #Ajout de l'id
+            st.session_state.Analyse.metadatas["ID"]=st.session_state.id_Analyse
             items_metadata = list(st.session_state.Analyse.metadatas.items())
             st.subheader("Tableau de Bords")
-            metriques_par_ligne = 4
+            metriques_par_ligne = 3
             for i in range(0, len(items_metadata), metriques_par_ligne):
                 colonnes = st.columns(metriques_par_ligne)
                 items_de_la_ligne = items_metadata[i : i + metriques_par_ligne]
                 for col, (cle, valeur) in zip(colonnes, items_de_la_ligne):
                     with col:
                         st.metric(label=cle, value=valeur)
-            st.divider()
+           
+        
         #Gestion des équivalents
-        st.subheader("Gestion Composants Obsolètes/NRND")
+        
         liste_obso_nrnd = (st.session_state.Analyse).get_mpn_obso()
         liste_obso_nrnd.extend((st.session_state.Analyse).get_mpn_NRND())
-        st.write(f"Liste -> {";".join(liste_obso_nrnd)}")
-        #Gestion du bouton
-        if not st.session_state.complete_status_2 :
-            if not st.session_state.equiv_button_state :
-                label_bouton = "Recher équivalents et demande de composant"
-                type_bouton = "primary"
-            else:
-                label_bouton = "❌Annuler"
-                type_bouton = "secondary"
-            col3, col4 = st.columns([0.5, 0.5])
-            with col3:
-                st.button(
-                        label_bouton, 
-                        type=type_bouton, # Couleur principale de ton thème (souvent bleu ou rouge)
-                        on_click=click_button_equiv, 
-                    )
-            with col4:
-                nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3])
+        if liste_obso_nrnd : 
+            st.divider()
+            st.subheader("Gestion Composants Obsolètes/NRND")
+            st.write(f"Liste -> {";".join(liste_obso_nrnd)}")
+            #Gestion du bouton
+            if not st.session_state.complete_status_2 :
+                if not st.session_state.equiv_button_state :
+                    label_bouton = "Recher équivalents et demande de composant"
+                    type_bouton = "primary"
+                else:
+                    label_bouton = "❌Annuler"
+                    type_bouton = "secondary"
+                col3, col4 = st.columns([0.5, 0.5])
+                with col3:
+                    st.button(
+                            label_bouton, 
+                            type=type_bouton, # Couleur principale de ton thème (souvent bleu ou rouge)
+                            on_click=click_button_equiv, 
+                        )
+                with col4:
+                    nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3,4,5,6,7,8,9])
 
         
         #Affichage analyse composant NRND/OBSO
@@ -217,7 +224,7 @@ def analyse_page():
         st.download_button(
             label="Exporter données BOM",
             data = st.session_state.Analyse.data_excel.getvalue(),
-            file_name="BOM_data.xlsx",
+            file_name=f"BOM_data_{st.session_state.id_Analyse}.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             icon=":material/download:",
         )
@@ -226,7 +233,7 @@ def analyse_page():
             label="Sauvegarder les données",
             type ="primary",
             on_click = archiver_instance,
-            args=(st.session_state.Analyse,st.session_state.Analyse.metadatas["Date d'exécution"])
+            args=(st.session_state.Analyse,st.session_state.Analyse.metadatas["Date d'exécution"],st.session_state.id_Analyse)
         ) :
             st.session_state.is_saved = True
 
