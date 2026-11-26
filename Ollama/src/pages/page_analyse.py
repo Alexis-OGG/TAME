@@ -16,6 +16,7 @@ def analyse_page():
             st.session_state.complete_status_1 = False
             st.session_state.complete_status_2 = False
             st.session_state.equiv_button_state=False
+            st.session_state.all_equiv_button_state=False
             st.session_state.text = ""
             st.session_state.text = None
             st.session_state.is_saved = False
@@ -43,7 +44,10 @@ def analyse_page():
 
     #Gestion du bouton
     if not st.session_state.button_state :
-        st.session_state.equiv_button_state = st.checkbox(label="Effectuer toute l'analyse")
+        st.session_state.equiv_button_state = st.checkbox(label="Chercher équivalents pour composants NRND/OBSO uniquement")
+        st.session_state.all_equiv_button_state = st.checkbox(label="Chercher équivalents pour tous les composants ")
+        st.session_state.nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],index=st.session_state.nombre_max_equiv-1)
+        print(st.session_state.nombre_max_equiv)
         st.session_state.auto_save = st.checkbox(label="Sauvegarder données automatiquement")
         with col1:
             st.session_state.text = st.text_input(label="FORMAT -> MPN1;MPN2;MPN3",placeholder="Rentrez un ou plusieurs composants",type='search')
@@ -67,7 +71,7 @@ def analyse_page():
         
         if st.session_state.text :
             with st.spinner("Analyse du ou des composants recherché(s)...", show_time=True):
-                (st.session_state.Analyse).extract_mpns([str(st.session_state.text)],st.session_state.type_AI)
+                (st.session_state.Analyse).extract_mpns(str(st.session_state.text).split(";"),st.session_state.type_AI)
                 response = {"Status":"Success"}  
             #   List_to_analyze = st.session_state.text.strip().split(";") #Séprateur ;
             #     wrong_fromat_mpn =[]
@@ -126,7 +130,6 @@ def analyse_page():
            
         
         #Gestion des équivalents
-        
         liste_obso_nrnd = (st.session_state.Analyse).get_mpn_obso()
         liste_obso_nrnd.extend((st.session_state.Analyse).get_mpn_NRND())
         if liste_obso_nrnd : 
@@ -135,7 +138,7 @@ def analyse_page():
             st.write(f"Liste -> {";".join(liste_obso_nrnd)}")
             #Gestion du bouton
             if not st.session_state.complete_status_2 :
-                if not st.session_state.equiv_button_state :
+                if not st.session_state.equiv_button_state and not st.session_state.all_equiv_button_state :
                     label_bouton = "Recher équivalents et demande de composant"
                     type_bouton = "primary"
                 else:
@@ -149,7 +152,7 @@ def analyse_page():
                             on_click=click_button_equiv, 
                         )
                 with col4:
-                    nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3,4,5,6,7,8,9])
+                    st.session_state.nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],index=st.session_state.nombre_max_equiv-1)
 
         
         #Affichage analyse composant NRND/OBSO
@@ -179,20 +182,33 @@ def analyse_page():
                 st.warning("Le ou les équivalents n'ont pas été trouvés")
             
         #Analyse des composants NRND/OBSO
-        if (st.session_state.equiv_button_state) and not st.session_state.complete_status_2 :
-            with st.spinner("Analyse du ou des composants Equivalents...", show_time=True):
-                response_obso = (st.session_state.Analyse).analyse_obso(nombre_max_equiv,st.session_state.type_AI,verifier_annulation)
-                print(response_obso)
-            if response_obso["Status"]!="Failed":
-                with st.spinner("Affichage des données...", show_time=True):
-                    data_obso = (st.session_state.Analyse).exporter_excel()
-                    if data_obso["Status"]=="Success":
-                        st.session_state.complete_status_2 = True
-                        st.rerun()
-            else:
-                
-                st.session_state.complete_status_2 = True
-                st.rerun()
+        if (st.session_state.equiv_button_state or st.session_state.all_equiv_button_state) and not st.session_state.complete_status_2 :
+            if st.session_state.equiv_button_state:
+                with st.spinner("Analyse du ou des composants Equivalents...", show_time=True):
+                    response_obso = (st.session_state.Analyse).analyse_equiv_obso(st.session_state.nombre_max_equiv,st.session_state.type_AI,verifier_annulation)
+                    print(response_obso)
+                if response_obso["Status"]!="Failed":
+                    with st.spinner("Affichage des données...", show_time=True):
+                        data_obso = (st.session_state.Analyse).exporter_excel()
+                        if data_obso["Status"]=="Success":
+                            st.session_state.complete_status_2 = True
+                            st.rerun()
+                else:
+                    st.session_state.complete_status_2 = True
+                    st.rerun()
+            elif st.session_state.all_equiv_button_state:
+                with st.spinner("Analyse du ou des composants Equivalents...", show_time=True):
+                    response_all_comp = (st.session_state.Analyse).analyse_equiv_all(st.session_state.nombre_max_equiv,st.session_state.type_AI,verifier_annulation)
+                    print(response_all_comp)
+                if response_all_comp["Status"]!="Failed":
+                    with st.spinner("Affichage des données...", show_time=True):
+                        data_comp = (st.session_state.Analyse).exporter_excel()
+                        if data_comp["Status"]=="Success":
+                            st.session_state.complete_status_2 = True
+                            st.rerun()
+                else:
+                    st.session_state.complete_status_2 = True
+                    st.rerun()
         
         #Affichage donnees brutes composants
         st.divider()

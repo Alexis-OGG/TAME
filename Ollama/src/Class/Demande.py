@@ -77,6 +77,7 @@ class Demande:
         #Recherche Paramétriques
         self.Mouser_parameters = None
         self.Digikey_Parameter:list=[]
+        self.Farnell_parameters:list=[]
         self.CategoryID=None
     def __find_gobal_status(self):
         """Calcule `self.global_status` à partir des statuts des composants trouvés.
@@ -146,7 +147,9 @@ class Demande:
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
                 future_dk = executor.submit(query_digikey, self.mpn_demande,token_digykey,Actif,Rohs,Type_Research)
                 future_ms = executor.submit(query_mouser, self.mpn_demande,Actif,Rohs,Type_Research)
-                future_fn = executor.submit(query_farnell, self.mpn_demande,Actif,Rohs,Type_Research)
+                future_fn = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="farnell_fr")
+                future_nw = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="newark_us")
+                future_el = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="element14_sg")
                 future_fu = executor.submit(query_future_electronics, self.mpn_demande,Actif,Rohs,Type_Research)
                 
                 #Attente des API
@@ -154,6 +157,8 @@ class Demande:
                 results["Mouser"] = future_ms.result()
                 results["Farnell"] = future_fn.result()
                 results["Future_Electronics"] = future_fu.result()
+                results["Newark"] = future_nw.result()
+                results["Element14"] = future_el.result()
             # Collecte des messages d'erreur renvoyés par les distributeurs.
             erreurs = {}
             for dist, data in results.items():
@@ -171,14 +176,16 @@ class Demande:
                 }
             #Récupération PN si Digikey
             PN_sub= valid_results.get("DigiKey",None)
-            Keywords= valid_results.get("Mouser",None)
+            Keywords_mouser= valid_results.get("Mouser",None)
+            Keywords_Farnell= valid_results.get("Farnell",None)
             if PN_sub :
                 self.productNumber = PN_sub.get("PN",None)
                 self.CategoryID = PN_sub.get("CategoryID",None)
                 self.Digikey_Parameter = PN_sub.get("Parameter",None)
-            if Keywords :
-                self.Mouser_parameters = Keywords.get("Parameters")
-            
+            if Keywords_mouser :
+                self.Mouser_parameters = Keywords_mouser.get("Parameters")
+            if Keywords_Farnell:
+                self.Farnell_parameters = Keywords_Farnell.get("Parameters")
             # Regroupement de toutes les offres
             toutes_offres = []
             # toutes_alternatives = set()
@@ -282,6 +289,7 @@ class Demande:
 
         #Equivalents Distributeurs
         def src_distributeurs()->list[tuple[Demande, str]]:
+            print("Trouvés",self.equivalent)
             return self.equivalent
 
         #Equivalents Digikey
@@ -290,8 +298,8 @@ class Demande:
             print("Seek : ",self.productNumber or self.mpn_demande)
             response = query_digikey_sub(self.productNumber or self.mpn_demande,token_digykey)
             if response["Status"]=="Success":
-                for comp in response["content"]:
-                    liste.append((Demande(comp),"Alternative Digikey"))  
+                for (comp,score) in response["content"]:
+                    liste.append((Demande(comp),f"Alternative Digikey {score}"))  
             return liste
 
         #Equivalents Paramétrique
@@ -306,24 +314,32 @@ class Demande:
                 list_mpn_response : list[Component]= []   
                 #via Mouser    
                 if self.Mouser_parameters :
-                    print(self.Mouser_parameters)
+                    print("Mouser -> ",self.Mouser_parameters)
                     future_ms = executor.submit(query_mouser, self.Mouser_parameters[0],Actif,Rohs,True)
                     results["Mouser"] = future_ms.result()
+                # Via Farnell
+                if self.Farnell_parameters:
+                    print("Farnell -> ",self.Farnell_parameters)
+                    future_fn = executor.submit(query_element14, self.Farnell_parameters[0],Actif,Rohs,True,store_id="farnell_fr")
+                    results["Farnell"] = future_fn.result()
                 # via Digikey
                 if self.Digikey_Parameter and self.CategoryID:
+                    print("Digikey -> Category:",self.CategoryID)
                     extras = {
                         "CategoryFilter" : {"Id":self.CategoryID},
                         "ParameterFilters" : self.Digikey_Parameter
                     }
                     tempo = {"Erreur" : "Aucun produits trouvés"}
                     tries=0
-                    while tempo == {"Erreur" : "Aucun produits trouvés"} and tries<10:
+                    while (tempo == {"Erreur" : "Aucun produits trouvés"} or len(tempo.get("offres",[]))<=1) and tries<10:
                         future_dk = executor.submit(query_digikey, "",token_digykey,Actif,Rohs,True,extras)
                         tempo = future_dk.result()
                         tries +=1
                         print(tempo)
                         extras["ParameterFilters"].pop()
                     results["DigiKey"] = tempo
+            
+                
             # print(results)
             valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
             # Regroupement de toutes les offres
@@ -383,9 +399,9 @@ class Demande:
             for d,src_type in liste:
                 d.istreated = True
                 d.__find_gobal_status()
+            print(liste)
             return liste
-        
-        
+            
         def concat(liste:list[tuple[Demande, str]]):
             liste_mpn =[]
             final:list[tuple[Demande, str]] = []
@@ -395,10 +411,11 @@ class Demande:
                 liste_mpn.append(d.mpn_demande)
                 final.append((d,type_src))
             return final
-
+        
         def find_all_equivalent():    
+            nb_analyzed=0
             found : list[tuple[Demande, str]]=[]
-            sources = [src_digikey_sub,src_distributeurs,src_description]    
+            sources = [src_distributeurs,src_digikey_sub,src_description]    
             for source in sources:
                 if fonction_annulation and fonction_annulation():
                     break
@@ -406,21 +423,20 @@ class Demande:
                 if new == []:
                     continue
                 found = concat(found + new)
+                for d,type_src in found:
+                    if not d.istreated :
+                        response = d.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=False)
+                        print(response)
+                        if response["Status"]=="Failed" : 
+                            found.remove((d,type_src))
+                        else:
+                            nb_analyzed+=1
                 if len(found) >= self.nb_equivalent_ask:
                     break
-            return found    
+            return (found,nb_analyzed)    
         
         # Analyse équivalents proposés par les distributeurs.
-        nb_analyzed=0
-        self.equivalent = find_all_equivalent()
-        for d,type_src in self.equivalent:
-            print("equiv-> ",d.mpn_demande)
-            if not d.istreated :
-                response = d.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=False)
-                if response["Status"]=="Success" : 
-                    nb_analyzed+=1
-            else:
-                nb_analyzed+=1
+        self.equivalent,nb_analyzed = find_all_equivalent()
         self.Equiv_treated = True
         return {"Status" :"Success","content":f"{nb_analyzed}/{len(self.equivalent)} Equivalents analysé(s)"}
     
@@ -456,8 +472,8 @@ class Demande:
 # Test manuel : analyse d'un MPN d'exemple et affichage du résultat.
 if __name__=="__main__":
     token = get_digikey_token()
-    demande = Demande("BAS116T,115")
+    demande = Demande("TPSM81299VCMR")
     demande.analyse_mpn(token,False,True,False)
-    print(demande.find_and_analyse_equiv(token,False,True,True,False,1))
-    # print(demande)
-   
+    print(demande.find_and_analyse_equiv(token,False,True,True,False,4))
+    for d,type in demande.equivalent :
+        print(f"{type}\n",d)

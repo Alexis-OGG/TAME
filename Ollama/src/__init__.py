@@ -29,7 +29,10 @@ def main():
         st.session_state.debug = None  
     if "id_Analyse" not in st.session_state:
         st.session_state.id_Analyse = None
-    
+    if "all_equiv_button_state" not in st.session_state:
+        st.session_state.all_equiv_button_state=False
+    if "nombre_max_equiv" not in st.session_state:
+        st.session_state.nombre_max_equiv=1
     page_intro = st.Page(
             "pages/intro.py", 
             title="Informations générales", 
@@ -41,13 +44,12 @@ def main():
         "pages/page_analyse.py", 
         title="Analyse de Composants (BOM)", 
         icon=":material/analytics:", )
-
     page_archives = st.Page(
         "pages/archives.py", 
         title="Archives", 
         icon=":material/folder:"
     )
-    pg = st.navigation([page_intro,page_analyse, page_archives])
+    pg = st.navigation([page_intro,page_analyse,page_archives])
     pg.run()
 
 

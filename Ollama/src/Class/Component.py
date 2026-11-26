@@ -372,7 +372,9 @@ class Component:
                 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
                     future_dk = executor.submit(query_digikey, self.mpn,token_digykey,Actif,Rohs,Type_Research)
                     future_ms = executor.submit(query_mouser, self.mpn,Actif,Rohs,Type_Research)
-                    future_fn = executor.submit(query_farnell, self.mpn,Actif,Rohs,Type_Research)
+                    future_fn = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="farnell_fr")
+                    future_nw = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="newark_us")
+                    future_el = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="element14_sg")
                     future_fu = executor.submit(query_future_electronics, self.mpn,Actif,Rohs,Type_Research)
                     
                     #Attente des API
@@ -380,6 +382,8 @@ class Component:
                     results["Mouser"] = future_ms.result()
                     results["Farnell"] = future_fn.result()
                     results["Future_Electronics"] = future_fu.result()
+                    results["Newark"] = future_nw.result()
+                    results["Element14"] = future_el.result()
         
                 # On ne garde que les distributeurs qui ont répondu sans erreur.
                 valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}

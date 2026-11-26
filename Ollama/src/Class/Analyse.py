@@ -5,7 +5,7 @@ Chaîne de traitement de la classe `Analyse` :
        avec aide de l'IA) ou `find_list_mpn_excel` (fichier Excel) ;
     2. `analyse_components` : une `Demande` par MPN, interrogation parallèle des
        distributeurs ;
-    3. `analyse_obso` : pour les composants Obsolètes/NRND, recherche et analyse
+    3. `analyse_equiv_obso` : pour les composants Obsolètes/NRND, recherche et analyse
        d'équivalents (catégorisation + extraction de champs par IA) ;
     4. `exporter_excel` : classeur Excel en mémoire (feuilles Metadata, Achat,
        Technique, Obso_NRND).
@@ -78,7 +78,7 @@ class Analyse:
     treated : list[str]
         MPN analysés avec succès.
     nb_obso : int
-        Compteur cumulé des composants obsolètes/NRND passés dans `analyse_obso`.
+        Compteur cumulé des composants obsolètes/NRND passés dans `analyse_equiv_obso`.
     metadatas : dict[str, str]
         Informations affichées dans la feuille « Metadata » (auteur et date par défaut).
     data_excel : io.BytesIO | None
@@ -355,7 +355,7 @@ Output:"""
         })   
         return {"Status" : "Success","content":errors}
 
-    def analyse_obso(self,nb_equivalents,type_AI,fonction_annulation=None):
+    def analyse_equiv_obso(self,nb_equivalents,type_AI,fonction_annulation=None):
         """Cherche et analyse des équivalents pour les composants obsolètes / NRND.
 
         Pour chaque demande analysée concernée : recherche d'équivalents, analyse chez
@@ -383,6 +383,7 @@ Output:"""
         # Jeton DigiKey pour la recherche d'équivalents.
         token_digykey = get_digikey_token()
         success_analyzed_demandes = self.__get_success_Demandes()
+
         #Anlayser composants obsolète
         nb_local_obso=0
         nb_success_obso=0
@@ -403,7 +404,57 @@ Output:"""
             return {'Status' :'Partial', 'content' : content_erros}
         else:
             return {'Status' :'Failed', 'content' : content_erros}
+
+    def analyse_equiv_all(self,nb_equivalents,type_AI,fonction_annulation=None):
+            """Cherche et analyse des équivalents pour tous les composants.
     
+            Pour chaque demande analysée concernée : recherche d'équivalents, analyse chez
+            les distributeurs, catégorisation par IA puis extraction des champs depuis la
+            datasheet (voir `Demande.find_and_analyse_equiv`).
+    
+            Parameters
+            ----------
+            nb_equivalents : int
+                Nombre maximum d'équivalents à examiner par composant.
+            type_AI : bool
+                Backend IA (True = local, False = cloud).
+            fonction_annulation : Callable[[], bool] | None
+                Callback d'annulation.
+    
+            Returns
+            -------
+            dict
+                {"Status": "Success"} si tout est traité ;
+                {"Status": "Partial", "content": erreurs} si une partie seulement ;
+                {"Status": "Failed", "content": erreurs} sinon. `erreurs` = [(mpn, message)].
+    
+            """
+            #Liste des composants analysés
+            # Jeton DigiKey pour la recherche d'équivalents.
+            token_digykey = get_digikey_token()
+            success_analyzed_demandes = self.__get_success_Demandes()
+    
+            #Anlayser composants obsolète
+            nb_local_all=0
+            nb_success_all=0
+            content_erros= []
+
+            # On ne traite que les demandes analysées avec succès et dont le statut est Obsolète ou NRND.
+            for demande in success_analyzed_demandes:
+                if not demande.Equiv_treated:
+                    nb_local_all+=1
+                    #Analyse + Catégorise + Remplissage champs
+                    response = demande.find_and_analyse_equiv(token_digykey=token_digykey,type_AI=type_AI,Actif=True,Rohs=True,nb_max_equiv=nb_equivalents,fonction_annulation=fonction_annulation)
+                    if demande.Equiv_treated : nb_success_all+=1
+                    else: content_erros.append((demande.mpn_demande,response["content"]))
+            # Bilan : Success (tout traité), Partial (une partie), Failed (aucun).
+            if nb_local_all==nb_success_all :
+                return {'Status' :'Success'}
+            elif nb_local_all>nb_success_all and nb_success_all>0:
+                return {'Status' :'Partial', 'content' : content_erros}
+            else:
+                return {'Status' :'Failed', 'content' : content_erros}
+        
     def exporter_excel(
             self,
             # output:Path
@@ -738,35 +789,31 @@ Output:"""
                     is_last_row = (i == len(df_obso) + 1)
                     
                     # Condition de rupture pour les blocs globaux du composant (Cols A-E)
-                    rupture_ref = is_last_row or worksheet_obso.cell(row=i, column=2).value != worksheet_obso.cell(row=i+1, column=1).value
+                    rupture_ref = is_last_row or worksheet_obso.cell(row=i, column=2).value != worksheet_obso.cell(row=i+1, column=2).value
                     
                     # Gestion alignement pour la grille tarifaire (Col K)
                     # worksheet_obso[f"J{i}"].alignment = left_align_top
         
                     # Couleurs Actif
-                    All_cell_status = worksheet_obso[f"C{i}"]
-                    for tuple in All_cell_status:
-                        cell_status = tuple[0]
-                        if cell_status.value == "Actif":
-                            cell_status.fill = PatternFill(start_color="0DF34F", fill_type="solid")
+                    cell_status = worksheet_obso[f"C{i}"]
+                    if cell_status.value == "Actif":
+                        cell_status.fill = PatternFill(start_color="0DF34F", fill_type="solid")
+                        cell_status.font = Font(color="040404", bold=True)
+                    elif cell_status.value == "Obsolète":
+                        cell_status.fill = PatternFill(start_color="EE1212", fill_type="solid")
+                        cell_status.font = Font(color="040404", bold=True)
+                    elif cell_status.value == "Non Recommandé":
+                            cell_status.fill = PatternFill(start_color="F69C0A", fill_type="solid")
                             cell_status.font = Font(color="040404", bold=True)
-                        elif cell_status.value == "Obsolète":
-                            cell_status.fill = PatternFill(start_color="EE1212", fill_type="solid")
-                            cell_status.font = Font(color="040404", bold=True)
-                        elif cell_status.value == "Non Recommandé":
-                                cell_status.fill = PatternFill(start_color="F69C0A", fill_type="solid")
-                                cell_status.font = Font(color="040404", bold=True)
 
                     # Lien hypertexte de la Fiche Technique
-                    All_cell_lien = worksheet_obso[f"K{i}"]
-                    for tuple in All_cell_lien:
-                        cell_lien = tuple[0]
-                        if cell_lien.value and str(cell_lien.value).startswith("http"):
-                            url = cell_lien.value
-                            cell_lien.value = "📄 Ouvrir la datasheet"
-                            cell_lien.hyperlink = url
-                            cell_lien.font = link_font
-                            cell_lien.alignment = center_align
+                    cell_lien = worksheet_obso[f"K{i}"]
+                    if cell_lien.value and str(cell_lien.value).startswith("http"):
+                        url = cell_lien.value
+                        cell_lien.value = "📄 Ouvrir la datasheet"
+                        cell_lien.hyperlink = url
+                        cell_lien.font = link_font
+                        cell_lien.alignment = center_align
 
 
                     if rupture_ref:

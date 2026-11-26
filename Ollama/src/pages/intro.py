@@ -24,7 +24,7 @@ def intro():
     st.divider()
     st.subheader("Distributeurs disponibles")
     st.markdown(
-        "Digikey, Mouser, Farnell, Future Electronics"
+        "Digikey, Mouser, Farnell, Future Electronics, Element14, Newark"
     )
     st.divider()
     # 3. Présentation simple du fonctionnement en 3 étapes
