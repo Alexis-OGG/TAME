@@ -31,6 +31,10 @@ from pydantic import BaseModel
 import re
 import io
 from pydantic import Field
+import logging
+logger = logging.getLogger(__name__)
+
+
 class Ref(BaseModel):
   """Localisation d'une colonne dans un fichier Excel (schéma de sortie du LLM).
 
@@ -201,17 +205,17 @@ class Analyse:
         extracted_mpns = []
         try: 
             #1 ligne = 1 MPN
-            for line in strings_list:
+            for line in strings_list[:]:
                 #Nettoyage caractères inutiles
                 line= re.sub(r'[:;$@}{#¤£&"|`^=+§*_]', ' ', line)
                 words = line.split()
                 # Cas 1 : Un seul mot dans la ligne
-                
                 if len(words)==1:
                     extracted_mpns.append(words[0])
                     strings_list.remove(line)
                     if strings_list ==[]:
-                        print(self.add_mpn(extracted_mpns))
+                        logger.info(f"[cyan]Eléments ajouté(s) : {extracted_mpns}[/cyan]")
+                        self.add_mpn(extracted_mpns)
                         return {"Status" : "Success", "content" : extracted_mpns}
                     else:
                         continue
@@ -222,7 +226,7 @@ class Analyse:
             #     extracted_mpns.append(potential_mpns[0])
             #     continue
             # Cas 3 : ligne ambiguë (0 ou plusieurs candidats) -> l'IA tranche.
-            print(f"[{strings_list}] -> Délégation à l'IA...")
+            logger.info(f"[cyan][{strings_list}][/cyan] -> Délégation à l'IA...")
             # message= f"""You are an expert in electronic components. 
             # Analyze the following text and extract the different Manufacturer Part Numbers (MPN) with their Manufacturer name, or description. 
             # If no valid MPN and no valid description are found, return NOT_FOUND
@@ -268,10 +272,11 @@ Output:"""
             # extracted_mpns.extend(response.parts)
                 
             # Dédoublonne en conservant l'ordre, puis ajoute à la file d'attente.
-            print(self.add_mpn(extracted_mpns))
+            logger.info(f"Eléments ajouté(s) : [cyan]{extracted_mpns}[/cyan]")
+            self.add_mpn(extracted_mpns)
             return {"Status" : "Success", "content" : extracted_mpns}
         except Exception as e:
-                return {"Status" : "Failed", "content" : str(e)}
+            return {"Status" : "Failed", "content" : str(e)}
      
     def add_metadatas(self,dico : dict[str,str]):
         """Ajoute ou met à jour des lignes de la feuille « Metadata » de l'export.
@@ -292,7 +297,7 @@ Output:"""
         except :
             return {"Status":"Failed","content" :" Erreur lors de l'ajout"}
 
-    def analyse_components(self,Actif=False,Rohs=True):
+    def analyse_components(self,Actif=False,Rohs=True,fonction_annulation=None):
         """Analyse en parallèle (3 threads) tous les MPN de la file d'attente.
 
         Pour chaque MPN, une `Demande` interroge les distributeurs. Les MPN réussis vont
@@ -316,31 +321,29 @@ Output:"""
         # Jeton OAuth DigiKey : un seul pour tout le lot.
         token_digykey = get_digikey_token()
         errors = {}
+        logger.info(f"[cyan]Requêtes parallèles API en cours...[/cyan]")
         # 3 composants analysés en même temps (chacun interroge lui-même 4 distributeurs).
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
                 # On lance l'analyse de plusieurs composants en même temps
                 futures = {executor.submit(mpn.analyse_mpn,token_digykey,Actif,Rohs,False): mpn.mpn_demande for mpn in self.liste_demandes if not mpn.istreated}
                 i=0
                 for future in concurrent.futures.as_completed(futures):
+                    if fonction_annulation and fonction_annulation() : break
                     mpn = futures[future]
                     
                     result = future.result()
                     if result["Status"]=="Success":
-                        print(result)
                         i+=1
-                        print(f"✅ Traité ({i}) : {mpn}")
+                        logger.info(f"[vert]✅ Traité ({i}) : {mpn}[/vert]")
                         self.treated.append(mpn)
                     else:
                         self.liste_mpn_demandes_echoue.append(mpn)
-                        print(
-                            f" {mpn} : Analyse échoué",
+                        logger.info(
+                            f"❌ [rouge]Echouée : {mpn}[/rouge]",
                         )
                     # Conserve le détail des erreurs (par distributeur) pour chaque MPN.
                     errors[mpn] = result["content"]
-                    # Le MPN n'est plus « à traiter » (qu'il ait réussi ou échoué).
                     self.liste_to_treat.remove(mpn)
-                    # Délai vital pour lisser la charge et éviter les erreurs 429 de Mouser/Farnell
-                    # NOTE : toutes les requêtes ayant déjà été soumises au pool, ce sleep ralentit seulement la collecte des résultats.
                     time.sleep(0.5)        
         
         #Update Metadatas :
@@ -389,6 +392,7 @@ Output:"""
         nb_success_obso=0
         content_erros= []
         # On ne traite que les demandes analysées avec succès et dont le statut est Obsolète ou NRND.
+        logger.info(f"Recherche Equivalents Composants OBSO/NRND...")
         for demande in success_analyzed_demandes:
             if (demande.global_status == "Obsolète" or demande.global_status == "Non Recommandé") and not demande.Equiv_treated:
                 self.nb_obso+=1
@@ -399,10 +403,15 @@ Output:"""
                 else: content_erros.append((demande.mpn_demande,response["content"]))
         # Bilan : Success (tout traité), Partial (une partie), Failed (aucun).
         if nb_local_obso==nb_success_obso :
+            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND :[vert] Success [/vert]")
             return {'Status' :'Success'}
         elif nb_local_obso>nb_success_obso and nb_success_obso>0:
+            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND :[orange] Partial [/orange]")
+            logger.info(f"[orange]Erreur Analayse : {content_erros} [/orange]")
             return {'Status' :'Partial', 'content' : content_erros}
         else:
+            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND :[rouge] Failed [/rouge]")
+            logger.info(f"[rouge]Erreur Analayse : {content_erros} [/rouge]")
             return {'Status' :'Failed', 'content' : content_erros}
 
     def analyse_equiv_all(self,nb_equivalents,type_AI,fonction_annulation=None):
@@ -449,10 +458,15 @@ Output:"""
                     else: content_erros.append((demande.mpn_demande,response["content"]))
             # Bilan : Success (tout traité), Partial (une partie), Failed (aucun).
             if nb_local_all==nb_success_all :
+                logger.info(f"[vert]Bilan Recherche Equivalent tout composant : Success [/vert]")
                 return {'Status' :'Success'}
             elif nb_local_all>nb_success_all and nb_success_all>0:
+                logger.info(f"[orange]Bilan Recherche Equivalent tout composant : Partial [/orange]")
+                logger.info(f"[orange]Erreur Analayse : {content_erros} [/orange]")
                 return {'Status' :'Partial', 'content' : content_erros}
             else:
+                logger.info(f"[rouge]Bilan Recherche Equivalent tout composant : Failed [/rouge]")
+                logger.info(f"[rouge]Erreur Analayse : {content_erros} [/rouge]")
                 return {'Status' :'Failed', 'content' : content_erros}
         
     def exporter_excel(
@@ -523,7 +537,7 @@ Output:"""
                 # Feuille Obso_NRND : uniquement pour les composants dont un équivalent a été analysé.
                 if demande.Equiv_treated:
                     for mpn_equiv_t in demande.equivalent:
-                        mpn_equiv, source = mpn_equiv_t
+                        mpn_equiv, source,score = mpn_equiv_t
                         if mpn_equiv.istreated   : 
                             # lignes_obso.append({
                             #     "MPN Obsolète ou NRND": demande.mpn_demande,
@@ -549,6 +563,7 @@ Output:"""
                                     "Remplace": demande.mpn_demande,
                                     "Statut": mpn_equiv.global_status,
                                     "Source" : source,
+                                    "Note (/5)" : score,
                                     "Description" : mpn_equiv.list_mpn_response[0].Description,
                                     "Status Rohs":mpn_equiv.list_mpn_response[0].Rohs,
                                     "Température de fonctionnement":mpn_equiv.list_mpn_response[0].Temp_fonc,
@@ -563,6 +578,7 @@ Output:"""
                                     "Remplace": demande.mpn_demande,
                                     "Statut": mpn_equiv.global_status,
                                     "Source" : source,
+                                    "Note (/5)" : score,
                                     "Description" : None,
                                     "Status Rohs":None,
                                     "Température de fonctionnement":None,
@@ -598,7 +614,7 @@ Output:"""
                 bottom=Side(style='thin', color='D9D9D9')
             )
             # Largeurs de colonnes : {colonne: [largeur_Achat, largeur_Technique, largeur_Obso_NRND]}.
-            largueurs = {'A': [40,40,20], 'B': [40,40,30], 'C':[15,25,15], 'D': [30,15,30], 'E':[20,30,120] , 'F': [50,120,20], 'G': [10,15,20], 'H':  [10,15,20], 'I':[150,20,30], 'J': [20,20,30],'K': [20,20,40],'L': [20,20,20],'M': [20,40,20],'N': [20,40,20],'O':[20,40,20]}
+            largueurs = {'A': [40,40,20], 'B': [40,40,30], 'C':[15,25,15], 'D': [30,15,30], 'E':[20,30,20] , 'F': [50,120,120], 'G': [10,15,20], 'H':  [10,15,20], 'I':[150,20,20], 'J': [20,20,30],'K': [20,20,30],'L': [20,20,40],'M': [20,40,20],'N': [20,40,20],'O':[20,40,20]}
         
             # === Feuille « Metadata » ===
             df_meta.to_excel(writer, sheet_name='Metadata', index=False)
@@ -746,7 +762,6 @@ Output:"""
                             cell_lien = tuple[0]
                             if cell_lien.value and str(cell_lien.value).startswith("http"):
                                 url = cell_lien.value
-                                cell_lien.value = "📄 Ouvrir la datasheet"
                                 cell_lien.hyperlink = url
                                 cell_lien.font = link_font
                                 cell_lien.alignment = center_align
@@ -807,10 +822,9 @@ Output:"""
                             cell_status.font = Font(color="040404", bold=True)
 
                     # Lien hypertexte de la Fiche Technique
-                    cell_lien = worksheet_obso[f"K{i}"]
+                    cell_lien = worksheet_obso[f"L{i}"]
                     if cell_lien.value and str(cell_lien.value).startswith("http"):
                         url = cell_lien.value
-                        cell_lien.value = "📄 Ouvrir la datasheet"
                         cell_lien.hyperlink = url
                         cell_lien.font = link_font
                         cell_lien.alignment = center_align

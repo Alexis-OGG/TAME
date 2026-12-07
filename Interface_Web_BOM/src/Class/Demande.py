@@ -15,7 +15,8 @@ from .Offre import Offre
 from ..core.API_Distrib import *
 from .Component import Component
 import re
-
+import logging
+logger = logging.getLogger(__name__)
 def find_consensus(status_details):
     """Déduit un statut unique à partir des statuts renvoyés par plusieurs distributeurs.
 
@@ -67,7 +68,7 @@ class Demande:
         """
         self.mpn_demande:str=mpn
         self.list_mpn_response:list[Component]= []
-        self.equivalent:list[tuple[Demande,str]]=[]
+        self.equivalent:list[tuple[Demande,str,int]]=[]
         self.nb_equivalent_ask= None
         self.global_status="Unknown"
         self.istreated:bool=False 
@@ -76,9 +77,17 @@ class Demande:
 
         #Recherche Paramétriques
         self.Mouser_parameters = None
-        self.Digikey_Parameter:list=[]
-        self.Farnell_parameters:list=[]
+        self.Farnell_Descriptions:list=[]
+        self.Newark_Descriptions:list=[]
+        self.Element14_Descriptions:list=[]
         self.CategoryID=None
+
+        #Comparaison Paramètres
+        self.Element14_Parameters:list=[]
+        self.Newark_Parameters:list=[]
+        self.Farnell_Parameters:list=[]
+        self.Digikey_Parameter:list=[]
+        
     def __find_gobal_status(self):
         """Calcule `self.global_status` à partir des statuts des composants trouvés.
 
@@ -93,12 +102,30 @@ class Demande:
                 self.global_status=mpn.status
             elif mpn.status == "Autre" and self.global_status!="Obsolète" and self.global_status!="Non Recommandé" and self.global_status!="Actif":
                 self.global_status=mpn.status
+    
     def __get_mpn_equiv(self):
         """Retourne la liste des MPN Equvalents à la demande"""
         liste=[]
         for demande in self.equivalent:
             liste.append(demande[0].mpn_demande)
-        return liste
+        return liste   
+    
+    def get_liste_mpn_equiv(self):
+        """Retourne la liste des MPN équivalents trouvés (list[str])
+        """
+        liste_temp:list[str]=[]
+        for comp in self.equivalent:
+             liste_temp.append(comp[0].mpn_demande)
+        return liste_temp
+
+    def get_liste_mpn_response(self):
+        """Retourne la liste des références distributeur trouvées pour ce MPN (list[str]).
+        """
+        liste_temp:list[str]=[]
+        for comp in self.list_mpn_response:
+                liste_temp.append(comp.mpn)
+        return liste_temp
+
     def analyse_mpn(self,token_digykey,Actif=True,Rohs=True,Type_Research=False):
             """Interroge les 4 distributeurs en parallèle et construit les `Component`/`Offre`.
 
@@ -144,13 +171,15 @@ class Demande:
             results = {}
             liste_status=[]
             # Les 4 API sont appelées en même temps (gain de temps : on attend la plus lente).
-            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+            # logger.info(f"[jaune]=== DEBUT {self.mpn_demande}===[/jaune]")
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
                 future_dk = executor.submit(query_digikey, self.mpn_demande,token_digykey,Actif,Rohs,Type_Research)
                 future_ms = executor.submit(query_mouser, self.mpn_demande,Actif,Rohs,Type_Research)
-                future_fn = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="farnell_fr")
-                future_nw = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="newark_us")
-                future_el = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="element14_sg")
                 future_fu = executor.submit(query_future_electronics, self.mpn_demande,Actif,Rohs,Type_Research)
+                future_fn = executor.submit(query_element14_rate_limited, self.mpn_demande,Actif,Rohs,Type_Research,store_id="farnell_fr")     
+                future_nw = executor.submit(query_element14_rate_limited, self.mpn_demande,Actif,Rohs,Type_Research,store_id="newark_us")      
+                future_el = executor.submit(query_element14_rate_limited, self.mpn_demande,Actif,Rohs,Type_Research,store_id="element14_sg")
+                
                 
                 #Attente des API
                 results["DigiKey"] = future_dk.result()
@@ -163,13 +192,16 @@ class Demande:
             erreurs = {}
             for dist, data in results.items():
                 if isinstance(data, dict) and "Erreur" in data  :
-                    erreurs[dist]=(data.get("Erreur", "Réponse vide"))
+                    erreur = data.get("Erreur", "Réponse vide")
+                    logger.info(f"[magenta]Erreur {dist} sur {self.mpn_demande} : {erreur} [/magenta]")
+                    erreurs[dist]=(erreur)
     
             # On ne garde que les distributeurs qui ont répondu sans erreur.
             valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
             # print(json.dumps(valid_results,indent=2,ensure_ascii=False))
             if not valid_results:
                 target_component=Component(mpn="Aucun")
+                # logger.info(f"[jaune]===FIN {self.mpn_demande}===[/jaune]")
                 self.list_mpn_response.append(target_component)
                 return {
                     "Status": "Failed", "content" :erreurs,
@@ -178,14 +210,23 @@ class Demande:
             PN_sub= valid_results.get("DigiKey",None)
             Keywords_mouser= valid_results.get("Mouser",None)
             Keywords_Farnell= valid_results.get("Farnell",None)
+            Keywords_Newark= valid_results.get("Newark",None)
+            Keywords_Element14= valid_results.get("Element14",None)
             if PN_sub :
                 self.productNumber = PN_sub.get("PN",None)
                 self.CategoryID = PN_sub.get("CategoryID",None)
-                self.Digikey_Parameter = PN_sub.get("Parameter",None)
+                self.Digikey_Parameter = PN_sub.get("Parameters",None)
             if Keywords_mouser :
-                self.Mouser_parameters = Keywords_mouser.get("Parameters")
+                self.Mouser_parameters = Keywords_mouser.get("Descriptions")
             if Keywords_Farnell:
-                self.Farnell_parameters = Keywords_Farnell.get("Parameters")
+                self.Farnell_Descriptions = Keywords_Farnell.get("Descriptions")
+                self.Farnell_Parameters = Keywords_Farnell.get("Parameters")
+            if Keywords_Newark:
+                self.Newark_Descriptions = Keywords_Newark.get("Descriptions")
+                self.Newark_Parameters = Keywords_Newark.get("Parameters")
+            if Keywords_Element14:
+                self.Element14_Descriptions = Keywords_Element14.get("Descriptions")
+                self.Element14_Parameters = Keywords_Element14.get("Parameters")
             # Regroupement de toutes les offres
             toutes_offres = []
             # toutes_alternatives = set()
@@ -193,7 +234,7 @@ class Demande:
                 toutes_offres.extend(data.get("offres", []))
                 for alt in data.get("alternatives", []):
                             if alt and alt != self.mpn_demande:
-                                self.equivalent.append((Demande(alt),f"Alternative {dist}"))
+                                self.equivalent.append((Demande(alt),f"Alternative {dist}",4))
             # Chaque alternative devient une `Demande` à analyser plus tard (cf. find_and_analyse_equiv).
             # for comp,dist in list(toutes_alternatives):
             #     if comp != self.mpn_demande : self.equivalent.append((Demande(comp),f"Alternative {dist}"))
@@ -234,7 +275,7 @@ class Demande:
                     if target_component.Dimensions==chargement: target_component.Dimensions=Dimensions
                     if target_component.Floor_life==chargement: target_component.Floor_life=Floor_life
                 else:
-                    target_component=Component(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs,Reach=Reach,boitier=boitier,Dimensions=Dimensions,fabricant=fabricant,datasheet=datasheet,status=status)
+                    target_component=Component(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs_value,Reach=Reach,boitier=boitier,Dimensions=Dimensions,fabricant=fabricant,datasheet=datasheet,status=status)
                     self.list_mpn_response.append(target_component)
     
                 # Une `Offre` par conditionnement ; la grille de prix est mise en forme en texte (ex. '0.12 € (< 100)').
@@ -245,6 +286,7 @@ class Demande:
             # Analyse terminée : marque la demande comme traitée et calcule le statut global.
             self.istreated = True
             self.__find_gobal_status()
+            # logger.info(f"[jaune]===FIN {self.mpn_demande}===[/jaune]")
             return {"Status": "Success", "content":erreurs}
 
     def find_and_analyse_equiv(self,token_digykey,type_AI,Actif=True,Rohs=True,Type_Research=False,nb_max_equiv=1,fonction_annulation=None):
@@ -289,17 +331,26 @@ class Demande:
 
         #Equivalents Distributeurs
         def src_distributeurs()->list[tuple[Demande, str]]:
-            print("Trouvés",self.equivalent)
+            logger.info("[cyan]Recherche parmis les conseils distributeurs...[/cyan]")
+            # print("Trouvés",self.equivalent)
             return self.equivalent
 
         #Equivalents Digikey
         def src_digikey_sub()->list[tuple[Demande, str]]:
             liste= []
-            print("Seek : ",self.productNumber or self.mpn_demande)
+            # print("Seek : ",self.productNumber or self.mpn_demande)
+            dico={
+                "mfr recommended": 5,
+                "direct" : 5,
+                "similar" : 3,
+                "upgrade" : 4,
+                "parametric equivalent":2
+            }
+            logger.info("[cyan]Recherche parmis l'outil Cross-Reference Digikey...[/cyan]")
             response = query_digikey_sub(self.productNumber or self.mpn_demande,token_digykey)
             if response["Status"]=="Success":
                 for (comp,score) in response["content"]:
-                    liste.append((Demande(comp),f"Alternative Digikey {score}"))  
+                    liste.append((Demande(comp),f"Alternative Digikey {score}",dico[score.lower()]))  
             return liste
 
         #Equivalents Paramétrique
@@ -314,17 +365,32 @@ class Demande:
                 list_mpn_response : list[Component]= []   
                 #via Mouser    
                 if self.Mouser_parameters :
-                    print("Mouser -> ",self.Mouser_parameters)
+                    logger.info("[cyan]Recherche Paramétrique Mouser...[/cyan]")
+                    # print("Mouser -> ",self.Mouser_parameters)
                     future_ms = executor.submit(query_mouser, self.Mouser_parameters[0],Actif,Rohs,True)
                     results["Mouser"] = future_ms.result()
                 # Via Farnell
-                if self.Farnell_parameters:
-                    print("Farnell -> ",self.Farnell_parameters)
-                    future_fn = executor.submit(query_element14, self.Farnell_parameters[0],Actif,Rohs,True,store_id="farnell_fr")
+                if self.Farnell_Descriptions:
+                    logger.info("[cyan]Recherche Paramétrique Farnell...[/cyan]")
+                    # print("Farnell -> ",self.Farnell_Descriptions)
+                    future_fn = executor.submit(query_element14_rate_limited, self.Farnell_Descriptions[0],Actif,Rohs,True,store_id="farnell_fr")
                     results["Farnell"] = future_fn.result()
+                # Via Newark
+                if self.Newark_Descriptions:
+                    logger.info("[cyan]Recherche Paramétrique Newark...[/cyan]")
+                    # print("Newark -> ",self.Farnell_Descriptions)
+                    future_nw = executor.submit(query_element14_rate_limited, self.Newark_Descriptions[0],Actif,Rohs,True,store_id="newark_us")
+                    results["Newark"] = future_nw.result()
+                # Via Element14
+                if self.Element14_Descriptions:
+                    logger.info("[cyan]Recherche Paramétrique Element14...[/cyan]")
+                    # print("Element14 -> ",self.Farnell_Descriptions)
+                    future_el = executor.submit(query_element14_rate_limited, self.Element14_Descriptions[0],Actif,Rohs,True,store_id="element14_sg")
+                    results["Element14"] = future_el.result()
                 # via Digikey
                 if self.Digikey_Parameter and self.CategoryID:
-                    print("Digikey -> Category:",self.CategoryID)
+                    logger.info("[cyan]Recherche Paramétrique Digikey...[/cyan]")
+                    # print("Digikey -> Category:",self.CategoryID)
                     extras = {
                         "CategoryFilter" : {"Id":self.CategoryID},
                         "ParameterFilters" : self.Digikey_Parameter
@@ -335,12 +401,12 @@ class Demande:
                         future_dk = executor.submit(query_digikey, "",token_digykey,Actif,Rohs,True,extras)
                         tempo = future_dk.result()
                         tries +=1
-                        print(tempo)
                         extras["ParameterFilters"].pop()
                     results["DigiKey"] = tempo
             
                 
             # print(results)
+            
             valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
             # Regroupement de toutes les offres
         
@@ -386,9 +452,9 @@ class Demande:
                             if target_component.Floor_life==chargement: target_component.Floor_life=Floor_life
                         else:
                             demande = Demande(mpn=ref_dist)
-                            target_component=Component(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs,Reach=Reach,boitier=boitier,Dimensions=Dimensions,fabricant=fabricant,datasheet=datasheet,status=status)
+                            target_component=Component(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs_value,Reach=Reach,boitier=boitier,Dimensions=Dimensions,fabricant=fabricant,datasheet=datasheet,status=status)
                             demande.list_mpn_response.append(target_component)
-                            liste.append((demande, f"Recherche paramétriques {dist}"))
+                            liste.append((demande, f"Recherche paramétriques {dist}",2))
             
                         # Une `Offre` par conditionnement ; la grille de prix est mise en forme en texte (ex. '0.12 € (< 100)').
                         packages = offre["Package"]
@@ -396,20 +462,20 @@ class Demande:
                             target_component.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,MOQ= pkg["MOQ"]))
                         
             # Analyse terminée : marque la demande comme traitée et calcule le statut global.
-            for d,src_type in liste:
+            for d,src_type,note in liste:
                 d.istreated = True
                 d.__find_gobal_status()
-            print(liste)
+            # print(liste)
             return liste
             
         def concat(liste:list[tuple[Demande, str]]):
             liste_mpn =[]
             final:list[tuple[Demande, str]] = []
-            for d,type_src in liste:
+            for d,type_src,score in liste:
                 if d.mpn_demande in liste_mpn or len(final)>=self.nb_equivalent_ask:
                     continue
                 liste_mpn.append(d.mpn_demande)
-                final.append((d,type_src))
+                final.append((d,type_src,score))
             return final
         
         def find_all_equivalent():    
@@ -423,39 +489,28 @@ class Demande:
                 if new == []:
                     continue
                 found = concat(found + new)
-                for d,type_src in found:
+                for d,type_src,score in found[:]:
                     if not d.istreated :
                         response = d.analyse_mpn(token_digykey=token_digykey,Actif=Actif,Rohs=Rohs,Type_Research=False)
-                        print(response)
                         if response["Status"]=="Failed" : 
-                            found.remove((d,type_src))
+                            found.remove((d,type_src,score))
                         else:
                             nb_analyzed+=1
                 if len(found) >= self.nb_equivalent_ask:
                     break
+            found = sorted(found,key=lambda x : x[2])
+            logger.info("[cyan]Tri des composants trouvés...[/cyan]")
             return (found,nb_analyzed)    
         
         # Analyse équivalents proposés par les distributeurs.
         self.equivalent,nb_analyzed = find_all_equivalent()
         self.Equiv_treated = True
+        logger.info(f"{len(self.equivalent)} sur {self.nb_equivalent_ask} équivalents trouvés pour {self.mpn_demande}")
         return {"Status" :"Success","content":f"{nb_analyzed}/{len(self.equivalent)} Equivalents analysé(s)"}
-    
-    def get_liste_mpn_equiv(self):
-        """Retourne la liste des MPN équivalents trouvés (list[str])
-        """
-        liste_temp:list[str]=[]
-        for comp in self.equivalent:
-             liste_temp.append(comp[0].mpn_demande)
-        return liste_temp
 
-    def get_liste_mpn_response(self):
-        """Retourne la liste des références distributeur trouvées pour ce MPN (list[str]).
-        """
-        liste_temp:list[str]=[]
-        for comp in self.list_mpn_response:
-                liste_temp.append(comp.mpn)
-        return liste_temp
-    
+    def delta_equiv_calcul(self):
+        pass
+
     def __str__(self):
         """Résumé texte de la demande : MPN, équivalents, statut global et détail de chaque composant.
         """
@@ -472,8 +527,5 @@ class Demande:
 # Test manuel : analyse d'un MPN d'exemple et affichage du résultat.
 if __name__=="__main__":
     token = get_digikey_token()
-    demande = Demande("TPSM81299VCMR")
-    demande.analyse_mpn(token,False,True,False)
-    print(demande.find_and_analyse_equiv(token,False,True,True,False,4))
-    for d,type in demande.equivalent :
-        print(f"{type}\n",d)
+    demande = Demande("0603BW225K160YT")
+    print(demande.analyse_mpn(token,True,True,False))

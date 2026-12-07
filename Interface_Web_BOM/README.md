@@ -41,19 +41,33 @@ FUTURE_ELECTRONICS_KEY = "votre_cle_future_electronics"
 
 ### Prérequis
 
-* Python (Exemple Version : 3.14) -> Lien de téléchargement : https://www.python.org/downloads/ | Vérifier que python est bien installé avec la commande :
+* **Python** (Exemple Version : 3.14) -> Lien de téléchargement : https://www.python.org/downloads/ | Vérifier que python est bien installé avec la commande :
     ```bash
     python -V
     ```
 
 
-* Si installation via Docker, Installer Docker Desktop (ou Docker Engine sous Linux) -> lien de téléchargement : https://docs.docker.com/engine/install/ | Vérifier que le démon Docker est démarré avec la commande :
+* Si installation via un conteneur **Docker**, Installer **Docker Desktop** (ou Docker Engine sous Linux) -> lien de téléchargement : https://docs.docker.com/engine/install/ | Vérifier que le démon Docker est démarré avec la commande :
     ```bash
     docker --version
     ```
+* **Ollama** : Permet de lancer des IA localement  -> Lien de téléchargement : https://ollama.com/download OU commande de téléchargement :
+    
+    Windows : 
+    ```bash
+    irm https://ollama.com/install.ps1 | iex
+    ```
+    macOS/Linux
+    ```bash
+    curl -fsSL https://ollama.com/install.sh | sh
+    ```
+    Vérifier que Ollama est bien installé :
+     ```bash
+    ollama -v
+    ```
 ### Installation et Lancement de l'Interface dans un environnement via "uv"
 
-#### a) Installer uv 
+#### a) Installer **uv** 
 * macOS et Linux 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh

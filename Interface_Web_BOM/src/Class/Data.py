@@ -18,6 +18,8 @@ archives produites par cette application.
 import sqlite3
 import os 
 import pickle
+import logging
+logger = logging.getLogger(__name__)
 
 from contextlib import contextmanager
 # Chemin de la base SQLite : <dossier parent du module>/data/archives/dataset.db
@@ -87,7 +89,7 @@ def archiver_instance(instance_objet, date_creation: str,archive_id:str):
             "INSERT INTO archives (id, date_creation, pkl_path) VALUES (?, ?, ?)",
             (archive_id, date_creation, str(pkl_path))
         )
-    print("Analyse enregistrée -> id: ",archive_id)
+    logger.info(f"Analyse enregistrée -> id: {archive_id} ")
 
 def lister_archives() -> list[dict]:
     """Retourne toutes les archives, de la plus récente à la plus ancienne.
@@ -120,7 +122,7 @@ def supprimer_instance(selection):
         )
     pkl_path = os.path.join(OBJECTS_DIR , f"archive_{selection["id"]}.pkl")
     os.remove(pkl_path)
-    print("Analyse supprimée -> id: ",selection["id"])
+    logger.info(f"Analyse supprimée -> id: {selection["id"]}")
 
 def load_archive(selection):
     """Recharge une instance archivée depuis son fichier .pkl.

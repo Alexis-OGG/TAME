@@ -20,9 +20,8 @@ from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharac
 # Taille cible maximale d'un morceau de texte (utilisée par les fonctions de découpage docling, non utilisées).
 MAX_CHARS = 1800  # ≈ 450 tokens
 import os
-from dotenv import load_dotenv
 # Charge les clés API (GEMINI_API_KEY...) depuis le fichier .env.
-load_dotenv()
+
 def clean_chunk(text: str) -> str:
     """Nettoie un chunk markdown avant vectorisation (moins de bruit = meilleurs embeddings).
 
@@ -203,7 +202,9 @@ class Embeddings:
         return content
 
 # Test manuel : indexe une datasheet Murata d'exemple.
-if __name__=="__main__":    
+if __name__=="__main__":  
+    from dotenv import load_dotenv
+    load_dotenv()  
     import os
     test= Embeddings()
     OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)),"data","assets","GRM31CD70G107MEA8-01A-EN.pdf")

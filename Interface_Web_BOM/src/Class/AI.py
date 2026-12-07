@@ -19,6 +19,73 @@ from ollama import chat, ChatResponse
 import litellm 
 from litellm import Router
 import json
+import os
+import logging
+logger = logging.getLogger(__name__)
+
+def build_router() -> Router:
+    model_list: list[dict] = []
+
+    # 1. Groq ()
+    if os.getenv("GROQ_API_KEY"):
+        model_list.extend([
+            {"model_name": "pool", "litellm_params": {"model": "groq/llama-3.3-70b-versatile", "tpm": 6000}},
+            {"model_name": "pool", "litellm_params": {"model": "groq/openai/gpt-oss-120b", "tpm": 8000}},
+            {"model_name": "pool", "litellm_params": {"model": "groq/openai/gpt-oss-20b", "tpm": 8000}},
+        ])
+    # 2. OpenAI
+    if os.getenv("OPENAI_API_KEY"):
+        model_list.extend([
+            {"model_name": "pool", "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": os.getenv("OPENAI_API_KEY")}},
+            {"model_name": "secours", "litellm_params": {"model": "openai/gpt-4o", "api_key": os.getenv("OPENAI_API_KEY")}},
+        ])
+
+    # 3. Claude (Anthropic)
+    if os.getenv("ANTHROPIC_API_KEY"):
+        model_list.extend([
+            {"model_name": "pool", "litellm_params": {"model": "anthropic/claude-3-5-haiku-latest", "api_key": os.getenv("ANTHROPIC_API_KEY")}},
+            {"model_name": "secours", "litellm_params": {"model": "anthropic/claude-sonnet-4-5", "api_key": os.getenv("ANTHROPIC_API_KEY")}},
+        ])
+
+    # 4. Gemini (Google)
+    if os.getenv("GEMINI_API_KEY"):
+        model_list.append({
+            "model_name": "secours",
+            "litellm_params": {
+                "model": "gemini/gemini-3.1-flash-lite",
+                "api_key": os.getenv("GEMINI_API_KEY"),
+            },
+        })
+
+    if not model_list:
+        return None
+        # raise RuntimeError("Aucun provider LLM configuré dans l'environnement (.env vide ou incomplet).")
+        
+    # Alias actifs
+    active_aliases = {m["model_name"] for m in model_list}
+
+    # Chaîne de repli dynamique selon les alias réellement disponibles
+    fallbacks: list[dict] = []
+    if "pool" in active_aliases:
+        targets = [a for a in ("secours", "local") if a in active_aliases]
+        if targets:
+            fallbacks.append({"pool": targets})
+    if "secours" in active_aliases and "local" in active_aliases:
+        fallbacks.append({"secours": ["local"]})
+
+    return Router(
+        model_list=model_list,
+        routing_strategy="usage-based-routing-v2",
+        num_retries=3,
+        allowed_fails=1,
+        cooldown_time=20,
+        fallbacks=fallbacks,
+    )
+
+
+ROUTER = build_router()
+
+
 class Agent_AI:
     """Agent conversationnel avec historique, sorties structurées et appel d'outils.
 
@@ -120,7 +187,7 @@ class Agent_AI:
             Texte de la réponse finale. En cloud, "Nombre maximal d'étapes atteint" si
             `max_steps` est épuisé sans réponse finale.
         """
-        if not self.type:
+        if not self.type and ROUTER:
             return self.__query_stream_cloud(message,max_steps,temperature,top_p,top_k,min_p,presence_penalty,seed,think,fonction_annulation)
         else :
             return self.__query_stream_local(message,temperature,top_p,top_k,min_p,presence_penalty,seed,think,fonction_annulation)
@@ -160,6 +227,7 @@ class Agent_AI:
         # tools_list = list(self.available_functions.values()) if self.available_functions else None
         content = ''
         # Boucle agentique : on rappelle le modèle tant qu'il demande des outils.
+        logger.info("===DEBUT Réponse en Streaming de l'IA Locale...===")
         while True:
             if fonction_annulation and fonction_annulation():
                 break
@@ -227,7 +295,7 @@ class Agent_AI:
                     self.messages.append(args)
                 else:
                     self.messages.append({'role': 'tool', 'tool_name': tc.function.name, 'content': 'Unknown tool'})
-
+        logger.info("===FIN Réponse en Streaming de l'IA Locale...===")
         return content
         
     def __query_stream_cloud(self,message: str="", max_steps: int = 8,temperature=0.1,top_p=0.1,top_k=20,min_p=0,presence_penalty=0,seed=42,think=True,fonction_annulation=None) -> str:
@@ -250,8 +318,7 @@ class Agent_AI:
 
         Notes
         -----
-        * Le Router est recréé à chaque appel : les compteurs de quota/cooldown ne sont
-          donc pas conservés d'un appel à l'autre.
+        * Le Router est recréé à chaque appel 
         * En cas d'exception dans un outil, le message d'erreur est renvoyé au LLM.
         * Les arguments `top_k` et `min_p` ne sont pas transmis (non supportés ici).
         """
@@ -261,51 +328,26 @@ class Agent_AI:
         else:
             model = self.model
         if message : self.messages.append({"role": "user", "content": message})
-        # Pool de modèles avec répartition de charge, retries et cascade de secours.
-        router = Router(
-            model_list=[
-                {"model_name": "pool", "litellm_params": {
-                    "model": "groq/openai/gpt-oss-120b", "tpm": 8000}},     
-                {"model_name": "pool", "litellm_params": {
-                    "model": "groq/openai/gpt-oss-20b", "tpm": 8000}},      
-                {"model_name": "pool", "litellm_params": {
-                    "model": "groq/llama-3.3-70b-versatile", "tpm": 6000}},
-                {"model_name": "secours", "litellm_params": {
-                    "model": "gemini/gemini-3.1-flash-lite"}},
-                {"model_name": "local", "litellm_params": {
-                    "model": "ollama/qwen3.5:4b"}},
-            ],
-            routing_strategy="usage-based-routing-v2", 
-            num_retries=3,
-            allowed_fails=1,     
-            cooldown_time=20,   
-            fallbacks=[{"pool": ["secours"]},
-                    {"secours": ["local"]},
-                    {"groq/openai/gpt-oss-120b": ["secours"]},
-                    {"groq/openai/gpt-oss-20b": ["secours"]},
-                    {"groq/llama-3.3-70b-versatile": ["secours"]},
-                    {"gemini/gemini-3.1-flash-lite": ["local"]}],
-        )
 
         # Conversion du JSON Schema en `response_format` strict compatible API OpenAI/litellm.
         if self.format :
             format = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "Format_1", # Le nom est obligatoire pour l'API
+                    "name": "Format_1", 
                     "strict": True,
                     "schema": self.format
                 }
             }
         else :
             format = None
-        
+        logger.info("===DEBUT Réponse en Streaming de l'IA Cloud...===")
         # Boucle agentique bornée par `max_steps` (génération -> outils -> génération ...).
         for _ in range(max_steps):
             if fonction_annulation and fonction_annulation():
                 break
 
-            stream = router.completion(
+            stream = ROUTER.completion(
                 model=model, 
                 messages=self.messages,
                 tools=self.tools, 
@@ -338,7 +380,7 @@ class Agent_AI:
             })
             # Pas d'appel d'outil = réponse finale.
             if not tool_calls:
-                print()
+                logger.info("===FIN Réponse en Streaming de l'IA Cloud...===")
                 return msg.content or ""
     
             # Exécution des outils ; une erreur est renvoyée au LLM sous forme de texte.
@@ -351,12 +393,12 @@ class Agent_AI:
                     result = f"Erreur : {e}"
                 self.messages.append({"role": "tool", "tool_call_id": tc.id,
                                 "name": tc.function.name, "content": str(result)})
-    
+        logger.info("===FIN Réponse en Streaming de l'IA Cloud...===")
         return "Nombre maximal d'étapes atteint"
 
 # Test manuel : charge les clés API (.env) puis pose une question simple au backend cloud.
 if __name__ == '__main__' :
     from dotenv import load_dotenv
     load_dotenv()
-    test = Agent_AI(type=False)
-    test.run(message="Who are you")
+    print(ROUTER)
+    

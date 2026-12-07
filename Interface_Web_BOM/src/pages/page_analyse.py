@@ -1,11 +1,13 @@
 import streamlit as st
 from src.Class.Analyse import Analyse
 import pandas as pd
-from src.core.utils_excel import is_likely_mpn
 from src.core.lecture_excel import lire_excel_sans_fusion, pour_affichage  
 from src.Class.Data import archiver_instance
 import time
 import uuid
+import logging
+logger = logging.getLogger(__name__)
+
 def analyse_page():
 
     def click_button_equiv():
@@ -27,13 +29,12 @@ def analyse_page():
 
     def verifier_annulation():
         return not st.session_state.button_state
-    
 
-    st.session_state.type_AI = st.toggle("Type d'IA", value=False)
-    if st.session_state.type_AI:
-        st.write("IA local")
-    else:
-        st.write("IA cloud")
+
+    st.toggle("IA Local" if st.session_state.type_AI  else "IA Cloud",key="type_AI",disabled=not st.session_state.cloud_AI_available)
+    if not st.session_state.cloud_AI_available:
+        st.warning("Aucun provider LLM Cloud configuré dans l'environnement (.env vide ou incomplet).")
+
     st.title("Analyse de Composants (BOM)")
     col1, col2 = st.columns([0.7, 0.3])
     List_to_analyze=[]
@@ -47,7 +48,7 @@ def analyse_page():
         st.session_state.equiv_button_state = st.checkbox(label="Chercher équivalents pour composants NRND/OBSO uniquement")
         st.session_state.all_equiv_button_state = st.checkbox(label="Chercher équivalents pour tous les composants ")
         st.session_state.nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],index=st.session_state.nombre_max_equiv-1)
-        print(st.session_state.nombre_max_equiv)
+        # print(st.session_state.nombre_max_equiv)
         st.session_state.auto_save = st.checkbox(label="Sauvegarder données automatiquement")
         with col1:
             st.session_state.text = st.text_input(label="FORMAT -> MPN1;MPN2;MPN3",placeholder="Rentrez un ou plusieurs composants",type='search')
@@ -70,32 +71,20 @@ def analyse_page():
         response = {"Status":"Failed"}
         
         if st.session_state.text :
+            logger.info("Analyse du ou des composants recherché(s)")
             with st.spinner("Analyse du ou des composants recherché(s)...", show_time=True):
-                (st.session_state.Analyse).extract_mpns(str(st.session_state.text).split(";"),st.session_state.type_AI)
-                response = {"Status":"Success"}  
-            #   List_to_analyze = st.session_state.text.strip().split(";") #Séprateur ;
-            #     wrong_fromat_mpn =[]
-            #     for elem in List_to_analyze:
-            #         if not is_likely_mpn(elem):
-            #             wrong_fromat_mpn.append(f"- {elem}")
-            # if wrong_fromat_mpn:
-            #     st.session_state.button = False
-#                 st.warning(body=f"""Veuillez vérifier le format des éléments suivants : 
-                
-            
-# {"\n".join(wrong_fromat_mpn)} 
-                
-
-# L'erreur peut venir du séparteur utilisé, ou du format des MPN. Un MPN est composé d'au moins un chiffre et sa taille ne dépasse pas 30 caractères. Si le problème persiste, veuillez le signaler.""")
-            # else:
-            #     response = (st.session_state.Analyse).add_mpn(List_to_analyze)
+                response = (st.session_state.Analyse).extract_mpns(str(st.session_state.text).split(";"),st.session_state.type_AI)
         elif st.session_state.file :
             with st.spinner("Analyse du fichier joint...", show_time=True):
                 response = (st.session_state.Analyse).find_list_mpn_excel(st.session_state.file,st.session_state.type_AI,verifier_annulation)
                 time.sleep(0.1)
+                
             if response["Status"]=="Failed":
+                logger.error(response)
                 st.warning(body=f"""Aucun colonne MPN n'a pu être identifiée dans le fichier Excel ou csv """)
                 st.session_state.button = False
+            else:
+                logger.info(response)
         #Aucun input rentrés
         else :
             st.warning(body="Veuillez entrer des données valides avant de lancer  l'analyse")
@@ -104,7 +93,9 @@ def analyse_page():
         #lancement recherche lorsque MPN valides
         if response["Status"]=="Success" :
             with st.spinner("Analyse du ou des composants identifié(s)...", show_time=True):
-                response= (st.session_state.Analyse).analyse_components(False,False) 
+                logger.info("Analyse du ou des composants identifié(s)")
+                response= (st.session_state.Analyse).analyse_components(False,False,verifier_annulation)               
+                logger.info(f"Status Analyse composants : [gras]{response["Status"]}[/gras]")
                 with st.spinner("Affichage des données...", show_time=True):
                     data = (st.session_state.Analyse).exporter_excel()
                 st.session_state.debug = response["content"]
@@ -175,7 +166,7 @@ def analyse_page():
                             column_config={
                             "Fiche technique": st.column_config.LinkColumn(
                                 "Lien vers le PDF", # Titre affiché pour la colonne
-                                display_text="Ouvrir le document" # Optionnel : remplace la longue URL par ce texte cliquable
+                                # display_text="Ouvrir le document" # Optionnel : remplace la longue URL par ce texte cliquable
                             )
                         })
             else:
@@ -186,7 +177,6 @@ def analyse_page():
             if st.session_state.equiv_button_state:
                 with st.spinner("Analyse du ou des composants Equivalents...", show_time=True):
                     response_obso = (st.session_state.Analyse).analyse_equiv_obso(st.session_state.nombre_max_equiv,st.session_state.type_AI,verifier_annulation)
-                    print(response_obso)
                 if response_obso["Status"]!="Failed":
                     with st.spinner("Affichage des données...", show_time=True):
                         data_obso = (st.session_state.Analyse).exporter_excel()
@@ -199,7 +189,6 @@ def analyse_page():
             elif st.session_state.all_equiv_button_state:
                 with st.spinner("Analyse du ou des composants Equivalents...", show_time=True):
                     response_all_comp = (st.session_state.Analyse).analyse_equiv_all(st.session_state.nombre_max_equiv,st.session_state.type_AI,verifier_annulation)
-                    print(response_all_comp)
                 if response_all_comp["Status"]!="Failed":
                     with st.spinner("Affichage des données...", show_time=True):
                         data_comp = (st.session_state.Analyse).exporter_excel()
@@ -230,7 +219,7 @@ def analyse_page():
                     column_config={
                         "Fiche technique": st.column_config.LinkColumn(
                             "Lien vers le PDF", # Titre affiché pour la colonne
-                            display_text="Ouvrir le document" # Optionnel : remplace la longue URL par ce texte cliquable
+                            # display_text="Ouvrir le document" # Optionnel : remplace la longue URL par ce texte cliquable
                         )
                     }
                 )

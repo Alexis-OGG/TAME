@@ -1,8 +1,13 @@
 import streamlit as st
 from src.Class.Analyse import Analyse
-from src.pages.page_analyse import analyse_page
+import logging
+from src.core.logging_config import setup_logging
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 def main():
+    setup_logging(logging.INFO)
     st.set_page_config(layout="wide", page_title="Mon Application BOM")
     #Variable State
     if 'Analyse' not in st.session_state:
@@ -19,8 +24,7 @@ def main():
         st.session_state.complete_status_1 = False
     if 'complete_status_2' not in st.session_state:
         st.session_state.complete_status_2 = False
-    if 'type_AI' not in st.session_state:
-        st.session_state.type_AI = False #False = cloud , True = local
+
     if 'auto_save'not in st.session_state:
         st.session_state.auto_save = False  
     if 'is_saved'not in st.session_state:
@@ -33,6 +37,11 @@ def main():
         st.session_state.all_equiv_button_state=False
     if "nombre_max_equiv" not in st.session_state:
         st.session_state.nombre_max_equiv=1
+    if "cloud_AI_available" not in st.session_state:
+        st.session_state.cloud_AI_available= os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY")
+    if 'type_AI' not in st.session_state:
+        st.session_state.type_AI = not st.session_state.cloud_AI_available #False = cloud , True = local
+
     page_intro = st.Page(
             "pages/intro.py", 
             title="Informations générales", 
@@ -54,4 +63,5 @@ def main():
 
 
 if __name__ == '__main__' :
+
     main()

@@ -1,3 +1,12 @@
+"""Outil Requête API - Communique auprès des distributeurs grâce à leur API.
+
+Contient 4 fonctions utilitaires : 
+    query_digikey, query_mouser, query_element14, query_future_electronics 
+    -> Chaque fonction permet d'obtenir les informations sur un composant ou une recherche par keywords
+Continent une fonction de Recherche d'équivalents Digikey : 
+    query_digikey_sub 
+    -> Outil Digikey permettant de faire une recherche paramétrique précise (gérée par Digikey)
+"""
 #Librairies
 import requests
 import base64
@@ -6,9 +15,9 @@ from requests.adapters import HTTPAdapter
 import logging
 import urllib.parse
 import os 
-import re
+import time
+import threading
 import json
-from dotenv import load_dotenv
 from src.core.manufacturers import are_same_manufacturer
 logger = logging.getLogger(__name__)
 #Mots-clés
@@ -64,7 +73,10 @@ Dico_MSL ={
   }
 }
 Dico_Mouser = ["1BitSquared","1Global","2J Antennas","3M","4D Systems","AAEON","AATC","Aavid","ABB","ABLIC","ABRACON","Accelerated Tech","Acconeer","ACEINNA","Aces Electronics","AcSiP","Adafruit","Adam Tech","ADDA","ADLINK Technology","Advanced Energy","Advanced Illumination","Advanced Linear Devices","Advanced Photonix","Advanced Thermal Solutions","Advantech","AEM","Aerio Solutions","AIM Solder","AirBorn","Airgain","Alif Semiconductor","Allegro MicroSystems","Alliance Memory","Alorium Technology","Alpha (Taiwan)","Alpha Wire","Alps Alpine","Altech","Altera","Altran Magnetics","Alt Shift","Ambiq","AMD","American Bright LED","AMobile Solutions","Amphenol","Ampleon","AMPROBE","AMSECO","ams OSRAM","Amulet Technologies","Analog Devices Inc.","ANAVI Technology","Anderson Power Products","Andes Technology","Andy Haas","Antenova","Apacer","APC-E","Apem","Apex Microtechnology","Apex Tool Group","apf.audio","AP Memory Technology","APM HEXSEAL","Apogee Semiconductor","Applied Motion","Aptiv","Aratas","ARBOR Technology","Architeuthis Flux","Arduino","ArduSimple","Aries Electronics","Asahi Kasei Microdevices","Astera Labs","Astrocast","Astrodyne TDI","Asus","ATC Diversified Electronics","ATI Industrial Automation","ATLAS","Atmosic Technologies","Atollic Inc.","ATOP","ATP Electronics","Auer Signal","Auvidea","Avalanche Technology","Aven","Avery Dennison","Axelera AI","Axiometa","Axiomtek","Azoteq","B&K Precision","Banner Engineering","Basler","BCM Advanced Research","BeagleBoard","BECOM","Bel","Bela","Belden Wire & Cable","Bellin Dynamic Systems","Bel Power Solutions","Benewake","Bergquist Company","BIAS Power","Bitmerse","BIVAR","BJB Electric","Blackhawk","BlackIoT","BOPLA","Boreas Technologies","Bosch","Bourns","Brainboxes","Breadstick Innovations","Bridgetek","Broadcom Limited","Bud Industries","Bulgin","BusBoard Prototype Systems","C&K Aerospace","C&K Switches","Caddock","Calex","Calian","Cal Test Electronics","Caplugs","Carclo","Cardona Bits","Carling Technologies","Carlo Gavazzi","CCS","CEL","Central Semiconductor","Ceva","Chemi-Con","Chemtronics","CHERRY","CHERRY Embedded Solutions","Chip Quik","Cicor","Cinch Connectivity Solutions","Cincon","Cirque","Cirrus Logic","Citel","Citizen","CMG Research","CML Micro","Coherent","Coilcraft","Comchip Technology","Conexio Technologies","congatec","Connected Development","Connective Peripherals","ControlByWeb","Coral","Cornell Dubilier / Knowles","Corning","Cosel","Coto Technology","Cree LED","Critical Link","Crouzet","Crowd Supply","Crystek","CSB","CTS","CUI Inc.","cupl","CW Industries","Cyntec","Dailywell","Daniels Manufacturing","DAQiFi","Davies Molding","DB Unlimited","DeepSea Developments","Deepwave Digital","Delevan","Delta Electronics","Delta Electronics Mfg Corp","Deltron","Desco","Desco Tools","Design Gateway","DFRobot","Dialight","DiceKeys","Digi International","Digilent","Digital View","Diode Laser Concepts","Diodes Delight","Diodes Incorporated","DIOO","Diotec Semiconductor","Diptronics","Displaytech","Display Visions","dissecto","DiTom","DLP Design","Doodle Labs","DPTechnics","Dunbar","Duracell","Dynament","Eagle Plastic Devices","EAO","Eaton","ebm-papst","eCOUNT Embedded","ECS","EDAC","EDATEC","EETools","Elecrow","Electroswitch","elektroThing","ELKO EP","Elprotronic Inc.","Embedded Artists","EMO Systems","Endress+Hauser","EnOcean","Envox Experimental Zone","EPC","EPC Space","e-peas","Epson","ERP Power","Espressif","Essentra","ESS Technology","E-Switch","E-T-A Circuit Breakers","ETA-USA","ETI Systems","Eurolan","Eurotech","Evans Group","Everlight","Everspin Technologies","Evezor","Exascend","Excamera Labs","Excelitas","Extech","EyeCloud","EZ32","Ezurio","Fair-Rite","Fairview Microwave","Fanstel","Fascomp","Fastron","FCL Components","Festo","Fingerprints","Finwave Semiconductor","Fischer Connectors","Flambeau","Flex","Fluke","Foosn","Formerica","Fortebit","FRAMOS","FTDI","Futaba","Future Designs, Inc. (FDI)","GCT","GHI Electronics","GigaDevice","GIGAIPC","Glenair","Globalscale Technologies","Global Specialties","Gore","GOWIN Semiconductor","Grayhill","Great Big Factory","Great Scott Gadgets","Greenliant","Grinn","GSI Technology","Guerrilla RF","Hackboard","HackerGadgets","Hailo","HALO Electronics","Halo Microelectronics","Hammond","Hantronix","HARTING","Harwin","Hatch Lighting","HDP Power","HellermannTyton","Hencke Technologies","Heyco","Hilscher","Hirose Electric","Hirschmann","HMS Networks","Honeywell","HUBER+SUHNER","Hurley Research","HW Media Lab","Hyfix","IAR Systems","ICE Components","iC-Haus","icotek","Icy Electronics","iDEAL Semiconductor","IDEC","IEI","IET Labs","iFixit","Ignion","igus","indie Semiconductor","Industrial Shields","Industruino","Infineon","InnoComm","Innodisk","InnoPhase IoT","Innovative Sensor Technology","Inolux","InPlay","iNRCORE","Insight SiP","Inspired LED","Intel","Intelligenate","Intelligent Memory","InterFET","International Power","Inventek Systems","Inventus Power","Io Audio","IoTeX","IoTize","Ioxus","IQD Frequency Products","Iso-Tip","ISSI","I-SYST","ITT Cannon","ITW Switches","iVativ","iWave Global","IXYS","JAE Electronics","JKL Components","Johanson","Johnson Electric","Jonard Tools","Jorjin","JST","JUMO","Kaga FEI","Kamaya","Ka-Ro electronics","Keithley Instruments, Inc.","KEMET","Kester","Keysight","Keystone Electronics","Kinetic Technologies","Kingbright","Kingston","Kioxia","Klein Tools","Kneron","Knowles","KOA Speer","Kobiconn","Kontron","KOSTAL","KrakenRF","krtkl","KS Terminals","KUNBUS","Kycon","KYOCERA","KYOCERA AVX","Labforge","Laird","Laird Technologies","Lambda Nu","Lantronix","LAPP","Lattice","L-Com","LeaderTech","Ledil","LedLink Optics","leetronics","Lelon","LEM","LEMO","Leopard Imaging","LightWare","Lime","Linear Integrated Systems","Liquid Instruments","LITEON","LITEON Power","Littelfuse","Lixie Labs","Loctite","Lorlin","LPRS","Lumberg Automation","Lumex","Lumileds","Luminus Devices","Lumissil","LUTZE","Luxonis","M5Stack","MACOM","Macronix","MadMachine Limited","MakerBot","MakerQueenAU","Mallory Sonalert","Maple Systems","Marki Microwave","Marktech Optoelectronics","Marquardt","Marvell","Masach Tech","Matrix Industries","Matrix Orbital","Maxlab","MaxLinear","Maxtena","Maxwell Technologies","MDC","MEAN WELL","MeatPi","MediaTek","meerecompany","Melexis","MemryX","MEMSIC","Menda","Menlo Micro","Merit Sensor","Mersen","Metcal","METZ CONNECT","MG Chemicals","MH Connectors","Micrium","microbit","MicroCare","Microchip","Micro Commercial Components (MCC)","Micro Crystal","Micro-Mode","Micron Technology","MicroPhase","MicroPhonon","MicroStrain by HBK","Microtherm Sentronic","Microtips Technology","MicroWave Technology","Mide","Mikroe","Mill-Max","MIL Tools","Minebea","Mini-Circuits","Mitsubishi Electric","Mitsumi","Mixtile Limited","MNT Research","Mobix Labs","Molex","Monnit","MonoDAQ","Monolithic Power Systems (MPS)","Mord Innovations","Morpheans","Morse Micro","Mountain Switch","Move-X","Mpression","MSA Safety","MSL","Mueller Electric","MultiTech","Murata","Murrelektronik","Murrplastik","MYIR","Nanopower Semiconductor","Navitas Semiconductor","NDK","NeoCortec","Nessie Circuits","NetBurner","NetPower Technologies","Networked Artifacts","Neuralaxy","Neutrik","NewAE Technology","New Age Enclosures","New Energy","Newhaven Display","Nexcom","Nexperia","Nichicon","Nidec","Nisshinbo Micro Devices","Niterra","NKK Switches","NMB Technologies","noliLab","NorComp","Nordic Semiconductor","Noritake","Northern Technologies","NOSHOK","Nth Dimension","Nuvoton","NXP","Octavo Systems","Oddly Specific Objects","ODrive Robotics","ODU","Ohmic Limited","Ohmite","Olimex Ltd.","Olmatic","OLogic","OmniOn Power","OmniPreSense","Omron","OncQue","Onion","onsemi","Opto 22","ORing","Orion Fans","OSEPP Electronics","Othernet","OTTO","Overview Ltd.","PacTec","Panasonic","Panavise","Panduit","Panjit","Parallax","Parker Chomerics","Particle","Pasternack","PCB Arts","PCTEL","PEM","Penguin Edge","Performance Motion Devices","Pervasive Displays","Phambili","Phihong","Phoenix Contact","Pico Technology","Pimoroni","Ping Hobbyelektronik","Pipo Interfaces","Pixblasters","Plato","Pletronics","PolyPhaser","Pomona","Ponoor Experiments","Positronic","Powercast","PowerFilm","Power Integrations","Power-Sonic","Preci-dip","ProGrAnalog Corp","Prokyber","ProSoft Technology","Protektive Pak","Proterial","ProtoCentral","Pro-Wave Electronics","pSemi","PUI Audio","Pulse","Qoitech","Qorvo","Qualcomm RF360","Qualtek","Quectel","QuickLogic","Radiall","Radiona","RAF Electronic Hardware","RAFI","RAMXEED","Raspberry Pi","RECOM","Rectron","Red Pitaya","ReFLEX CES","Rego Electronics","RELOC","Renaissance","Renata","Renesas Electronics","Reversec","RFbeam","RFMi","RF Solutions","Richtek","Riverdi","RK Rose+Krieger","Robins Tools","ROBOTIS","ROHM Semiconductor","RoomSense Labs","Rose","Rosenberger","Royalohm","RRC Power Solutions","RT-Thread","Rubycon","Saleae","Same Sky","Samsung Electro-Mechanics","Samtec","Sanan Semiconductor","SanDisk","SanRex","Sanyo Denki","SaraAI","Sargent Tools","Schaltbau","SchmartBoard","Schneider Electric","Schurter","Schweitzer Engineering Laboratories, Inc.","ScioSense","SCS","SECO","Securing Hardware","Seeed Studio","Segger Microcontroller","Seiko Instruments","SEI Stackpole","SemiQ","Semitec","Semtech","Sensata","Senseair","Sensepeek","SensePlex","SensiEDGE","Sensirion","Sensore Electronic","Sequans","Sequent Microsystems","SERPAC","Servometer","Sfera Labs","Sharp Microelectronics","Sherex","Shibaura Electronics","Shin Chin","Shindengen","SI","Siemens","SiFive","Signalens","Signaloid","Signetik","Signoid","Silanna","Silergy","Silex Technology","Silicognition","Silicom","Silicon Labs","Silvertel","SiMa","Simpson","Siretta","SiTime","Sitron Labs","SkyHigh Memory","Skyworks","SMART","Smart Bee Designs","SMART Modular Technologies","Smiths Interconnect","SolaHD","Soldered","Solidigm","SoMLabs","Song Chuan","Sonocotta","Sony","Soracom","Souriau","SparkFun Electronics","Spectra Symbol","Spectrum Control","SpotSee","SQFMI","SST Sensing","Staco","Standex Electronics","Stanley Electric","Starcat","StarTech","STEMinds","StereoLabs","STMicroelectronics","Storm Interface","Sumida","Summa Cogni","Sunbank","Sundance DSP","Sunon","Superior Sensor Technology","Sure-Seal","Susumu","Sutajio Kosagi","Swissbit","Switchcraft","Swivellink","Synaptics","Syntiant","Tadiran Batteries","Taica","Taiwan Semiconductor","TAIYO YUDEN","Tall Dog Electronics","Tamura","Taoglas","Tark Thermal Solutions","TDK","TDK-Lambda","TechNexion","Technology Automation Consulting","Techspray","Techway","TechxArtisan","TE Connectivity","TE Connectivity Divested","Tekscan","TEKTELIC","Tektronix","Teledatics","Teledyne FLIR","Teledyne LeCroy","Teledyne Relays","Telemecanique Sensors","Telink","Telit Cinterion","Teltonika","Tempo Semiconductor","Terabee","Terasic","Texas Instruments","THAT Corporation","Tianma","Tinkerforge","TinkeringTech","TinyCircuits","tinyVision.ai","Togglebit","Toradex","Torex Semiconductor","Toshiba","TRACO Power","Transtector","Trenz Electronic","Triad Magnetics","Tripp Lite","Tri-Star Electronics","Trumeter","TT Electronics","TTI, Inc Assembly","TTM Technologies","Tusonix / CTS","Twin Industries","TXC Corporation","u-blox","Uhome","Ultralife","Unexpected Maker","Unspecified","Upside Down Labs","Vacuumschmelze","Varitronix","VCC","Vector","Versarien","Vertiq","VIA Technologies","Vicharak","Vicor","Virtium","Visaton","Vishay","Vishay Precision Group","Vision Components","Vision Engineering","Volex","VORAGO Technologies","VOX Power","WAGO","Wakefield Thermal","Walsin","Wandboard","Wavelet Lab","Wee Noise Makers","WeEn Semiconductors","Weidmuller","Weintek","Well Buying","Western Design Center (WDC)","White-Rodgers","Wiha","WIMA","Winbond","Winchester Interconnect","Wiremold","WIZnet","Wolfspeed","Wurth Elektronik","Xeltek","Xenarc","Xicon","X-Microwave","XMOS","XP Power","Xsens","Xtech","Xvisio","YAGEO","YAGEO Nexensos","Yamaichi Electronics","Yazaki","Zentel Japan","ZF Electronics","ZiLOG","Zipcores"]
-load_dotenv()
+
+farnell_lock = threading.Lock()
+dernier_appel_farnell = 0.0
+DELAI_MIN_FARNELL = 1.6  
 
 def info_MSL(msl):
 
@@ -204,7 +216,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
 
                 touts_conditionnement = []
                 if not Type_Research and not ref_digikey.lower().startswith(keywords[0].lower()):
-                    alternatives.add(f"{ref_digikey}")
+                    # alternatives.add(f"{ref_digikey}")
                     continue
 
                 if not CategoryID : 
@@ -293,7 +305,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
                         "offres": toutes_offres,
                         "alternatives": list(alternatives),
                         "CategoryID" : CategoryID,
-                        "Parameter": Parameter,
+                        "Parameters": Parameter,
                         "PN" : PN
                     }
             else :
@@ -336,6 +348,7 @@ def query_digikey_sub(mpn,token_digykey):
                 "direct": 0,
                 "upgrade": 1,
                 "similar": 2,
+                "parametric equivalent" :2 ,
             }
             unique_sorted = sorted(
                 set(liste),
@@ -429,7 +442,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                     continue
 
                 if not Type_Research and not ManufacturerPartNumber.lower().startswith(keywords[0].lower()) and keywords[0].lower()!=prod.get("MouserPartNumber").lower():
-                    alternatives.add(ManufacturerPartNumber)
+                    # alternatives.add(ManufacturerPartNumber)
                     continue
                 
                 fabricant = prod.get("Manufacturer", "")
@@ -500,7 +513,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                 return {
                         "offres": toutes_offres,
                         "alternatives": list(alternatives),
-                        "Parameters" : all_description
+                        "Descriptions" : all_description
                     }
             else :
                 return {"Erreur": f"Veuillez vérifier la syntaxe du MPN"}
@@ -572,7 +585,7 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
             if parts:
                 toutes_offres = []
                 alternatives = set()
-                
+                all_parameters=[]
                 all_description = []
                 for prod in parts:
                     fabricant = ""
@@ -582,16 +595,17 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
                     status = "Unknown"
                     ref_farnell = prod.get("translatedManufacturerPartNumber", "")
                     if not Type_Research and not ref_farnell.lower().startswith(keywords[0].lower()):
-                        alternatives.add(f"{ref_farnell}")
+                        # alternatives.add(f"{ref_farnell}")
                         continue
 
                     
                     fabricant = prod.get("vendorName", "")
                     if len(keywords)>1 and not Type_Research and not are_same_manufacturer(fabricant," ".join(keywords[1:])):
                         continue
+                    all_parameters.append(prod.get("attributes",[]))
                     description = prod.get("displayName","")
                     if description:
-                        all_description.append(description.split("-")[-1])
+                        all_description.append(description.split(" - ")[-1])
                     datasheets_list = prod.get("datasheets", [])
                     if datasheets_list:
                         datasheet = datasheets_list[0].get("url", "")
@@ -685,18 +699,30 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
                     return {
                             "offres": toutes_offres,
                             "alternatives": list(alternatives),
-                            "Parameters":all_description
+                            "Descriptions":all_description,
+                            "Parameters" : all_parameters
                     }
                 else :
                     return {"Erreur": f"Veuillez vérifier la syntaxe du MPN"}
                 
         elif res.status_code in [429,401,403]: 
-            return {"Erreur" : f"Conexion API échouée (Erreur : {res.status_code})"}
+            return {"Erreur" : f"Conexion API échouée (Erreur : {res.status_code}) -> {res.text[:300]}"}
         return {"Erreur" : "Aucun produits trouvés"}
     except Exception as e:
         logger.info(f" [Crash Python/Réseau] Erreur sur {mpn} : {e}")
         return {"Erreur" : f"Erreur code : {e}"}
 
+def query_element14_rate_limited(*args, **kwargs):
+    global dernier_appel_farnell
+    with farnell_lock:
+        maintenant = time.monotonic()
+        attente = DELAI_MIN_FARNELL - (maintenant - dernier_appel_farnell)
+        if attente > 0:
+            time.sleep(attente)
+        dernier_appel_farnell = time.monotonic()
+        return query_element14(*args, **kwargs)
+
+#API FUTURE ELECTRONICS
 def query_future_electronics(mpn, Actif, Rohs, Type_Research):
     # L'endpoint exact dépend de la version de l'API Future Electronics (v1/v2)
     url = "https://api.futureelectronics.com/api/v1/pim-future/lookup" 
@@ -738,7 +764,7 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                     ref_future = prod.get("part_id", "").get("mpn","")
                     
                     if not ref_future.lower().startswith(keywords[0].lower()):
-                        alternatives.add(f"{ref_future}")
+                        # alternatives.add(f"{ref_future}")
                         continue
 
                     
@@ -913,7 +939,7 @@ if __name__ == "__main__":
       ]
     
     }]}
-    response = query_digikey("AO3402",get_digikey_token(),True,True,False)
+    response = query_element14_rate_limited("BUZZER ELECTROMAGNÉTIQUE, 3V, 2.67KHZ",True,True,True,"element14_sg")
     # print(response)
     # response = query_digikey("BAS116T,115",get_digikey_token(),False,True,False)
     print(json.dumps(response,indent=2,ensure_ascii=False))

@@ -14,7 +14,7 @@ Fonctions utilitaires : `est_un_vrai_pdf`. Modèle de sortie IA : `Classifier`.
 """
 
 
-from ..core.db_utils import get_champs,SUB_CATEGORIES
+from ..core.Codification_BT import get_champs,SUB_CATEGORIES
 import concurrent.futures
 from .Offre import Offre
 from .AI import Agent_AI
