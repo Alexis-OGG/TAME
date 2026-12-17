@@ -1,0 +1,353 @@
+{
+  "titre_presentation": "PROPOSITION TECHNIQUE & FINANCIÈRE",
+  "logo_client": "img/Image2.png",
+  "nom_projet": "ICONEUS - Multiplexer probe",
+  "id_semaine_debut": 1,
+  "Annee": "2026",
+  "entreprise": "ICONEUS",
+  "id_projet": "DEV-26-000970_01",
+  "donnees_entree": "- Cahier des charges client\n- Données techniques d’interface sonde et générateur US\n- Fichier de questions / réponses client",
+  "Besoin": {
+    "Avancement": "ICONEUS a transmis un cahier des charges présenté aux équipes Tame-Care le 24 juin. Des échanges au travers d’un fichier de questions / réponses ont ensuite complété la description du besoin.",
+    "Besoin": "Concevoir et fabriquer des prototypes fonctionnels d’un multiplexeur 1:4 permettant l’interconnexion entre un générateur ultrason 256 voies et une sonde matricielle jusqu’à 1024 éléments du système d’échographie ZEUS.",
+    "Role_TAME": "ICONEUS sollicite Tronico Tame-Care pour l’accompagner dans la conception matérielle, mécanique et firmware, puis dans l’industrialisation d’un sous-ensemble destiné à être intégré dans un dispositif médical."
+  },
+  "hypotheses": [
+    {
+      "Type_Hypothese": "Hypothèses fonctionnelles",
+      "List_Hypotheses": "Interconnexion\n- Assurer l’interface entre le générateur ultrason 256 voies et la sonde jusqu’à 1024 éléments.\n- Garantir la continuité des signaux, des alimentations et des interfaces de communication entre les deux équipements.\n- Intégrer les connectiques compatibles avec les interfaces client : DLP408 côté générateur et FX11LB-140P-SV(21) côté sonde.\n\nCommande\n- Communiquer avec le générateur ultrason via une liaison SPI.\n- Appliquer les configurations de multiplexage conformément aux commandes reçues.\n- Garantir une architecture compatible avec les contraintes temporelles du système.\n\nIntégration mécanique\n- Intégrer les fonctions dans un boîtier dédié de 220 x 80 x 180 mm.\n- Assurer la compatibilité mécanique et l’intégration des connectiques avec le générateur et la sonde."
+    },
+    {
+      "Type_Hypothese": "Hypothèses électroniques",
+      "List_Hypotheses": "Architecture électronique\n- Une carte de multiplexage principale et 6 cartes interposeurs identiques.\n- Les interposeurs assurent la liaison entre le DLP408 et la carte de multiplexage.\n- La carte principale intègre le connecteur FX11LB-140P-SV(21) vers la sonde.\n\nChaîne de multiplexage\n- Commutateurs analogiques pilotés individuellement.\n- Gestion de 1024 voies conformément aux configurations reçues.\n- Temps maximal de commutation visé : 5 µs.\n\nCommande et supervision\n- Microcontrôleur assurant l’interface SPI avec le générateur.\n- Pilotage et synchronisation des circuits de multiplexage.\n- Acquisition de 3 sondes de température.\n\nAlimentation\n- Alimentations fournies par le générateur ultrason.\n- Puissance disponible supposée compatible avec les besoins.\n- Filtrage des alimentations.\n\nSignaux ultrasonores\n- Compatibilité jusqu’à ±100 V.\n- Dimensionnement à 2 MHz, avec évolution future à 15 MHz.\n- Adaptation d’impédance de 50 Ω."
+    },
+    {
+      "Type_Hypothese": "Hypothèses logicielles",
+      "List_Hypotheses": "Interface externe\n- Réception des commandes de configuration du FPGA via SPI.\n- Décodage et validation des trames : format, adresse, commande et CRC.\n\nGestion du multiplexeur\n- Traduction des commandes en configuration de commutateurs.\n- Gestion des apertures Tx/Rx.\n- Pilotage de 16 circuits de commutation.\n- Génération successive des configurations Tx Pattern / Rx Pattern.\n- Gestion du temps de commutation.\n\nInterface système\n- Remontée READY / BUSY / ERROR, aperture active, code erreur, température et version firmware.\n\nGestion des défauts et diagnostic\n- Détection des erreurs de communication et de configuration.\n- Surveillance matérielle et enregistrement des défauts en FLASH.\n- Mode test : sélection d’aperture, test DATA/LATCH/CLEAR et mesure du temps de commutation.\n\nContraintes réglementaires\n- Le MUX est un accessoire du dispositif médical.\n- Le firmware est le logiciel embarqué de cet accessoire.\n- Classe IEC 62304 A à confirmer."
+    },
+    {
+      "Type_Hypothese": "Hypothèses mécaniques",
+      "List_Hypotheses": "Construction mécanique\n- Boîtier rigide adapté, notamment PEEK, ABS ou aluminium, protégeant le sous-système et respectant l’encombrement cible.\n- Objectif de résistance aux chocs et vibrations IEC 60601-1 et durée de vie de 5 à 10 ans, sans vérification sur prototype A.\n\nSécurité, protection et nettoyage\n- Empêcher l’accès aux parties dangereuses et éviter les surfaces blessantes.\n- Objectif IP65 ajustable et compatibilité avec les protocoles de nettoyage et désinfection.\n\nThermique et intégration\n- Dissipation thermique passive privilégiée ; réévaluation de l’architecture si une dissipation active est nécessaire.\n- Intégration robuste, maintenable et compacte des cartes.\n- Verrouillage compatible DLP408.\n\nSujets ouverts\n- Étanchéité, nettoyage, cycles d’accouplement, liaisons Link 1:2 et Link 2:3, intégration des cartes C1 à C8, thermique interne et modification éventuelle du câble bleu et des interfaces wire-to-board."
+    },
+    {
+      "Type_Hypothese": "Enjeux et risques techniques",
+      "List_Hypotheses": "- Intégrité des signaux lors du routage et de la commutation de 1024 voies analogiques.\n- Limitation des pertes, de la diaphonie et des capacités parasites.\n- Synchronisation Tx/Rx et respect du temps de commutation.\n- Intégration d’un grand nombre de voies et composants dans un encombrement maîtrisé.\n- Robustesse aux signaux haute tension ±100 V.\n- Compatibilité du budget temporel global : réception SPI FPGA vers MCU à 8 MHz, 1024 bits en 128 µs ; transfert MCU vers 16 HV2926 à 50 MHz, 1024 bits en 20,48 µs.\n- Équilibre entre dissipation thermique et étanchéité.\n- Étanchéité des interfaces connecteurs-cartes et intégration des interposeurs sur DLP408."
+    }
+  ],
+  "lots_list": {
+    "lots": [
+      {
+        "phase": "PHASE 1 : PROTOTYPE A",
+        "nom": "LOT1 : Spécification Technique du Besoin (SR)",
+        "image_lot": "img/technique.png",
+        "details_lot": "Objectif :\n- Consolider les données d’entrée afin d’affiner les spécifications du dispositif selon les besoins utilisateur, le fonctionnement technique et les performances revendiquées par Iconeus.\n\nActivités :\n- Cahier des charges techniques (TRS).\n- Matrice de conformité (CM).\n- Initialisation de la liste des composants critiques (LCC).\n\nHors périmètre :\n- Analyse de risque système.",
+        "documents": {
+          "Donnees_entree": [
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "Données interfaces"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "Analyse risques"
+            }
+          ],
+          "Livrables": [
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "TRS"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Matrice conformité"
+            }
+          ]
+        },
+        "debut": 1,
+        "duree": 2,
+        "jalon": [
+          3
+        ],
+        "cout": 11470,
+        "facturation": 5735,
+        "sous_tache": [
+          {
+            "nom": "Spécification Technique du Besoin (SR)",
+            "duree": 2,
+            "debut": 1,
+            "jalon": [
+              3
+            ],
+            "couleur": "5377B9"
+          }
+        ]
+      },
+      {
+        "phase": "PHASE 1 : PROTOTYPE A",
+        "nom": "LOT2 : Conception Préliminaire du Dispositif (PDR)",
+        "image_lot": "img/design.png",
+        "details_lot": "Objectif :\n- Réaliser l’architecture du dispositif et définir ses interfaces en vue de sa conception. Élaborer un premier modèle 3D.\n\nActivités :\n- Architecture matérielle SAD.\n- Architecture logicielle SWAD.\n- Définition des interfaces ICD.\n- Mise à jour de la LCC.\n- Conception mécanique préliminaire E3D.\n\nHors périmètre :\n- Simulation thermique du prototype A.",
+        "documents": {
+          "Donnees_entree": [
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "TRS"
+            }
+          ],
+          "Livrables": [
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "SAD"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "SWAD"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "ICD"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "LCC"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "STEP 3D"
+            }
+          ]
+        },
+        "debut": 3,
+        "duree": 3,
+        "jalon": [
+          6
+        ],
+        "cout": 13335,
+        "facturation": 6668,
+        "sous_tache": [
+          {
+            "nom": "Conception Préliminaire du Dispositif (PDR)",
+            "duree": 3,
+            "debut": 3,
+            "jalon": [
+              6
+            ],
+            "couleur": "5377B9"
+          }
+        ]
+      },
+      {
+        "phase": "PHASE 1 : PROTOTYPE A",
+        "nom": "LOT3 : Conception Détaillée du Dispositif (DDR)",
+        "image_lot": "img/design.png",
+        "details_lot": "Objectif :\n- Réaliser la conception détaillée et constituer un dossier de définition permettant la fabrication.\n\nActivités :\n- Conception électronique, logicielle et mécanique détaillée.\n- Modélisation 3D, schéma électronique, spécification routage et PCB, DFM PCB.\n- Calculs et part stress des composants.\n- Développement du logiciel embarqué.\n- Dossier de fabrication, Gerbers, nomenclatures, plans, assemblage et étiquettes.\n\nHors périmètre :\n- Simulation thermique du prototype A.",
+        "documents": {
+          "Donnees_entree": [
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "SAD"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "SWAD"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "LCC"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "ICD"
+            }
+          ],
+          "Livrables": [
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Schéma/BOM"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Dossier conception"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "DF"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "STEP 3D"
+            }
+          ]
+        },
+        "debut": 6,
+        "duree": 8,
+        "jalon": [
+          14
+        ],
+        "cout": 82869,
+        "facturation": 41434,
+        "sous_tache": [
+          {
+            "nom": "Conception Détaillée du Dispositif (DDR)",
+            "duree": 8,
+            "debut": 6,
+            "jalon": [
+              14
+            ],
+            "couleur": "5377B9"
+          }
+        ]
+      },
+      {
+        "phase": "PHASE 1 : PROTOTYPE A",
+        "nom": "LOT4 : Fabrication des Prototypes A (AMD)",
+        "image_lot": "img/usine.png",
+        "details_lot": "Objectif :\n- Produire les prototypes conformément au dossier de fabrication.\n\nActivités :\n- Revue de lancement fabrication.\n- Approvisionnement, réception, contrôle et câblage.\n- Intégration, assemblage et montage.\n- Mise au point.\n- Change Request Document (CRD).\n\nHors périmètre :\n- Moyen d’émulation de l’échographe, partie FPGA, et de la sonde.",
+        "documents": {
+          "Donnees_entree": [
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "DF"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "Émulateur système"
+            }
+          ],
+          "Livrables": [
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "5 prototypes"
+            }
+          ]
+        },
+        "debut": 14,
+        "duree": 6,
+        "jalon": [
+          20
+        ],
+        "cout": 28875,
+        "facturation": 14437,
+        "sous_tache": [
+          {
+            "nom": "Fabrication des Prototypes A (AMD)",
+            "duree": 6,
+            "debut": 14,
+            "jalon": [
+              20
+            ],
+            "couleur": "5377B9"
+          }
+        ]
+      },
+      {
+        "phase": "PHASE 1 : PROTOTYPE A",
+        "nom": "LOT5 : Vérification Prototype A (VR)",
+        "image_lot": "img/technique.png",
+        "details_lot": "Objectif :\n- Vérifier la conformité du prototype A avec les spécifications techniques et valider le concept.\n\nActivités :\n- Finalisation de la mise au point.\n- Validation Test Report (VTR).\n- Mise à jour des plans ME et MA.\n- Change Request Document (CRD).\n- Préqualification laboratoire CEM et sécurité électrique.\n\nHors périmètre :\n- Banc de test de production.\n- Moyen d’émulation de l’échographe et de la sonde.\n- Qualification finale du produit et certification de l’échographe.",
+        "documents": {
+          "Donnees_entree": [
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "5 prototypes"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "Émulateur système"
+            }
+          ],
+          "Livrables": [
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "4 prototypes"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "VTR"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Code source SW"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Rapports préqualif."
+            }
+          ]
+        },
+        "debut": 20,
+        "duree": 3,
+        "jalon": [
+          23
+        ],
+        "cout": 17984,
+        "facturation": 8992,
+        "sous_tache": [
+          {
+            "nom": "Vérification Prototype A (VR)",
+            "duree": 3,
+            "debut": 20,
+            "jalon": [
+              23
+            ],
+            "couleur": "8EA8D4"
+          }
+        ]
+      },
+      {
+        "phase": "PHASE 1 : PROTOTYPE A - OPTION",
+        "nom": "LOT6 : Développement Logiciel selon IEC 62304 [OPTION]",
+        "image_lot": "img/technique.png",
+        "details_lot": "Objectif :\n- Mettre l’activité logicielle en conformité avec la norme IEC 62304.\n\nActivités :\n- Plan de développement logiciel SDP.\n- Spécification logicielle SRD.\n- Contribution à l’analyse de risque logiciel.\n- Tests statiques LDRA.\n- Mise en conformité IEC 62304.\n\nHors périmètre :\n- Non précisé dans la présentation.",
+        "documents": {
+          "Donnees_entree": [
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "Commande Lots 0-5"
+            },
+            {
+              "img_doc": "img/doc_bleu.png",
+              "text_doc": "Analyse risque SW"
+            }
+          ],
+          "Livrables": [
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "SDP"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "SRD"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Code source"
+            },
+            {
+              "img_doc": "img/doc_orange.png",
+              "text_doc": "Documentation IEC"
+            }
+          ]
+        },
+        "debut": 1,
+        "duree": 0,
+        "jalon": [
+          1
+        ],
+        "cout": 19007,
+        "facturation": 19007,
+        "sous_tache": [
+          {
+            "nom": "Développement Logiciel selon IEC 62304 [OPTION]",
+            "duree": 0,
+            "debut": 1,
+            "jalon": [
+              1
+            ],
+            "couleur": "5377B9"
+          }
+        ]
+      }
+    ]
+  }
+}
