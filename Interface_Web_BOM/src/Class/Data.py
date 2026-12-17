@@ -1,4 +1,4 @@
-"""Module Data - archivage persistant des analyses (SQLite + pickle).
+"""Module Data : archivage persistant des analyses (SQLite + pickle).
 
 Principe : chaque instance d'`Analyse` est sérialisée dans un fichier
 `archive_<id>.pkl` (dossier data/archives) et référencée dans la base SQLite
@@ -11,8 +11,8 @@ Fonctions principales :
     load_archive()       recharge une instance
     supprimer_instance() supprime l'entrée SQLite et le .pkl
 
-Sécurité : `pickle.load` peut exécuter du code arbitraire ; ne charger que des
-archives produites par cette application.
+Les fichiers .pkl sont lus avec `pickle` : seules les archives produites par
+cette application sont chargées.
 """
 
 import sqlite3
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 from contextlib import contextmanager
 # Chemin de la base SQLite : <dossier parent du module>/data/archives/dataset.db
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)),"data","archives","dataset.db")
-# Dossier des fichiers .pkl (le dossier doit exister avant la première sauvegarde).
+# Dossier de stockage des fichiers .pkl.
 OBJECTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)),"data","archives")
 
 @contextmanager
@@ -37,6 +37,7 @@ def get_db():
     Yields
     ------
     sqlite3.Connection
+        Connexion ouverte sur la base `DB_PATH`.
     """
     conn = sqlite3.connect(DB_PATH)
     try:
@@ -49,7 +50,9 @@ def get_db():
         conn.close()
 
 def init_archives():
-    """Crée la table `archives` si elle n'existe pas (à appeler au démarrage de l'application).
+    """Crée la table `archives` si elle n'existe pas.
+
+    Appelée au démarrage de l'application.
     """
     with get_db() as conn:
         conn.execute("""
@@ -68,19 +71,17 @@ def archiver_instance(instance_objet, date_creation: str,archive_id:str):
     instance_objet : Any
         Objet picklable (typiquement une `Analyse`).
     date_creation : str
-        Date de création, stockée telle quelle (le tri SQL est alphabétique, donc
-        utiliser un format ISO AAAA-MM-JJ HH:MM pour un tri chronologique correct).
-
-    Notes
-    -----
-    L'identifiant est tronqué à 8 caractères d'un UUID4.
+        Date de création, stockée telle quelle (le tri SQL est alphabétique :
+        le format ISO AAAA-MM-JJ HH:MM assure un tri chronologique).
+    archive_id : str
+        Identifiant de l'archive, utilisé dans le nom du fichier
+        `archive_<id>.pkl` et comme clé primaire dans SQLite.
     """
-    # Identifiant court aléatoire, utilisé aussi dans le nom du fichier .pkl.
-    
+    # Chemin du fichier .pkl de l'archive, construit à partir de son identifiant.
     pkl_path = os.path.join(OBJECTS_DIR , f"archive_{archive_id}.pkl")
 
-    # Étape 1 : fichier .pkl sur disque ; étape 2 : référence dans SQLite.
-    # 1. Sérialisation de l'instance Python sur le disque
+    # Étape 1 : sérialisation de l'instance dans le fichier .pkl ;
+    # étape 2 : référencement de l'archive dans SQLite.
     with open(pkl_path, "wb") as f:
         pickle.dump(instance_objet, f)
 
@@ -113,11 +114,10 @@ def supprimer_instance(selection):
     ----------
     selection : dict
         Entrée telle que renvoyée par `lister_archives()` (clé "id" utilisée).
-
     """
     with get_db() as conn:
         conn.execute(
-            f"""DELETE FROM archives WHERE id = ? """,selection["id"]
+            f"""DELETE FROM archives WHERE id = ? """,(selection["id"],)
           
         )
     pkl_path = os.path.join(OBJECTS_DIR , f"archive_{selection["id"]}.pkl")

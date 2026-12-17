@@ -1,8 +1,21 @@
+"""Page Streamlit d'accueil « Outil d'Analyse BOM ».
+
+Présente l'outil, les métriques d'utilisation, les distributeurs disponibles et
+les étapes de fonctionnement.
+"""
+
 import streamlit as st
 from src.Class.Data import lister_archives 
 
 
 def intro():
+    """Affiche la page d'accueil.
+
+    Contenu : titre et description, métriques (nombre d'analyses archivées, date de
+    la dernière activité), distributeurs disponibles, présentation du
+    fonctionnement en 4 étapes et boutons de navigation vers la page d'analyse et la
+    page des archives.
+    """
 
     # 1. En-tête de la page
     st.title("Outil d'Analyse BOM")
@@ -12,7 +25,7 @@ def intro():
 
     st.divider()
 
-    # 2. Aperçu rapide des métriques (connecté à ta base SQLite)
+    # 2. Aperçu rapide des métriques (base SQLite des archives)
     archives = lister_archives()
     nb_archives = len(archives)
     derniere_date = archives[0]["date_creation"] if archives else "Aucune"

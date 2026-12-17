@@ -1,4 +1,4 @@
-"""Module RAG - extraction d'informations depuis des datasheets PDF.
+"""Module RAG : extraction d'informations depuis des datasheets PDF.
 
 Chaîne : PDF -> markdown (pymupdf4llm) -> découpage en chunks par titres puis
 par taille (LangChain) -> embeddings stockés dans ChromaDB (en mémoire) ->
@@ -17,13 +17,13 @@ from .AI import Agent_AI
 from docling_core.types.doc import DocItemLabel, SectionHeaderItem, TableItem, PictureItem
 import re
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
-# Taille cible maximale d'un morceau de texte (utilisée par les fonctions de découpage docling, non utilisées).
+# Taille cible maximale d'un morceau de texte.
 MAX_CHARS = 1800  # ≈ 450 tokens
 import os
-# Charge les clés API (GEMINI_API_KEY...) depuis le fichier .env.
+# Les clés API (GEMINI_API_KEY...) sont lues dans l'environnement (fichier .env).
 
 def clean_chunk(text: str) -> str:
-    """Nettoie un chunk markdown avant vectorisation (moins de bruit = meilleurs embeddings).
+    """Nettoie un chunk markdown avant vectorisation.
 
     Supprime les balises <br>, le gras/italique markdown, les lignes séparatrices de
     tableaux (|---|---|), les suites de cellules vides, et normalise les espaces et
@@ -57,8 +57,25 @@ class Embeddings:
         True  -> embeddings LOCAUX (Ollama, modèle qwen3-embedding:0.6b), collection "Datasheets_local" ;
         False -> embeddings CLOUD (Gemini), collection "Datasheets_cloud".
 
+    Attributes
+    ----------
+    type : bool
+        Mode d'embeddings (True = local, False = cloud), également transmis à l'agent
+        de réponse.
+    client : chromadb.EphemeralClient
+        Client ChromaDB en mémoire.
+    collection : chromadb.Collection
+        Collection contenant les chunks indexés.
     """
     def __init__(self,type=False):
+        """Crée le client ChromaDB en mémoire et la collection associée au mode choisi.
+
+        Parameters
+        ----------
+        type : bool, optional
+            True pour les embeddings locaux (Ollama), False pour les embeddings cloud
+            (Gemini, clé `GEMINI_API_KEY`).
+        """
         self.type = type
         # Choix du backend d'embeddings (local Ollama ou cloud Gemini).
         if type:
@@ -69,9 +86,20 @@ class Embeddings:
             self.collection = self.client.get_or_create_collection("Datasheets_cloud",embedding_function=embedding_functions.GoogleGeminiEmbeddingFunction(api_key_env_var="GEMINI_API_KEY"))
 
     def __texte_embedding(self, chunk):
-        """Construit le texte à vectoriser pour un chunk : "Titre1 > Titre2 > Titre3" puis le corps nettoyé.
+        """Construit le texte à vectoriser pour un chunk.
 
-        Préfixer par les titres donne du contexte au chunk (section d'origine).
+        Le texte est formé des titres "Titre1 > Titre2 > Titre3", suivis du corps nettoyé.
+        Préfixer par les titres donne au chunk le contexte de sa section d'origine.
+
+        Parameters
+        ----------
+        chunk : Document
+            Chunk LangChain (page_content + metadata avec les clés "Header 1/2/3").
+
+        Returns
+        -------
+        str
+            Texte à envoyer à la fonction d'embedding.
         """
         titres = " > ".join(
             chunk.metadata[k] for k in ("Header 1", "Header 2", "Header 3")
@@ -82,6 +110,9 @@ class Embeddings:
 
     def __chunk_V2(self,chemin_pdf):
         """Convertit un PDF en markdown puis le découpe en chunks.
+
+        Le markdown est d'abord découpé par titres (niveaux 1 à 3), puis par taille
+        (500 caractères avec 150 de recouvrement).
 
         Parameters
         ----------
@@ -116,7 +147,8 @@ class Embeddings:
 
         Les chunks sont envoyés par lots (10 au départ) ; si un lot échoue (timeout
         Ollama, limite d'API...), la taille du lot est divisée par 2 jusqu'à 1, et un
-        chunk qui échoue seul est ignoré.
+        chunk qui échoue seul est ignoré. La progression est affichée sur la sortie
+        standard.
 
         Parameters
         ----------
@@ -138,7 +170,7 @@ class Embeddings:
         while i < len(chunks):
             try : 
                 batch_chunks = chunks[i:i + BATCH_SIZE]
-                # On upsert le petit lot. Ollama n'aura pas le temps de Timeout.
+                # Insertion (upsert) du lot courant ; sa taille réduite limite le risque de timeout d'Ollama.
                 self.collection.upsert(
                     documents=[self.__texte_embedding(c) for c in batch_chunks],
                     ids=[f"{mpn}_{j}" for j in range(i, i + len(batch_chunks))],
@@ -161,6 +193,11 @@ class Embeddings:
     def rag_query(self,question,n_docs=3,fonction_annulation=None):
         """Répond à une question à partir des chunks les plus proches de la collection.
 
+        Les `2 * n_docs` chunks les plus proches sont injectés dans un prompt
+        d'extraction ; la réponse est produite par un agent IA sans outils, à
+        température basse et sans raisonnement. La question, le contexte et la réponse
+        sont affichés sur la sortie standard.
+
         Parameters
         ----------
         question : str
@@ -176,7 +213,7 @@ class Embeddings:
         str
             Valeur extraite avec son unité, ou "null" si introuvable.
         """
-        # Agent cloud sans outils ni sortie structurée : simple question/réponse.
+        # Agent IA (local ou cloud selon `type`) sans outils ni sortie structurée : simple question/réponse.
         agent = Agent_AI(type=self.type)
         
         # Recherche sémantique : les 2*n_docs chunks les plus proches de la question.

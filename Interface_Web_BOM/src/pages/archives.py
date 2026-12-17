@@ -1,8 +1,23 @@
+"""Page Streamlit « Archives des BOM analysées ».
+
+Liste les analyses archivées, permet de supprimer des archives, d'afficher le
+contenu des classeurs et de les exporter au format Excel.
+"""
+
 import streamlit as st
 from src.Class.Data import *
 import pandas as pd
-
+from src.core.lecture_excel import pour_affichage,lire_excel_sans_fusion
 def archives():
+    """Affiche la liste des archives et le détail des lignes sélectionnées.
+
+        * « Supprimer lignes cochées » supprime les archives sélectionnées
+          (`supprimer_instance`) ;
+        * le tableau permet la sélection multiple de lignes ;
+        * pour chaque ligne sélectionnée : rechargement de l'archive
+          (`load_archive`), affichage des feuilles du classeur (hors « Metadata ») et
+          bouton d'export Excel.
+    """
     st.title(body="Archives des BOM analysées")
     st.divider()
     data = lister_archives()
@@ -16,19 +31,20 @@ def archives():
     
     st.divider()
     lignes_selectionnees = event.selection
+
     if lignes_selectionnees:
         for ligne in lignes_selectionnees["rows"]:
             st.subheader(f"Données brutes id : {data[ligne]["id"]}")
             line_data=load_archive(data[ligne]).data_excel
-            feuilles_excel = pd.read_excel(line_data, sheet_name=None,engine='openpyxl')
+            feuilles_excel = lire_excel_sans_fusion(line_data)
             noms_onglets = list(feuilles_excel.keys())
             noms_onglets.remove("Metadata")
             onglets = st.tabs(noms_onglets)
             for onglet, nom_feuille in zip(onglets, noms_onglets):
                 with onglet:
                     df = feuilles_excel[nom_feuille]
-                    df = df.ffill()
-                    df_affichage = df.astype(str)
+                    # df = df.ffill()
+                    df_affichage = pour_affichage(df)
                     st.dataframe(
                         df_affichage, 
                         width="stretch",

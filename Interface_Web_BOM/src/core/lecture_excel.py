@@ -1,12 +1,11 @@
-"""
-Lecture d'un classeur Excel (BytesIO) pour affichage dans Streamlit.
+"""Lecture d'un classeur Excel (BytesIO) pour affichage dans Streamlit.
 
-Problème : `pd.read_excel` lit une cellule FUSIONNÉE comme "valeur dans la 1re ligne,
-NaN dans les suivantes". Le contournement `df.ffill()` remplit alors aussi les cellules
-qui sont vraiment vides (elles récupèrent la valeur du dessus).
+Contexte : `pd.read_excel` lit une cellule FUSIONNÉE comme "valeur dans la 1re
+ligne, NaN dans les suivantes". Un remplissage `df.ffill()` renseignerait aussi
+les cellules réellement vides (elles reprendraient la valeur du dessus).
 
-Solution : ne remplir que l'intérieur des plages fusionnées, avec openpyxl. Une cellule
-vide hors fusion reste vide.
+Principe : seul l'intérieur des plages fusionnées est rempli, avec openpyxl. Une
+cellule vide hors fusion reste vide.
 """
 import io
 
@@ -21,6 +20,16 @@ def lire_excel_sans_fusion(data_excel: io.BytesIO) -> dict[str, pd.DataFrame]:
     - Les cellules vides en dehors des fusions restent vides (None).
     - La 1re ligne de chaque feuille sert d'en-tête.
     - Les valeurs gardent leur type (dtype=object) : pas de 5 -> 5.0 à cause des vides.
+
+    Parameters
+    ----------
+    data_excel : io.BytesIO
+        Contenu du classeur Excel (le curseur est replacé au début).
+
+    Returns
+    -------
+    dict[str, pandas.DataFrame]
+        Un DataFrame par feuille (DataFrame vide si la feuille ne contient aucune ligne).
     """
     data_excel.seek(0)
     wb = load_workbook(data_excel, data_only=True)
@@ -45,7 +54,18 @@ def lire_excel_sans_fusion(data_excel: io.BytesIO) -> dict[str, pd.DataFrame]:
 
 
 def pour_affichage(df: pd.DataFrame) -> pd.DataFrame:
-    """Texte pour st.dataframe : les cellules vides restent vides (pas de 'None'/'nan')."""
+    """Prépare un DataFrame pour `st.dataframe` : les cellules vides restent vides.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Données à afficher.
+
+    Returns
+    -------
+    pandas.DataFrame
+        DataFrame de chaînes, sans 'None' ni 'nan'.
+    """
     return df.fillna("").astype(str)
 
 

@@ -1,13 +1,16 @@
-"""Module Demande - analyse d'UN numéro de pièce (MPN) auprès des distributeurs.
+"""Module Demande : analyse d'UN numéro de pièce (MPN) auprès des distributeurs.
 
 Une `Demande` interroge en parallèle DigiKey, Mouser, Farnell et Future
 Electronics (fonctions `query_*` et `normalize_status` importées de
 `..core.API_Distrib`), fusionne les réponses en objets `Component` (un par
 référence distributeur trouvée), calcule un statut global de cycle de vie et
-peut analyser des composants équivalents quand la pièce est obsolète.
+peut rechercher et analyser des composants équivalents quand la pièce est
+obsolète.
 
-Statuts utilisés : "Obsolète" > "Non Recommandé" (NRND) > "Actif" > "Autre"
-(par ordre de gravité) ; "Unknown" tant que rien n'a été analysé.
+Statuts utilisés, par ordre de gravité : "Obsolète" > "Non Recommandé" (NRND) >
+"À vérifier" > "Actif" > "Autre" ; "Unknown" tant que rien n'a été analysé. Le
+statut global vaut "À vérifier" lorsque des composants "Obsolète" et "Actif"
+coexistent.
 """
 
 import concurrent.futures
@@ -17,31 +20,6 @@ from .Component import Component
 import re
 import logging
 logger = logging.getLogger(__name__)
-def find_consensus(status_details):
-    """Déduit un statut unique à partir des statuts renvoyés par plusieurs distributeurs.
-
-    Règle de priorité : Obsolète > Non Recommandé > Actif > Autre.
-
-    Parameters
-    ----------
-    status_details : dict[str, str]
-        {distributeur: statut}.
-
-    Returns
-    -------
-    str
-        Le statut le plus défavorable trouvé. (Fonction non utilisée dans ce fichier.)
-    """
-    
-    liste_state=status_details.values()
-    if "Obsolète" in liste_state:
-        return "Obsolète"
-    if "Non Recommandé" in liste_state:
-        return "Non Recommandé"
-    if "Actif" in liste_state:
-        return "Actif"
-    return "Autre"
-
 
 
 class Demande:
@@ -54,17 +32,35 @@ class Demande:
     list_mpn_response : list[Component]
         Composants trouvés chez les distributeurs (la recherche peut renvoyer
         plusieurs références proches : variantes, conditionnements...).
-    equivalent : list[Demande]
-        Alternatives suggérées (une `Demande` par MPN équivalent, à analyser ensuite).
+    equivalent : list[tuple[Demande, str, int]]
+        Alternatives suggérées : (`Demande` du MPN équivalent, origine de la
+        proposition, note de la source).
+    nb_equivalent_ask : int | None
+        Nombre d'équivalents demandé lors de la dernière recherche.
     global_status : str
-        Statut le plus défavorable parmi les composants trouvés.
+        Statut le plus défavorable parmi les composants trouvés ("Unknown" avant
+        analyse).
     istreated : bool
         True une fois `analyse_mpn` terminée avec succès.
     Equiv_treated : bool
-        True une fois qu'un équivalent a été analysé, catégorisé et ses champs remplis.
+        True une fois la recherche d'équivalents effectuée.
+    productNumber : str | None
+        Référence DigiKey du produit (renseignée par `analyse_mpn`).
+    CategoryID : Any | None
+        Identifiant de catégorie DigiKey.
+    Mouser_parameters, Farnell_Descriptions, Newark_Descriptions, Element14_Descriptions :
+        Descriptions renvoyées par les distributeurs, utilisées pour la recherche
+        paramétrique d'équivalents.
+    Digikey_Parameter, Farnell_Parameters, Newark_Parameters, Element14_Parameters : list
+        Paramètres techniques renvoyés par les distributeurs.
     """
     def __init__(self,mpn):
         """Initialise une demande vide pour le MPN `mpn` (aucun appel réseau à ce stade).
+
+        Parameters
+        ----------
+        mpn : str
+            MPN à analyser.
         """
         self.mpn_demande:str=mpn
         self.list_mpn_response:list[Component]= []
@@ -91,27 +87,52 @@ class Demande:
     def __find_gobal_status(self):
         """Calcule `self.global_status` à partir des statuts des composants trouvés.
 
-        Le statut le plus grave l'emporte : Obsolète > Non Recommandé > Actif > Autre.
+        Le statut le plus grave l'emporte : Obsolète > Non Recommandé > À vérifier >
+        Actif > Autre. Si des composants "Obsolète" et "Actif" coexistent, le statut
+        global est "À vérifier".
         """
+        liste_state=[]
         for mpn in self.list_mpn_response:
-            if mpn.status == "Obsolète":
-                self.global_status=mpn.status
-            elif mpn.status == "Non Recommandé" and self.global_status!="Obsolète":
-                self.global_status=mpn.status
-            elif mpn.status == "Actif" and self.global_status!="Obsolète" and self.global_status!="Non Recommandé":
-                self.global_status=mpn.status
-            elif mpn.status == "Autre" and self.global_status!="Obsolète" and self.global_status!="Non Recommandé" and self.global_status!="Actif":
-                self.global_status=mpn.status
+            liste_state.append(mpn.status)
+        if "Obsolète" in liste_state and "Actif" in liste_state:
+            self.global_status= "À vérifier"
+        else:
+            PRIORITE = ["Obsolète", "Non Recommandé", "À vérifier", "Actif","Autre"]
+            for s in PRIORITE:
+                if s in liste_state:
+                    self.global_status= s
+                    break
+
+        # for mpn in self.list_mpn_response:
+        #     if mpn.status == "Obsolète":
+        #         self.global_status=mpn.status
+        #     elif mpn.status == "Non Recommandé" and self.global_status!="Obsolète":
+        #         self.global_status=mpn.status
+        #     elif mpn.status == "Actif" and self.global_status!="Obsolète" and self.global_status!="Non Recommandé":
+        #         self.global_status=mpn.status
+        #     elif mpn.status == "Autre" and self.global_status!="Obsolète" and self.global_status!="Non Recommandé" and self.global_status!="Actif":
+        #         self.global_status=mpn.status
     
     def __get_mpn_equiv(self):
-        """Retourne la liste des MPN Equvalents à la demande"""
+        """Retourne la liste des MPN équivalents à la demande.
+
+        Returns
+        -------
+        list[str]
+            MPN des demandes présentes dans `self.equivalent`.
+        """
         liste=[]
         for demande in self.equivalent:
             liste.append(demande[0].mpn_demande)
         return liste   
     
     def get_liste_mpn_equiv(self):
-        """Retourne la liste des MPN équivalents trouvés (list[str])
+        """Retourne la liste des MPN équivalents trouvés.
+
+        Returns
+        -------
+        list[str]
+            MPN des demandes présentes dans `self.equivalent`.
         """
         liste_temp:list[str]=[]
         for comp in self.equivalent:
@@ -119,7 +140,12 @@ class Demande:
         return liste_temp
 
     def get_liste_mpn_response(self):
-        """Retourne la liste des références distributeur trouvées pour ce MPN (list[str]).
+        """Retourne la liste des références distributeur trouvées pour ce MPN.
+
+        Returns
+        -------
+        list[str]
+            Référence (`mpn`) de chaque `Component` de `list_mpn_response`.
         """
         liste_temp:list[str]=[]
         for comp in self.list_mpn_response:
@@ -127,17 +153,23 @@ class Demande:
         return liste_temp
 
     def analyse_mpn(self,token_digykey,Actif=True,Rohs=True,Type_Research=False):
-            """Interroge les 4 distributeurs en parallèle et construit les `Component`/`Offre`.
+            """Interroge les distributeurs en parallèle et construit les `Component`/`Offre`.
 
             Étapes :
                 1. requêtes simultanées (ThreadPoolExecutor) vers DigiKey, Mouser, Farnell,
                    Future Electronics ;
                 2. séparation erreurs / réponses valides ;
-                3. regroupement de toutes les offres et des alternatives proposées ;
+                3. mémorisation des informations de recherche (référence et paramètres
+                   DigiKey, descriptions Mouser/Farnell) et des alternatives proposées ;
                 4. pour chaque offre : normalisation des champs, puis création du `Component`
-                   (ou complément d'un composant existant ayant la même référence) et ajout
-                   des `Offre` (une par conditionnement) ;
+                   (ou complément d'un composant existant ayant la même référence et le même
+                   fabricant) et ajout des `Offre` (une par conditionnement) ;
                 5. calcul du statut global.
+
+            Le statut d'un composant existant est remplacé lorsque la nouvelle offre est
+            "Obsolète" ou que son statut actuel est "Autre". Si aucun distributeur ne répond
+            correctement, un `Component` de référence "Aucun" est ajouté à
+            `list_mpn_response`.
 
             Parameters
             ----------
@@ -163,7 +195,7 @@ class Demande:
               "boitier", "Dimensions", "Package": [{"Distributeur", "Conditionnement",
               "Stock_Disponible", "MOQ", "Prix": [{"Prix_Unitaire", "Quantite"}]}]}],
               "alternatives": [str]} ou {"Erreur": str}.
-            * Un champ vide ("") est remplacé par la valeur d'un autre distributeur quand
+            * Un champ vide ("") est complété par la valeur d'un autre distributeur quand
               il y en a une (fusion « premier renseigné gagne »).
             * Les caractères spéciaux sont retirés de la référence distributeur.
             """
@@ -176,7 +208,7 @@ class Demande:
                 future_dk = executor.submit(query_digikey, self.mpn_demande,token_digykey,Actif,Rohs,Type_Research)
                 future_ms = executor.submit(query_mouser, self.mpn_demande,Actif,Rohs,Type_Research)
                 future_fu = executor.submit(query_future_electronics, self.mpn_demande,Actif,Rohs,Type_Research)
-                future_fn = executor.submit(query_element14_rate_limited, self.mpn_demande,Actif,Rohs,Type_Research,store_id="farnell_fr")     
+                future_fn = executor.submit(query_element14, self.mpn_demande,Actif,Rohs,Type_Research,store_id="farnell_fr")     
                 future_nw = executor.submit(query_element14_rate_limited, self.mpn_demande,Actif,Rohs,Type_Research,store_id="newark_us")      
                 future_el = executor.submit(query_element14_rate_limited, self.mpn_demande,Actif,Rohs,Type_Research,store_id="element14_sg")
                 
@@ -240,7 +272,7 @@ class Demande:
             #     if comp != self.mpn_demande : self.equivalent.append((Demande(comp),f"Alternative {dist}"))
 
             # Pour chaque offre : valeurs vides ("") si l'information est absente, puis fusion dans un Component.
-            # NOTE : pour Reach, une valeur contenant "Non" est ignorée (traitée comme absente).
+            # Pour Reach, une valeur contenant "Non" est ignorée (traitée comme absente).
             for offre in toutes_offres:
                 chargement = ""
 
@@ -290,14 +322,19 @@ class Demande:
             return {"Status": "Success", "content":erreurs}
 
     def find_and_analyse_equiv(self,token_digykey,type_AI,Actif=True,Rohs=True,Type_Research=False,nb_max_equiv=1,fonction_annulation=None):
-        """Cherche un équivalent à la pièce, l'analyse, le catégorise et remplit ses champs.
+        """Recherche des équivalents à la pièce et les analyse chez les distributeurs.
 
-        Utilisé pour les composants obsolètes/NRND. Étapes :
-            1. si aucun équivalent connu, interroge DigiKey (`query_digikey_sub`) ;
-            2. analyse chez les distributeurs (`analyse_mpn`) ;
-            3. catégorisation par IA (`find_category`) ;
-            4. extraction des champs de la catégorie depuis la datasheet
-               (`fill_champs_category`, via RAG).
+        Utilisé pour les composants obsolètes ou NRND. Trois sources sont interrogées
+        dans l'ordre, jusqu'à obtenir `nb_max_equiv` équivalents :
+            1. conseils des distributeurs (alternatives déjà collectées dans
+               `self.equivalent`) ;
+            2. outil Cross-Reference DigiKey (`query_digikey_sub`) ;
+            3. recherche paramétrique à partir des descriptions et paramètres renvoyés
+               par les distributeurs (Mouser, Farnell, Newark, Element14, DigiKey).
+
+        Chaque candidat est dédoublonné puis analysé avec `analyse_mpn` ; ceux dont
+        l'analyse échoue sont écartés. Le résultat est trié par note et stocké dans
+        `self.equivalent`.
 
         Parameters
         ----------
@@ -306,37 +343,47 @@ class Demande:
         type_AI : bool
             Backend IA (True = local Ollama, False = cloud).
         Actif, Rohs, Type_Research : bool
-            Filtres passés à `analyse_mpn`.
+            Filtres de recherche.
         nb_max_equiv : int
-            Nombre maximum d'équivalents à examiner.
+            Nombre maximum d'équivalents à retenir.
         fonction_annulation : Callable[[], bool] | None
-            Callback d'annulation transmis aux appels IA.
+            Callback d'annulation : la recherche s'arrête entre deux sources si elle
+            renvoie True.
 
         Returns
         -------
         dict
-            {"Status": "Success"|"Failed", "content": message}.
-
-        Notes (points d'attention constatés à la lecture)
-        -------------------------------------------------
-        * La boucle `for` contient des `return` : seul le PREMIER équivalent est
-          réellement traité, quelle que soit la valeur de `nb_max_equiv`.
-        * Le résultat de `fill_champs_category` n'est pas stocké dans `response` : le test
-          `response["Status"]` qui suit porte donc encore sur le résultat de
-          `find_category`, et une erreur de remplissage des champs passe inaperçue.
-        * Si `self.equivalent` était déjà rempli, la fonction peut retourner None
-          (aucun `return` après la boucle si elle n'est pas parcourue).
+            {"Status": "Success", "content": "<analysés>/<retenus> Equivalents analysé(s)"}.
         """
         self.nb_equivalent_ask=nb_max_equiv
 
         #Equivalents Distributeurs
         def src_distributeurs()->list[tuple[Demande, str]]:
+            """Source n°1 : équivalents déjà proposés par les distributeurs.
+
+            Returns
+            -------
+            list[tuple[Demande, str, int]]
+                Contenu de `self.equivalent`.
+            """
             logger.info("[cyan]Recherche parmis les conseils distributeurs...[/cyan]")
             # print("Trouvés",self.equivalent)
             return self.equivalent
 
         #Equivalents Digikey
         def src_digikey_sub()->list[tuple[Demande, str]]:
+            """Source n°2 : substitutions de l'outil Cross-Reference DigiKey.
+
+            La note de chaque candidat dépend du type de relation renvoyé par DigiKey :
+            "mfr recommended" et "direct" = 5, "upgrade" = 4, "similar" = 3,
+            "parametric equivalent" = 2.
+
+            Returns
+            -------
+            list[tuple[Demande, str, int]]
+                (Demande du candidat, "Alternative Digikey <relation>", note) ; liste vide si
+                la requête échoue.
+            """
             liste= []
             # print("Seek : ",self.productNumber or self.mpn_demande)
             dico={
@@ -355,6 +402,20 @@ class Demande:
 
         #Equivalents Paramétrique
         def src_description()->list[tuple[Demande, str]]:
+            """Source n°3 : recherche paramétrique chez les distributeurs.
+
+            Interroge Mouser, Farnell, Newark, Element14 (à partir des descriptions) et
+            DigiKey (catégorie et filtres de paramètres, retirés un par un jusqu'à obtenir
+            plusieurs offres, dans la limite de 10 essais) lorsque ces informations sont
+            disponibles. Les références identiques à la demande et les offres dont le statut
+            n'est pas "Actif" sont ignorées. Chaque nouveau composant est encapsulé dans une
+            `Demande` déjà marquée comme traitée, avec son statut global.
+
+            Returns
+            -------
+            list[tuple[Demande, str, int]]
+                (Demande du candidat, "Recherche paramétriques <distributeur>", note 2).
+            """
             
             liste : list[tuple[Demande, str]] = []
             results = {}  
@@ -469,6 +530,18 @@ class Demande:
             return liste
             
         def concat(liste:list[tuple[Demande, str]]):
+            """Dédoublonne les candidats par MPN et limite leur nombre à `nb_equivalent_ask`.
+
+            Parameters
+            ----------
+            liste : list[tuple[Demande, str, int]]
+                Candidats (Demande, origine, note).
+
+            Returns
+            -------
+            list[tuple[Demande, str, int]]
+                Candidats uniques, dans l'ordre d'arrivée, au plus `nb_equivalent_ask`.
+            """
             liste_mpn =[]
             final:list[tuple[Demande, str]] = []
             for d,type_src,score in liste:
@@ -479,6 +552,16 @@ class Demande:
             return final
         
         def find_all_equivalent():    
+            """Parcourt les sources, analyse les candidats retenus et les trie par note.
+
+            S'arrête dès que `nb_equivalent_ask` candidats sont réunis ou que
+            `fonction_annulation` renvoie True.
+
+            Returns
+            -------
+            tuple[list[tuple[Demande, str, int]], int]
+                (candidats triés par note, nombre de candidats analysés avec succès).
+            """
             nb_analyzed=0
             found : list[tuple[Demande, str]]=[]
             sources = [src_distributeurs,src_digikey_sub,src_description]    
@@ -502,17 +585,23 @@ class Demande:
             logger.info("[cyan]Tri des composants trouvés...[/cyan]")
             return (found,nb_analyzed)    
         
-        # Analyse équivalents proposés par les distributeurs.
+        # Recherche et analyse des équivalents (distributeurs, Cross-Reference DigiKey, recherche paramétrique).
         self.equivalent,nb_analyzed = find_all_equivalent()
         self.Equiv_treated = True
         logger.info(f"{len(self.equivalent)} sur {self.nb_equivalent_ask} équivalents trouvés pour {self.mpn_demande}")
         return {"Status" :"Success","content":f"{nb_analyzed}/{len(self.equivalent)} Equivalents analysé(s)"}
 
     def delta_equiv_calcul(self):
+        """Réservée au calcul des écarts entre la demande et ses équivalents ; n'effectue aucun traitement."""
         pass
 
     def __str__(self):
-        """Résumé texte de la demande : MPN, équivalents, statut global et détail de chaque composant.
+        """Résumé texte de la demande.
+
+        Returns
+        -------
+        str
+            MPN, équivalents, statut global et détail de chaque composant.
         """
         texte = f"""
             ====== DEMANDE MPN : {self.mpn_demande} ======
@@ -527,5 +616,6 @@ class Demande:
 # Test manuel : analyse d'un MPN d'exemple et affichage du résultat.
 if __name__=="__main__":
     token = get_digikey_token()
-    demande = Demande("0603BW225K160YT")
-    print(demande.analyse_mpn(token,True,True,False))
+    demande = Demande("CRCW06034K99FKEAHP VISHAY")
+    print(demande.analyse_mpn(token,False,False,False))
+    # print(demande)

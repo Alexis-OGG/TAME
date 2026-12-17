@@ -1,10 +1,11 @@
-"""Module AI - Agent LLM unifié (local Ollama ou cloud via litellm).
+"""Module AI : agent LLM unifié (local Ollama ou cloud via litellm).
 
 Ce module expose la classe `Agent_AI`, une petite couche d'abstraction qui masque
 la différence entre :
   * un modèle local servi par Ollama (par défaut `qwen3.5:4b`) ;
-  * un pool de modèles cloud (Groq, puis Gemini en secours, puis Ollama en dernier
-    recours) piloté par un `litellm.Router`.
+  * un pool de modèles cloud (Groq, OpenAI, Anthropic, avec un alias de secours
+    incluant Gemini) construit selon les clés d'API disponibles et piloté par un
+    `litellm.Router`.
 
 Elle gère l'historique de conversation, le streaming de la réponse, les sorties
 structurées (JSON Schema) et la boucle d'appel d'outils (function calling).
@@ -24,9 +25,29 @@ import logging
 logger = logging.getLogger(__name__)
 
 def build_router() -> Router:
+    """Construit le `litellm.Router` à partir des clés d'API présentes dans l'environnement.
+
+    Modèles déclarés, par fournisseur :
+        * `GROQ_API_KEY`      : alias "pool" (llama-3.3-70b-versatile, gpt-oss-120b,
+                                gpt-oss-20b) ;
+        * `OPENAI_API_KEY`    : alias "pool" (gpt-4o-mini) et "secours" (gpt-4o) ;
+        * `ANTHROPIC_API_KEY` : alias "pool" (claude-3-5-haiku) et "secours"
+                                (claude-sonnet-4-5) ;
+        * `GEMINI_API_KEY`    : alias "secours" (gemini-3.1-flash-lite).
+
+    La chaîne de repli est construite selon les alias disponibles : "pool" bascule
+    vers "secours" (puis "local" s'il est défini). Le routage s'appuie sur
+    `usage-based-routing-v2`, avec 3 tentatives, un échec toléré et 20 s de
+    refroidissement.
+
+    Returns
+    -------
+    litellm.Router | None
+        Le Router configuré, ou None si aucune clé d'API n'est définie.
+    """
     model_list: list[dict] = []
 
-    # 1. Groq ()
+    # 1. Groq
     if os.getenv("GROQ_API_KEY"):
         model_list.extend([
             {"model_name": "pool", "litellm_params": {"model": "groq/llama-3.3-70b-versatile", "tpm": 6000}},
@@ -83,6 +104,7 @@ def build_router() -> Router:
     )
 
 
+# Router partagé, construit au chargement du module (None si aucune clé d'API cloud).
 ROUTER = build_router()
 
 
@@ -107,24 +129,42 @@ class Agent_AI:
     format : dict | None
         JSON Schema qui force une sortie structurée, ex. `MonModele.model_json_schema()`.
     type : bool
-        ATTENTION au nom : True = backend LOCAL (Ollama), False = backend CLOUD.
+        Backend utilisé : True = LOCAL (Ollama), False = CLOUD (litellm).
 
     Attributes
     ----------
     messages : list[dict]
         Historique complet renvoyé au modèle à chaque tour (system, user, assistant, tool).
     options : dict
-        Réservé, non utilisé pour l'instant.
+        Dictionnaire d'options de l'agent (vide par défaut).
 
     Notes
     -----
-    * `available_functions={}` et `tools=[]` sont des valeurs par défaut mutables
-      partagées entre instances : sans danger tant qu'elles ne sont pas modifiées.
-    * Contrat des outils : en LOCAL, une fonction doit retourner un dict
-      {"text": str, "images": list (optionnel)} ; en CLOUD, n'importe quelle valeur
-      (convertie avec str()).
+    Contrat des outils : en LOCAL, une fonction doit retourner un dict
+    {"text": str, "images": list (optionnel)} ; en CLOUD, n'importe quelle valeur
+    (convertie avec str()).
     """
     def __init__(self,model:str=None,systemprompt="",available_functions={},tools=[],format=None,type:bool=False):
+        """Initialise l'agent et son historique de conversation.
+
+        Si `systemprompt` n'est pas vide, il est ajouté en tête de l'historique avec le
+        rôle "system".
+
+        Parameters
+        ----------
+        model : str | None, optional
+            Nom du modèle (modèle par défaut du backend si None).
+        systemprompt : str, optional
+            Message système initial.
+        available_functions : dict[str, Callable], optional
+            Fonctions Python exécutables, indexées par nom d'outil.
+        tools : list, optional
+            Schémas des outils exposés au LLM.
+        format : dict | None, optional
+            JSON Schema de la sortie structurée.
+        type : bool, optional
+            True pour le backend local (Ollama), False pour le backend cloud.
+        """
         self.type=type
         self.options={}
         self.model=model
@@ -159,7 +199,9 @@ class Agent_AI:
     def run(self,message="",max_steps: int = 8,temperature=0.1,top_p=0.1,top_k=20,min_p=0,presence_penalty=0,seed=42,think=True,fonction_annulation=None):
         """Lance une génération et retourne le texte de la réponse finale.
 
-        Aiguille vers le backend cloud ou local selon `self.type`.
+        Aiguille vers le backend cloud ou local selon `self.type`. Si le backend cloud
+        est demandé mais qu'aucun Router n'est disponible (aucune clé d'API), la
+        requête est traitée par le backend local.
 
         Parameters
         ----------
@@ -202,16 +244,26 @@ class Agent_AI:
             4. s'il n'y a aucun appel d'outil -> fin ; sinon exécution de chaque outil,
                résultat réinjecté (rôle "tool") puis nouveau tour.
 
+        Les tours se répètent tant que le modèle demande des outils ; la boucle s'arrête
+        aussi lorsque `fonction_annulation` renvoie True. Un outil inconnu reçoit la
+        réponse "Unknown tool".
+
+        Parameters
+        ----------
+        message : str
+            Message utilisateur ajouté à l'historique avant l'appel ("" pour réutiliser
+            l'historique tel quel).
+        temperature, top_p, top_k, min_p, presence_penalty, seed
+            Paramètres d'échantillonnage transmis à Ollama (`options`).
+        think : bool
+            Active le mode raisonnement du modèle.
+        fonction_annulation : Callable[[], bool] | None
+            Callback d'annulation, testé à chaque tour et à chaque fragment reçu.
+
         Returns
         -------
         str
             Contenu de la dernière réponse du modèle.
-
-        Notes
-        -----
-        La boucle `while True` n'a pas de limite de tours (contrairement au cloud) : un
-        modèle qui rappelle indéfiniment un outil ne s'arrêterait que via
-        `fonction_annulation`.
         """
 
         # Modèle par défaut du backend local.
@@ -223,7 +275,7 @@ class Agent_AI:
         if message !="":
             self.messages.append({'role': 'user', 'content': message})
        
-        #Boucle d'itération de l'IA
+        # Boucle d'itération de l'IA
         # tools_list = list(self.available_functions.values()) if self.available_functions else None
         content = ''
         # Boucle agentique : on rappelle le modèle tant qu'il demande des outils.
@@ -252,7 +304,6 @@ class Agent_AI:
             tool_calls = []
 
             done_thinking = False
-            # accumulate the partial fields
             # Affichage en direct + accumulation du raisonnement, du texte et des appels d'outils.
             for chunk in response:
                 if fonction_annulation and fonction_annulation():
@@ -270,7 +321,6 @@ class Agent_AI:
                     tool_calls.extend(chunk.message.tool_calls)
                     print(chunk.message.tool_calls)
 
-            # append accumulated fields to the messages
             # Mémorise le tour de l'assistant dans l'historique (indispensable pour le tour suivant).
             if thinking or content or tool_calls:
                 self.messages.append({'role': 'assistant', 'thinking': thinking, 'content': content, 'tool_calls': tool_calls})
@@ -301,28 +351,39 @@ class Agent_AI:
     def __query_stream_cloud(self,message: str="", max_steps: int = 8,temperature=0.1,top_p=0.1,top_k=20,min_p=0,presence_penalty=0,seed=42,think=True,fonction_annulation=None) -> str:
         """Backend CLOUD : interroge un `litellm.Router` en streaming avec boucle d'outils.
 
-        Configuration du Router :
-            * alias "pool"    : gpt-oss-120b, gpt-oss-20b et llama-3.3-70b (Groq),
-                                répartis par `usage-based-routing-v2` selon les quotas TPM ;
-            * alias "secours" : Gemini flash-lite ;
-            * alias "local"   : Ollama qwen3.5:4b.
-            * fallbacks en cascade : pool -> secours -> local.
+        Le modèle par défaut est l'alias "pool" du Router global `ROUTER` (cf.
+        `build_router`), dont la chaîne de repli bascule vers l'alias "secours".
 
         Si `self.format` est défini, il est converti en `response_format` JSON Schema
         strict (nom "Format_1").
 
+        Chaque tour : génération en streaming, reconstruction du message complet, puis
+        exécution des éventuels outils ; leur résultat (ou le message d'erreur en cas
+        d'exception) est renvoyé au LLM sous forme de texte.
+
+        Parameters
+        ----------
+        message : str
+            Message utilisateur ajouté à l'historique avant l'appel ("" pour réutiliser
+            l'historique tel quel).
+        max_steps : int
+            Nombre maximal d'allers-retours LLM <-> outils.
+        temperature, top_p, presence_penalty, seed
+            Paramètres d'échantillonnage transmis au Router.
+        top_k, min_p
+            Acceptés pour symétrie avec le backend local ; non transmis au Router.
+        think : bool
+            Si True, `reasoning_effort="medium"`.
+        fonction_annulation : Callable[[], bool] | None
+            Callback d'annulation, testé avant chaque génération.
+
         Returns
         -------
         str
-            Réponse finale, ou "Nombre maximal d'étapes atteint".
-
-        Notes
-        -----
-        * Le Router est recréé à chaque appel 
-        * En cas d'exception dans un outil, le message d'erreur est renvoyé au LLM.
-        * Les arguments `top_k` et `min_p` ne sont pas transmis (non supportés ici).
+            Réponse finale, ou "Nombre maximal d'étapes atteint" si `max_steps` est
+            épuisé ou si la génération est annulée.
         """
-        # Alias par défaut : le pool de modèles cloud défini dans le Router ci-dessous.
+        # Alias par défaut : le pool de modèles cloud défini dans `build_router()`.
         if self.model == None :
             model = "pool"
         else:

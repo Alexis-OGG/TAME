@@ -1,20 +1,19 @@
-"""Module Analyse - analyse d'un lot de composants (BOM) et export Excel.
+"""Module Analyse : analyse d'un lot de composants (BOM) et export Excel.
 
 Chaîne de traitement de la classe `Analyse` :
     1. Alimentation de la file de MPN : `add_mpn`, `extract_mpns` (texte libre,
        avec aide de l'IA) ou `find_list_mpn_excel` (fichier Excel) ;
     2. `analyse_components` : une `Demande` par MPN, interrogation parallèle des
        distributeurs ;
-    3. `analyse_equiv_obso` : pour les composants Obsolètes/NRND, recherche et analyse
+    3. `analyse_equiv_obso` (composants Obsolètes / NRND / À vérifier) ou
+       `analyse_equiv_all` (tous les composants) : recherche et analyse
        d'équivalents (catégorisation + extraction de champs par IA) ;
     4. `exporter_excel` : classeur Excel en mémoire (feuilles Metadata, Achat,
        Technique, Obso_NRND).
 
-Modèles Pydantic locaux : `Ref` (position d'une colonne dans un Excel) et
-`MPN` (liste de MPN extraits), utilisés comme schémas de sortie du LLM.
-
-Note : `sys` (utilisé dans `analyse_components`) n'est pas importé ici ; il est
-vraisemblablement fourni par `from ..core.API_Distrib import *`.
+Modèles Pydantic locaux : `Ref` (position d'une colonne dans un Excel),
+`ExtractedPart` / `ExtractedParts` (composants extraits d'un texte libre) et
+`MPN` (liste de MPN), utilisés comme schémas de sortie du LLM.
 """
 
 from ..core.API_Distrib import *
@@ -40,24 +39,51 @@ class Ref(BaseModel):
 
   Attributes
   ----------
-  sheet : str | None   Nom de la feuille.
-  column : str | None  Nom ou lettre de la colonne contenant les MPN.
-  line : int | None    Ligne de départ des données.
+  sheet : str | None
+      Nom de la feuille.
+  column : str | None
+      Nom ou lettre de la colonne contenant les MPN.
+  line : int | None
+      Ligne de départ des données.
   """
   sheet: str|None
   column: str|None
   line: int|None
 
 class ExtractedPart(BaseModel):
+    """Composant extrait d'un texte libre (schéma de sortie du LLM).
+
+    Attributes
+    ----------
+    manufacturer : str | None
+        Nom du fabricant tel qu'écrit dans le texte (chaîne vide si absent).
+    mpn : str | None
+        Référence fabricant seule, sans le nom du fabricant (chaîne vide si absente).
+    description : str | None
+        Description du composant, renseignée uniquement en l'absence de MPN lorsque
+        le texte décrit clairement un composant précis.
+    """
     manufacturer: str|None = Field(description="Manufacturer name only, as written in the text. Empty string if absent.")
     mpn: str|None = Field(description="Part number only, WITHOUT the manufacturer name. Empty string if absent.")
     description: str|None = Field(description="Only if there is no MPN but the text clearly describes a specific component. Otherwise empty string.")
 
 class ExtractedParts(BaseModel):
+    """Liste de composants extraits d'un texte libre (schéma de sortie du LLM).
+
+    Attributes
+    ----------
+    parts : list[ExtractedPart]
+        Composants valides trouvés ; liste vide si aucun.
+    """
     parts: list[ExtractedPart] = Field(description="Empty list if no valid component is found.")
 
 class MPN(BaseModel):
-  """Schéma de sortie du LLM pour l'extraction de MPN avec Fabricant : une liste de références+fabricants.
+  """Schéma de sortie du LLM : liste de références (MPN).
+
+  Attributes
+  ----------
+  mpns : list[str]
+      Références extraites, éventuellement accompagnées du fabricant.
   """
   mpns: list[str]
 
@@ -72,7 +98,7 @@ class Analyse:
     Attributes
     ----------
     id : str
-        Identifiant de l'analyse (vide par défaut ; non renseigné dans ce fichier).
+        Identifiant de l'analyse (vide par défaut).
     liste_demandes : list[Demande]
         Une demande par MPN analysé.
     liste_mpn_demandes_echoue : list[str]
@@ -82,7 +108,7 @@ class Analyse:
     treated : list[str]
         MPN analysés avec succès.
     nb_obso : int
-        Compteur cumulé des composants obsolètes/NRND passés dans `analyse_equiv_obso`.
+        Compteur cumulé des composants traités par `analyse_equiv_obso`.
     metadatas : dict[str, str]
         Informations affichées dans la feuille « Metadata » (auteur et date par défaut).
     data_excel : io.BytesIO | None
@@ -90,10 +116,17 @@ class Analyse:
 
     Notes
     -----
-    Statuts globaux utilisés : "Actif", "Obsolète", "Non Recommandé" (NRND), "Autre".
+    Statuts globaux utilisés : "Actif", "Obsolète", "Non Recommandé" (NRND), "À vérifier", "Autre".
     """
     def __init__(self,liste_mpn:list[str]=[]):
-        """Prépare une analyse vide avec la file de MPN dédoublonnée et les métadonnées par défaut (auteur, date d'exécution).
+        """Prépare une analyse avec la file de MPN dédoublonnée et les métadonnées par défaut.
+
+        Les métadonnées initiales contiennent l'auteur et la date d'exécution.
+
+        Parameters
+        ----------
+        liste_mpn : list[str], optional
+            MPN initiaux à analyser.
         """
         self.id=""
         self.liste_demandes:list[Demande]=[]
@@ -111,6 +144,7 @@ class Analyse:
         Parameters
         ----------
         mpn : str | list[str]
+            MPN ou liste de MPN à ajouter.
 
         Returns
         -------
@@ -135,6 +169,11 @@ class Analyse:
     
     def __get_success_Demandes(self):
         """Retourne les demandes analysées avec succès (`istreated` à True).
+
+        Returns
+        -------
+        list[Demande]
+            Demandes dont l'analyse est terminée.
         """
         liste:list[Demande]=[]
         for demande in self.liste_demandes:
@@ -143,15 +182,38 @@ class Analyse:
         return liste
 
     def get_nombre_obso(self):
-            """Nombre de composants analysés dont le statut global est « Obsolète ».
+            """Retourne le nombre de composants analysés dont le statut global est « Obsolète ».
+
+            Returns
+            -------
+            int
+                Nombre de demandes concernées.
             """
             i= 0
             for demande in self.liste_demandes:
                 if demande.istreated and demande.global_status == "Obsolète"  :
                     i+= 1
             return i  
+    def get_nombre_verif(self):
+                """Retourne le nombre de composants analysés dont le statut global est « À vérifier ».
+
+                Returns
+                -------
+                int
+                    Nombre de demandes concernées.
+                """
+                i= 0
+                for demande in self.liste_demandes:
+                    if demande.istreated and demande.global_status == "À vérifier"  :
+                        i+= 1
+                return i  
     def get_nombre_NRND(self):
-                """Nombre de composants analysés dont le statut global est « Non Recommandé » (NRND).
+                """Retourne le nombre de composants analysés dont le statut global est « Non Recommandé » (NRND).
+
+                Returns
+                -------
+                int
+                    Nombre de demandes concernées.
                 """
                 i= 0
                 for demande in self.liste_demandes:
@@ -161,37 +223,63 @@ class Analyse:
 
 
     def get_mpn_obso(self):
-                """Liste des MPN demandés dont le statut global est « Obsolète ».
-                """
-                i= []
-                for demande in self.liste_demandes:
-                    if demande.istreated and demande.global_status == "Obsolète"  :
-                        i.append(demande.mpn_demande)
-                return i  
+        """Retourne les MPN demandés dont le statut global est « Obsolète ».
+
+        Returns
+        -------
+        list[str]
+            MPN des demandes concernées.
+        """
+        i= []
+        for demande in self.liste_demandes:
+            if demande.istreated and demande.global_status == "Obsolète"  :
+                i.append(demande.mpn_demande)
+        return i  
     def get_mpn_NRND(self):
-                """Liste des MPN demandés dont le statut global est « Non Recommandé » (NRND).
-                """
-                i= []
-                for demande in self.liste_demandes:
-                    if demande.istreated and  demande.global_status == "Non Recommandé" :
-                        i.append(demande.mpn_demande)
-                return i  
-    
+        """Retourne les MPN demandés dont le statut global est « Non Recommandé » (NRND).
+
+        Returns
+        -------
+        list[str]
+            MPN des demandes concernées.
+        """
+        i= []
+        for demande in self.liste_demandes:
+            if demande.istreated and  demande.global_status == "Non Recommandé" :
+                i.append(demande.mpn_demande)
+        return i  
+    def get_mpn_verif(self):
+        """Retourne les MPN demandés dont le statut global est « À vérifier ».
+
+        Returns
+        -------
+        list[str]
+            MPN des demandes concernées.
+        """
+        i= []
+        for demande in self.liste_demandes:
+            if demande.istreated and  demande.global_status == "À vérifier" :
+                i.append(demande.mpn_demande)
+        return i  
     
     def extract_mpns(self,strings_list:list[str],type_AI,fonction_annulation=None):
         """Extrait des MPN à partir de lignes de texte libre (ex. cellules d'une BOM).
 
         Pour chaque ligne :
             1. nettoyage des caractères parasites puis découpage en mots ;
-            2. un seul mot -> c'est le MPN ;
-            3. un seul mot ressemblant à un MPN (`is_likely_mpn`) -> c'est le MPN ;
-            4. sinon -> délégation à l'IA (sortie JSON conforme à `MPN`).
-        Les MPN trouvés sont dédoublonnés puis ajoutés à la file avec `add_mpn`.
+            2. une ligne d'un seul mot : ce mot est le MPN et la ligne est retirée de
+               `strings_list` ; si plus aucune ligne ne reste, les MPN sont ajoutés à la
+               file avec `add_mpn` ;
+            3. les lignes restantes (plusieurs mots) sont regroupées et transmises à l'IA
+               (sortie JSON conforme à `ExtractedParts`) : chaque composant donne
+               "MPN Fabricant" ou, à défaut de MPN, sa description.
+        Les éléments extraits sont ensuite ajoutés à la file avec `add_mpn`.
 
         Parameters
         ----------
         strings_list : list[str]
-            Une ligne = un composant.
+            Une ligne = un composant. La liste est modifiée : les lignes traitées sans
+            l'IA en sont retirées.
         type_AI : bool
             Backend IA (True = local, False = cloud).
         fonction_annulation : Callable[[], bool] | None
@@ -303,12 +391,14 @@ Output:"""
         Pour chaque MPN, une `Demande` interroge les distributeurs. Les MPN réussis vont
         dans `treated`, les autres dans `liste_mpn_demandes_echoue` ; dans les deux cas
         ils sortent de `liste_to_treat`. Les métadonnées de synthèse (nombre de MPN,
-        taux de réussite, obsolètes...) sont mises à jour à la fin.
+        taux de réussite, obsolètes, NRND, à vérifier...) sont mises à jour à la fin.
 
         Parameters
         ----------
         Actif, Rohs : bool
             Filtres transmis aux distributeurs.
+        fonction_annulation : Callable[[], bool] | None
+            Callback d'annulation : le traitement s'arrête lorsqu'elle renvoie True.
 
         Returns
         -------
@@ -354,16 +444,19 @@ Output:"""
             'Nombre de MPN ayant rencontré(s) une erreur' : len(self.liste_mpn_demandes_echoue),
             'Nombre de MPN obsolète(s)': self.get_nombre_obso(),
             'Nombre de MPN NRND': self.get_nombre_NRND(),
+            'Nombre de MPN à vérifier': self.get_nombre_verif(),
             'Taux de réussite' :  f"{round(len(self.treated)/(len(self.liste_demandes)) * 100,ndigits=2) if len(self.liste_demandes)> 0 else "??"} %"
         })   
         return {"Status" : "Success","content":errors}
 
     def analyse_equiv_obso(self,nb_equivalents,type_AI,fonction_annulation=None):
-        """Cherche et analyse des équivalents pour les composants obsolètes / NRND.
+        """Cherche et analyse des équivalents pour les composants obsolètes, NRND ou à vérifier.
 
-        Pour chaque demande analysée concernée : recherche d'équivalents, analyse chez
-        les distributeurs, catégorisation par IA puis extraction des champs depuis la
-        datasheet (voir `Demande.find_and_analyse_equiv`).
+        Pour chaque demande analysée dont le statut global est "Obsolète", "Non
+        Recommandé" ou "À vérifier" et dont les équivalents n'ont pas encore été
+        traités : recherche d'équivalents, analyse chez les distributeurs,
+        catégorisation par IA puis extraction des champs depuis la datasheet (voir
+        `Demande.find_and_analyse_equiv`).
 
         Parameters
         ----------
@@ -380,47 +473,47 @@ Output:"""
             {"Status": "Success"} si tout est traité ;
             {"Status": "Partial", "content": erreurs} si une partie seulement ;
             {"Status": "Failed", "content": erreurs} sinon. `erreurs` = [(mpn, message)].
-
         """
         #Liste des composants analysés
         # Jeton DigiKey pour la recherche d'équivalents.
         token_digykey = get_digikey_token()
         success_analyzed_demandes = self.__get_success_Demandes()
 
-        #Anlayser composants obsolète
-        nb_local_obso=0
-        nb_success_obso=0
+        #Anlayser composants 
+        nb_local=0
+        nb_success=0
         content_erros= []
-        # On ne traite que les demandes analysées avec succès et dont le statut est Obsolète ou NRND.
+        # On ne traite que les demandes analysées avec succès et dont le statut est Obsolète, Non Recommandé ou À vérifier.
         logger.info(f"Recherche Equivalents Composants OBSO/NRND...")
         for demande in success_analyzed_demandes:
-            if (demande.global_status == "Obsolète" or demande.global_status == "Non Recommandé") and not demande.Equiv_treated:
+            if (demande.global_status == "Obsolète" or demande.global_status == "Non Recommandé" or demande.global_status == "À vérifier") and not demande.Equiv_treated:
                 self.nb_obso+=1
-                nb_local_obso+=1
+                nb_local+=1
                 #Analyse + Catégorise + Remplissage champs
                 response = demande.find_and_analyse_equiv(token_digykey=token_digykey,type_AI=type_AI,Actif=True,Rohs=True,nb_max_equiv=nb_equivalents,fonction_annulation=fonction_annulation)
-                if demande.Equiv_treated : nb_success_obso+=1
+                if demande.Equiv_treated : nb_success+=1
                 else: content_erros.append((demande.mpn_demande,response["content"]))
         # Bilan : Success (tout traité), Partial (une partie), Failed (aucun).
-        if nb_local_obso==nb_success_obso :
-            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND :[vert] Success [/vert]")
+        if nb_local==nb_success :
+            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND/À vérifier :[vert] Success [/vert]")
             return {'Status' :'Success'}
-        elif nb_local_obso>nb_success_obso and nb_success_obso>0:
-            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND :[orange] Partial [/orange]")
+        elif nb_local>nb_success and nb_success>0:
+            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND/À vérifier :[orange] Partial [/orange]")
             logger.info(f"[orange]Erreur Analayse : {content_erros} [/orange]")
             return {'Status' :'Partial', 'content' : content_erros}
         else:
-            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND :[rouge] Failed [/rouge]")
+            logger.info(f"Status Recherche Equivalent(s) composant(s) OBSO/NRND/À vérifier :[rouge] Failed [/rouge]")
             logger.info(f"[rouge]Erreur Analayse : {content_erros} [/rouge]")
             return {'Status' :'Failed', 'content' : content_erros}
 
     def analyse_equiv_all(self,nb_equivalents,type_AI,fonction_annulation=None):
-            """Cherche et analyse des équivalents pour tous les composants.
-    
-            Pour chaque demande analysée concernée : recherche d'équivalents, analyse chez
-            les distributeurs, catégorisation par IA puis extraction des champs depuis la
-            datasheet (voir `Demande.find_and_analyse_equiv`).
-    
+            """Cherche et analyse des équivalents pour tous les composants analysés.
+
+            Pour chaque demande analysée dont les équivalents n'ont pas encore été traités :
+            recherche d'équivalents, analyse chez les distributeurs, catégorisation par IA
+            puis extraction des champs depuis la datasheet (voir
+            `Demande.find_and_analyse_equiv`).
+
             Parameters
             ----------
             nb_equivalents : int
@@ -429,26 +522,24 @@ Output:"""
                 Backend IA (True = local, False = cloud).
             fonction_annulation : Callable[[], bool] | None
                 Callback d'annulation.
-    
+
             Returns
             -------
             dict
                 {"Status": "Success"} si tout est traité ;
                 {"Status": "Partial", "content": erreurs} si une partie seulement ;
                 {"Status": "Failed", "content": erreurs} sinon. `erreurs` = [(mpn, message)].
-    
             """
             #Liste des composants analysés
             # Jeton DigiKey pour la recherche d'équivalents.
             token_digykey = get_digikey_token()
             success_analyzed_demandes = self.__get_success_Demandes()
     
-            #Anlayser composants obsolète
+            #Anlayser composants
             nb_local_all=0
             nb_success_all=0
             content_erros= []
 
-            # On ne traite que les demandes analysées avec succès et dont le statut est Obsolète ou NRND.
             for demande in success_analyzed_demandes:
                 if not demande.Equiv_treated:
                     nb_local_all+=1
@@ -479,21 +570,21 @@ Output:"""
             * Metadata   : propriétés de l'analyse (auteur, date, statistiques...) ;
             * Achat      : une ligne par offre (distributeur, conditionnement, stock, MOQ, grille de prix) ;
             * Technique  : une ligne par composant trouvé (statut, fabricant, températures, RoHS/REACH, boîtier, datasheet...) ;
-            * Obso_NRND  : équivalents analysés des composants obsolètes/NRND (famille, sous-famille, champs 1 à 10).
+            * Obso_NRND  : équivalents analysés (équivalent, MPN remplacé, statut, source, note /5,
+                           description, RoHS, températures, boîtier, dimensions, fiche technique).
+        Les feuilles Achat, Technique et Obso_NRND ne sont créées que si elles contiennent des lignes.
 
         Mise en forme : en-têtes colorés, volets figés, fusion des cellules d'un même MPN
         sur plusieurs lignes, coloration du statut (vert = Actif, rouge = Obsolète,
-        orange = Non Recommandé) et largeurs de colonnes personnalisées.
+        orange = Non Recommandé), liens hypertextes vers les fiches techniques et
+        largeurs de colonnes personnalisées.
 
         Returns
         -------
         dict
-            {"Status": "Success", "content": io.BytesIO} ; le classeur est aussi gardé
-            dans `self.data_excel`. {"Status": "Failed", ...} si aucune donnée.
-
-        Notes
-        -------------------------------------------------
-        * `df_offres` n'existe pas si aucune offre n'a été trouvée.
+            {"Status": "Success", "content": io.BytesIO} ; le classeur est aussi conservé
+            dans `self.data_excel`. {"Status": "Failed", "content": message} si aucune
+            donnée n'est présente.
         """
         # Un jeu de lignes par feuille de données : Achat / Technique / Obso_NRND.
         lignes_excel_offres = [] 
@@ -665,10 +756,10 @@ Output:"""
                 for i in range(2, len(df_offres) + 2):
                     is_last_row = (i == len(df_offres) + 1)
                     
-                    # Condition de rupture pour les blocs globaux du composant (Cols A-E)
+                    # Condition de rupture : changement de MPN identifié (colonne A) ou dernière ligne de données.
                     rupture_ref = is_last_row or worksheet_offres.cell(row=i, column=1).value != worksheet_offres.cell(row=i+1, column=1).value
                     
-                    # Gestion alignement pour la grille tarifaire (Col K)
+                    # Alignement de la grille tarifaire
                     # worksheet_offres[f"J{i}"].alignment = left_align_top
         
                     if rupture_ref:
@@ -692,7 +783,7 @@ Output:"""
 
                                     ref_start = r + 1
             
-                        # Couleurs Actif
+                        # Couleurs des statuts (Actif, Obsolète, Non Recommandé)
                         All_cell_status = worksheet_offres[f"C{start_row}:C{end_row}"]
                         for tuple in All_cell_status:
                             cell_status = tuple[0]
@@ -725,13 +816,13 @@ Output:"""
                 # Même algorithme de fusion/coloration par bloc de MPN pour la feuille Technique.
                 start_row = 2
                 for i in range(2, len(df_technique) + 2):
-                    # NOTE : devrait probablement être len(df_technique) + 1 (voir la docstring).
+                    # Détection de la dernière ligne de données de la feuille.
                     is_last_row = (i == len(df_technique) + 1)
                     
-                    # Condition de rupture pour les blocs globaux du composant (Cols A-E)
+                    # Condition de rupture : changement de MPN identifié (colonne A) ou dernière ligne de données.
                     rupture_ref = is_last_row or worksheet_technique.cell(row=i, column=1).value != worksheet_technique.cell(row=i+1, column=1).value
                                     
-                    # Gestion alignement pour la grille tarifaire (Col K)
+                    # Alignement des colonnes A, B et C
                     worksheet_technique[f"A{i}"].alignment = center_align
                     worksheet_technique[f"C{i}"].alignment = center_align
                     worksheet_technique[f"B{i}"].alignment = left_align_top
@@ -767,7 +858,7 @@ Output:"""
                                 cell_lien.alignment = center_align
                             
         
-                        # Couleurs Actif
+                        # Couleurs des statuts (Actif, Obsolète, Non Recommandé)
                         All_cell_status = worksheet_technique[f"D{start_row}:D{end_row}"]
                         for tuple in All_cell_status:
                             cell_status = tuple[0]
@@ -803,13 +894,13 @@ Output:"""
                 for i in range(2, len(df_obso) + 2):
                     is_last_row = (i == len(df_obso) + 1)
                     
-                    # Condition de rupture pour les blocs globaux du composant (Cols A-E)
+                    # Condition de rupture : changement du MPN remplacé (colonne B) ou dernière ligne de données.
                     rupture_ref = is_last_row or worksheet_obso.cell(row=i, column=2).value != worksheet_obso.cell(row=i+1, column=2).value
                     
-                    # Gestion alignement pour la grille tarifaire (Col K)
+                    # Alignement des cellules
                     # worksheet_obso[f"J{i}"].alignment = left_align_top
         
-                    # Couleurs Actif
+                    # Couleurs des statuts (Actif, Obsolète, Non Recommandé)
                     cell_status = worksheet_obso[f"C{i}"]
                     if cell_status.value == "Actif":
                         cell_status.fill = PatternFill(start_color="0DF34F", fill_type="solid")
@@ -863,7 +954,7 @@ Output:"""
 
         Parameters
         ----------
-        fichier_upload :
+        fichier_upload : Any
             Fichier Excel fourni par l'utilisateur.
         type_AI : bool
             Backend IA (True = local, False = cloud).
@@ -873,8 +964,8 @@ Output:"""
         Returns
         -------
         dict
-            {"Status": "Success"} ou {"Status": "Failed", "content": ...} (en cas
-            d'exception, `content` contient l'objet exception et non un texte).
+            {"Status": "Success"} ou {"Status": "Failed", "content": ...} ; en cas
+            d'exception, `content` contient l'exception interceptée.
         """
         # Étape 1 : lecture des colonnes du fichier.
         list_columns = extraire_colonnes(fichier_upload)
@@ -904,7 +995,12 @@ Output:"""
             return list_columns
 
     def __str__(self):
-        """Résumé texte de toutes les demandes analysées avec succès (numérotées).
+        """Résumé texte de toutes les demandes analysées avec succès, numérotées.
+
+        Returns
+        -------
+        str
+            Texte concaténé des demandes traitées.
         """
         demande_success = self.__get_success_Demandes()
         texte = ""

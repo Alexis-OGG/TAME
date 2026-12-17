@@ -1,3 +1,11 @@
+"""Page Streamlit « Analyse de Composants (BOM) ».
+
+Permet de saisir des MPN ou de charger une BOM (Excel/CSV), de lancer l'analyse
+auprès des distributeurs, de rechercher des équivalents pour les composants
+Obsolètes/NRND ou pour tous les composants, puis d'exporter ou d'archiver le
+résultat.
+"""
+
 import streamlit as st
 from src.Class.Analyse import Analyse
 import pandas as pd
@@ -9,11 +17,42 @@ import logging
 logger = logging.getLogger(__name__)
 
 def analyse_page():
+    """Affiche la page d'analyse et orchestre le traitement via `st.session_state`.
+
+    Déroulé de la page :
+        1. options : IA locale ou cloud, recherche d'équivalents (composants
+           NRND/OBSO ou tous), nombre maximal d'équivalents, sauvegarde automatique,
+           saisie des MPN ("MPN1;MPN2;...") ou chargement d'une BOM ;
+        2. au lancement : extraction des MPN (texte ou fichier), analyse des
+           composants (`Analyse.analyse_components`) puis génération du classeur Excel ;
+        3. tableau de bord (métadonnées de l'analyse) et liste des composants
+           Obsolètes/NRND ;
+        4. recherche d'équivalents (`Analyse.analyse_equiv_obso` ou
+           `Analyse.analyse_equiv_all`) et affichage des résultats par onglet ;
+        5. données brutes, export Excel, sauvegarde manuelle ou automatique
+           (`archiver_instance`) ;
+        6. messages d'information ou d'erreur par distributeur.
+
+    États de session utilisés :
+        button_state : analyse lancée (le bouton devient « Réinitialiser ») ;
+        complete_status_1 / complete_status_2 : analyse des composants terminée /
+            recherche d'équivalents terminée ;
+        equiv_button_state / all_equiv_button_state : recherche d'équivalents demandée
+            (composants NRND/OBSO / tous les composants) ;
+        nombre_max_equiv, auto_save, is_saved, id_Analyse, debug, text, file, type_AI.
+    """
 
     def click_button_equiv():
+        """Inverse l'état du bouton de recherche d'équivalents (lancement ou annulation)."""
         st.session_state.equiv_button_state = not st.session_state.equiv_button_state 
 
     def click_button():
+        """Gère le bouton principal : lancement ou réinitialisation de l'analyse.
+
+        Lors d'une réinitialisation, les états de la session sont remis à zéro. Dans
+        tous les cas, l'état du bouton est inversé et une nouvelle `Analyse` est créée
+        avec un identifiant de 8 caractères (UUID4 tronqué).
+        """
         if st.session_state.button_state :
             st.session_state.complete_status_1 = False
             st.session_state.complete_status_2 = False
@@ -28,6 +67,13 @@ def analyse_page():
         st.session_state.id_Analyse = str(uuid.uuid4())[:8]
 
     def verifier_annulation():
+        """Callback d'annulation transmis aux traitements.
+
+        Returns
+        -------
+        bool
+            True lorsque l'analyse a été réinitialisée (`button_state` à False).
+        """
         return not st.session_state.button_state
 
 
@@ -43,7 +89,7 @@ def analyse_page():
 
     
 
-    #Gestion du bouton
+    # Options d'analyse et bouton de lancement
     if not st.session_state.button_state :
         st.session_state.equiv_button_state = st.checkbox(label="Chercher équivalents pour composants NRND/OBSO uniquement")
         st.session_state.all_equiv_button_state = st.checkbox(label="Chercher équivalents pour tous les composants ")
@@ -62,11 +108,11 @@ def analyse_page():
         type_bouton = "secondary"
     st.button(
             label_bouton, 
-            type=type_bouton, # Couleur principale de ton thème (souvent bleu ou rouge)
+            type=type_bouton, # Style du bouton
             on_click=click_button, 
             key="btn_lancer"
         )
-    #Vérification présence texte ou fichier avant analyse
+    # Vérification de la présence d'un texte ou d'un fichier avant l'analyse
     if st.session_state.button_state and not st.session_state.complete_status_1 :    
         response = {"Status":"Failed"}
         
@@ -85,12 +131,12 @@ def analyse_page():
                 st.session_state.button = False
             else:
                 logger.info(response)
-        #Aucun input rentrés
+        # Aucune saisie
         else :
             st.warning(body="Veuillez entrer des données valides avant de lancer  l'analyse")
             st.session_state.button = False
 
-        #lancement recherche lorsque MPN valides
+        # Lancement de l'analyse lorsque les MPN sont valides
         if response["Status"]=="Success" :
             with st.spinner("Analyse du ou des composants identifié(s)...", show_time=True):
                 logger.info("Analyse du ou des composants identifié(s)")
@@ -105,9 +151,9 @@ def analyse_page():
 
     
     if st.session_state.complete_status_1 : 
-        #Affichage Tableau de bords
+        # Affichage du tableau de bord
         with st.spinner("Affichage tableau de bords...", show_time=True):
-            #Ajout de l'id
+            # Ajout de l'identifiant de l'analyse
             st.session_state.Analyse.metadatas["ID"]=st.session_state.id_Analyse
             items_metadata = list(st.session_state.Analyse.metadatas.items())
             st.subheader("Tableau de Bords")
@@ -127,7 +173,7 @@ def analyse_page():
             st.divider()
             st.subheader("Gestion Composants Obsolètes/NRND")
             st.write(f"Liste -> {";".join(liste_obso_nrnd)}")
-            #Gestion du bouton
+            # Bouton de recherche d'équivalents
             if not st.session_state.complete_status_2 :
                 if not st.session_state.equiv_button_state and not st.session_state.all_equiv_button_state :
                     label_bouton = "Recher équivalents et demande de composant"
@@ -139,14 +185,14 @@ def analyse_page():
                 with col3:
                     st.button(
                             label_bouton, 
-                            type=type_bouton, # Couleur principale de ton thème (souvent bleu ou rouge)
+                            type=type_bouton, # Style du bouton
                             on_click=click_button_equiv, 
                         )
                 with col4:
                     st.session_state.nombre_max_equiv = st.selectbox(label="Nombre max d'équivalents par composant (Augmente le temps d'exécution)",options=[1, 2, 3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],index=st.session_state.nombre_max_equiv-1)
 
         
-        #Affichage analyse composant NRND/OBSO
+        # Affichage des équivalents trouvés
         if st.session_state.complete_status_2 :
             feuilles_excel = lire_excel_sans_fusion(st.session_state.Analyse.data_excel)
             # feuilles_excel = pd.read_excel(st.session_state.Analyse.data_excel, sheet_name=None,engine='openpyxl')
@@ -172,7 +218,7 @@ def analyse_page():
             else:
                 st.warning("Le ou les équivalents n'ont pas été trouvés")
             
-        #Analyse des composants NRND/OBSO
+        # Analyse des équivalents (composants NRND/OBSO ou tous les composants)
         if (st.session_state.equiv_button_state or st.session_state.all_equiv_button_state) and not st.session_state.complete_status_2 :
             if st.session_state.equiv_button_state:
                 with st.spinner("Analyse du ou des composants Equivalents...", show_time=True):
@@ -199,7 +245,7 @@ def analyse_page():
                     st.session_state.complete_status_2 = True
                     st.rerun()
         
-        #Affichage donnees brutes composants
+        # Affichage des données brutes
         st.divider()
         st.subheader("Données brutes")
         feuilles_excel = lire_excel_sans_fusion(st.session_state.Analyse.data_excel)
@@ -241,8 +287,9 @@ def analyse_page():
             args=(st.session_state.Analyse,st.session_state.Analyse.metadatas["Date d'exécution"],st.session_state.id_Analyse)
         ) :
             st.session_state.is_saved = True
-
-        #Auto Save
+        if st.session_state.is_saved:
+            st.success("✅ Données enregistrées")
+        # Sauvegarde automatique
         if st.session_state.auto_save and not ((st.session_state.equiv_button_state) and not st.session_state.complete_status_2) and not st.session_state.is_saved:
             archiver_instance(st.session_state.Analyse,st.session_state.Analyse.metadatas["Date d'exécution"])
 

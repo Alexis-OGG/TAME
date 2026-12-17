@@ -1,14 +1,16 @@
-"""Module Component - un composant électronique (une référence distributeur).
+"""Module Component : un composant électronique (une référence distributeur).
 
 Un `Component` regroupe les caractéristiques techniques, le statut de cycle de
 vie, les offres (`Offre`) et, via l'IA, la catégorie et les champs extraits de la
 datasheet.
 
 Fonctionnalités principales :
-    * `analyse_mpn`          : interroge les distributeurs et remplit l'objet ;
     * `find_category`        : classe le composant (catégorie / sous-catégorie) par LLM ;
     * `fill_champs_category` : télécharge la datasheet, l'indexe (RAG) et extrait
                                les champs propres à la catégorie.
+
+Le remplissage des caractéristiques à partir des distributeurs est réalisé par
+`Demande.analyse_mpn`.
 
 Fonctions utilitaires : `est_un_vrai_pdf`. Modèle de sortie IA : `Classifier`.
 """
@@ -42,20 +44,29 @@ OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)),"data","datash
 
 class Classifier(BaseModel):
     """Sortie structurée attendue du LLM pour la classification d'un composant.
+
+    Attributes
+    ----------
+    category : str
+        Catégorie du composant.
+    sub_category : str
+        Sous-catégorie du composant.
     """
     category:str
     sub_category:str
 def est_un_vrai_pdf(chemin_fichier: str) -> bool:
-    """Vérifie qu'un fichier est réellement un PDF (et non une page HTML d'erreur/anti-bot).
+    """Vérifie qu'un fichier est réellement un PDF (et non une page HTML d'erreur ou anti-bot).
 
     Parameters
     ----------
     chemin_fichier : str
+        Chemin du fichier à tester.
 
     Returns
     -------
     bool
-        True si le fichier commence par la signature "%PDF" ; False sinon ou si la lecture échoue.
+        True si le fichier commence par la signature "%PDF" ; False sinon ou si la
+        lecture échoue.
     """
     try:
         with open(chemin_fichier, "rb") as f:
@@ -94,13 +105,16 @@ class Component:
         URL de la fiche technique (un préfixe "//" est complété en "https:").
     category : tuple[str]
         (catégorie, sous-catégorie) ; ("Unknown", "Unknown") tant que non classé.
+    keywords_to_find_equivalent : dict
+        Mots-clés de recherche de composants équivalents, par distributeur.
 
     Attributes
     ----------
     offres : list[Offre]
         Offres (stock, MOQ, prix) de tous les distributeurs.
     md_datasheet : str | None
-        CHEMIN LOCAL du PDF téléchargé (malgré son nom, ce n'est pas du markdown).
+        Chemin local du PDF de la datasheet téléchargée (None tant qu'elle n'est pas
+        téléchargée).
     champs : dict[int, tuple[str, str]]
         {index_du_champ: (nom_du_champ, valeur_extraite)} rempli par `fill_champs_category`.
     """
@@ -124,6 +138,12 @@ class Component:
                  datasheet="",
                  category:tuple[str]=("Unknown","Unknown"),
                  keywords_to_find_equivalent={}):
+        """Initialise le composant (voir la classe pour le détail des paramètres).
+
+        Les paramètres `fabricant` et `datasheet` alimentent respectivement les
+        attributs `Fabricant` et `Fiche_Technique` ; `status_details` alimente
+        `Details_Distributeurs`.
+        """
         #Variables modifiables
         self.mpn=mpn
         # URL « protocol-relative » (//site/doc.pdf) -> on force https.
@@ -173,13 +193,8 @@ class Component:
         -------
         dict
             {"Status": "Success"} ou {"Status": "Failed", ...}.
-
-        Notes
-        -----
-        * Le nom de fichier fixe "tempo.pdf" est écrasé à chaque appel : deux
-          téléchargements simultanés se marcheraient dessus.
         """
-        # Fichier temporaire unique (voir la note sur la concurrence dans la docstring).
+        # Fichier temporaire de destination de la datasheet.
         destination = os.path.join(OUT_DIR,f"tempo.pdf")
         debut_md = time.time()
         print("# Datasheet Download ...")
@@ -198,7 +213,7 @@ class Component:
             self.md_datasheet=destination
         
         except Exception as e:
-            # Contournement avec selelium
+            # Repli sur un navigateur automatisé (SeleniumBase).
             with SB(uc=True, headless=True,external_pdf=True) as sb:
                 dl_dir = Path(sb.get_downloads_folder())
                 before = os.listdir(dl_dir)
@@ -230,6 +245,11 @@ class Component:
 
         Les clés inconnues sont signalées par un print et ignorées ; une URL commençant
         par "//" reçoit le préfixe "https:".
+
+        Parameters
+        ----------
+        **kwargs
+            Couples {nom_de_l_attribut: nouvelle_valeur}.
         """
         for cle, valeur in kwargs.items():
             if hasattr(self, cle):
@@ -287,6 +307,8 @@ class Component:
                 3. indexation du PDF dans une base vectorielle (`Embeddings.index_document_V2`) ;
                 4. pour chaque champ : question au RAG (`rag_query`), résultat stocké dans `self.champs`.
 
+            Un appel au RAG est effectué par champ de la catégorie.
+
             Parameters
             ----------
             type_AI : bool
@@ -298,11 +320,6 @@ class Component:
             -------
             dict
                 {"Status": "Success"|"Failed", "content": message}.
-
-            Notes
-            -----
-            Un appel LLM est fait par champ : le temps de traitement croît avec le nombre de
-            champs de la catégorie. Les valeurs extraites sont à vérifier (cf. message final).
             """
             # Liste des champs à extraire pour la catégorie : dicts {index, name, description, keywords}, ou un str d'erreur.
             champs = get_champs(self.category[0],self.category[1])
@@ -317,7 +334,6 @@ class Component:
                 return{"Status":"Failed","content": f" Erreur : Datasheet non trouvée. Mettre à jour le composant pour ajouter la datasheet."}
             print("STATE : Success")
 
-            #Vérification 
             # Télécharge la datasheet seulement si elle n'est pas déjà sur le disque.
             if self.md_datasheet == None:
                 # response = self.__Create_md_modeles_docling(self.Fiche_Technique)
@@ -341,121 +357,126 @@ class Component:
                 self.champs[champ["index"]] = (champ["name"],data.rag_query(prompt,fonction_annulation=fonction_annulation))
             return{"Status":"Success","content": f"Remplissage des champs complets. Vérifier que tous les champs sont bien complétés"}
     
-    def analyse_mpn(self,token_digykey,Actif=True,Rohs=True,Type_Research=False):
-                """Interroge les 4 distributeurs en parallèle et remplit CE composant.
+    # def analyse_mpn(self,token_digykey,Actif=True,Rohs=True,Type_Research=False):
+    #             """Interroge les 4 distributeurs en parallèle et remplit CE composant.
 
-                Variante de `Demande.analyse_mpn` pour un `Component` seul : mêmes API
-                (DigiKey, Mouser, Farnell, Future Electronics) et même format de réponse.
+    #             Variante de `Demande.analyse_mpn` pour un `Component` seul : mêmes API
+    #             (DigiKey, Mouser, Farnell, Future Electronics) et même format de réponse.
 
-                Parameters
-                ----------
-                token_digykey : str
-                    Jeton DigiKey.
-                Actif, Rohs, Type_Research : bool
-                    Filtres transmis aux fonctions `query_*`.
+    #             Parameters
+    #             ----------
+    #             token_digykey : str
+    #                 Jeton DigiKey.
+    #             Actif, Rohs, Type_Research : bool
+    #                 Filtres transmis aux fonctions `query_*`.
 
-                Returns
-                -------
-                dict
-                    {"Status": "Success"} ou {"Status": "Failed", "content": message d'erreur}.
+    #             Returns
+    #             -------
+    #             dict
+    #                 {"Status": "Success"} ou {"Status": "Failed", "content": message d'erreur}.
 
-                Notes
-                -----
-                * La PREMIÈRE offre écrase les attributs via `update` (y compris `mpn`, avec la
-                  référence distributeur, et les valeurs vides) ; les offres suivantes ne
-                  complètent que les champs encore vides.
-                * `toutes_alternatives` est calculé mais non utilisé ici.
-                """
-                # Réponses brutes par distributeur.
-                results = {}
-                # Les 4 API sont appelées en parallèle.
-                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-                    future_dk = executor.submit(query_digikey, self.mpn,token_digykey,Actif,Rohs,Type_Research)
-                    future_ms = executor.submit(query_mouser, self.mpn,Actif,Rohs,Type_Research)
-                    future_fn = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="farnell_fr")
-                    future_nw = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="newark_us")
-                    future_el = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="element14_sg")
-                    future_fu = executor.submit(query_future_electronics, self.mpn,Actif,Rohs,Type_Research)
+    #             Notes
+    #             -----
+    #             * La PREMIÈRE offre écrase les attributs via `update` (y compris `mpn`, avec la
+    #               référence distributeur, et les valeurs vides) ; les offres suivantes ne
+    #               complètent que les champs encore vides.
+    #             * `toutes_alternatives` regroupe les alternatives proposées par les distributeurs.
+    #             """
+    #             # Réponses brutes par distributeur.
+    #             results = {}
+    #             # Les 4 API sont appelées en parallèle.
+    #             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+    #                 future_dk = executor.submit(query_digikey, self.mpn,token_digykey,Actif,Rohs,Type_Research)
+    #                 future_ms = executor.submit(query_mouser, self.mpn,Actif,Rohs,Type_Research)
+    #                 future_fn = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="farnell_fr")
+    #                 future_nw = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="newark_us")
+    #                 future_el = executor.submit(query_element14, self.mpn,Actif,Rohs,Type_Research,store_id="element14_sg")
+    #                 future_fu = executor.submit(query_future_electronics, self.mpn,Actif,Rohs,Type_Research)
                     
-                    #Attente des API
-                    results["DigiKey"] = future_dk.result()
-                    results["Mouser"] = future_ms.result()
-                    results["Farnell"] = future_fn.result()
-                    results["Future_Electronics"] = future_fu.result()
-                    results["Newark"] = future_nw.result()
-                    results["Element14"] = future_el.result()
+    #                 #Attente des API
+    #                 results["DigiKey"] = future_dk.result()
+    #                 results["Mouser"] = future_ms.result()
+    #                 results["Farnell"] = future_fn.result()
+    #                 results["Future_Electronics"] = future_fu.result()
+    #                 results["Newark"] = future_nw.result()
+    #                 results["Element14"] = future_el.result()
         
-                # On ne garde que les distributeurs qui ont répondu sans erreur.
-                valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
-                if not valid_results:
-                    erreurs = {
-                    distributeur: valeur.get("Erreur", "Réponse vide")
-                    if isinstance(valeur, dict)
-                    else "Réponse vide"
-                    for distributeur, valeur in results.items()
-                    }
+    #             # On ne garde que les distributeurs qui ont répondu sans erreur.
+    #             valid_results = {dist: data for dist, data in results.items() if data and "Erreur" not in data}
+    #             if not valid_results:
+    #                 erreurs = {
+    #                 distributeur: valeur.get("Erreur", "Réponse vide")
+    #                 if isinstance(valeur, dict)
+    #                 else "Réponse vide"
+    #                 for distributeur, valeur in results.items()
+    #                 }
             
-                    return {
-                        "Status": "Failed", "content" :f"Aucun distributeur n'a retourné de résultat valide : {erreurs}",
-                    }
-                # Regroupement de toutes les offres
-                toutes_offres = []
-                toutes_alternatives = set()
-                for data in valid_results.values():
-                    toutes_offres.extend(data.get("offres", []))
-                    for alt in data.get("alternatives", []):
-                                if alt:
-                                    toutes_alternatives.add(alt)
-                # for comp in list(toutes_alternatives):
-                #     self.equivalent.append(Demande(comp))
-                # Drapeau : False tant que la 1re offre n'a pas été traitée (nom trompeur : il passe à True APRÈS la 1re offre).
-                first_offer=False
-                for offre in toutes_offres:
-                    chargement = ""
+    #                 return {
+    #                     "Status": "Failed", "content" :f"Aucun distributeur n'a retourné de résultat valide : {erreurs}",
+    #                 }
+    #             # Regroupement de toutes les offres
+    #             toutes_offres = []
+    #             toutes_alternatives = set()
+    #             for data in valid_results.values():
+    #                 toutes_offres.extend(data.get("offres", []))
+    #                 for alt in data.get("alternatives", []):
+    #                             if alt:
+    #                                 toutes_alternatives.add(alt)
+    #             # for comp in list(toutes_alternatives):
+    #             #     self.equivalent.append(Demande(comp))
+    #             # Drapeau : False tant que la 1re offre n'a pas été traitée, True ensuite.
+    #             first_offer=False
+    #             for offre in toutes_offres:
+    #                 chargement = ""
     
-                    ref_dist = re.sub(r'[:;$@}{#¤£&"|`^=+§*_]',"",offre["REF"])
-                    fabricant = chargement if offre["fabricant"]==""else offre["fabricant"]
-                    datasheet=chargement if offre["datasheet"]==""else offre["datasheet"]
-                    status=normalize_status(offre["status"])
-                    Temp_fonc = chargement if offre["Temp_fonc"]=="" else offre["Temp_fonc"]
-                    Description = chargement if offre["Description"]=="" else offre["Description"]
-                    Temp_Stock = chargement if offre["Temp_stock"]=="" else offre["Temp_stock"]
-                    humidity = chargement if offre["humidity"]=="" else offre["humidity"]
-                    Floor_life = chargement if offre["Floor_life"]=="" else offre["Floor_life"]
-                    Rohs = chargement if offre["Rohs"]=="" else offre["Rohs"]
-                    Reach = chargement if offre["Reach"]=="" or "Non" in offre["Reach"] else offre["Reach"]
-                    boitier = chargement if offre["boitier"]=="" else offre["boitier"]
-                    Dimensions = chargement if offre["Dimensions"]=="" else offre["Dimensions"]
+    #                 ref_dist = re.sub(r'[:;$@}{#¤£&"|`^=+§*_]',"",offre["REF"])
+    #                 fabricant = chargement if offre["fabricant"]==""else offre["fabricant"]
+    #                 datasheet=chargement if offre["datasheet"]==""else offre["datasheet"]
+    #                 status=normalize_status(offre["status"])
+    #                 Temp_fonc = chargement if offre["Temp_fonc"]=="" else offre["Temp_fonc"]
+    #                 Description = chargement if offre["Description"]=="" else offre["Description"]
+    #                 Temp_Stock = chargement if offre["Temp_stock"]=="" else offre["Temp_stock"]
+    #                 humidity = chargement if offre["humidity"]=="" else offre["humidity"]
+    #                 Floor_life = chargement if offre["Floor_life"]=="" else offre["Floor_life"]
+    #                 Rohs = chargement if offre["Rohs"]=="" else offre["Rohs"]
+    #                 Reach = chargement if offre["Reach"]=="" or "Non" in offre["Reach"] else offre["Reach"]
+    #                 boitier = chargement if offre["boitier"]=="" else offre["boitier"]
+    #                 Dimensions = chargement if offre["Dimensions"]=="" else offre["Dimensions"]
                     
                     
-                    # Offres suivantes : on complète uniquement les champs encore vides.
-                    if first_offer :
-                        if status==("Obsolète" or "Non Recommandé") or self.status == "Autre" : self.status = status
-                        if self.Fabricant==chargement: self.Fabricant = fabricant
-                        if self.Fiche_Technique==chargement: self.Fiche_Technique = datasheet
-                        if self.Temp_fonc==chargement: self.Temp_fonc = Temp_fonc
-                        if self.Description==chargement: self.Description = Description
-                        if self.Temp_stock==chargement:self.Temp_stock=Temp_Stock
-                        if self.humidity==chargement:self.humidity=humidity
-                        if self.Rohs==chargement:self.Rohs=Rohs
-                        if self.Reach==chargement:self.Reach=Reach
-                        if self.boitier==chargement: self.boitier=boitier
-                        if self.Dimensions==chargement: self.Dimensions=Dimensions
-                        if self.Floor_life==chargement: self.Floor_life=Floor_life
-                    else:
+    #                 # Offres suivantes : on complète uniquement les champs encore vides.
+    #                 if first_offer :
+    #                     if status==("Obsolète" or "Non Recommandé") or self.status == "Autre" : self.status = status
+    #                     if self.Fabricant==chargement: self.Fabricant = fabricant
+    #                     if self.Fiche_Technique==chargement: self.Fiche_Technique = datasheet
+    #                     if self.Temp_fonc==chargement: self.Temp_fonc = Temp_fonc
+    #                     if self.Description==chargement: self.Description = Description
+    #                     if self.Temp_stock==chargement:self.Temp_stock=Temp_Stock
+    #                     if self.humidity==chargement:self.humidity=humidity
+    #                     if self.Rohs==chargement:self.Rohs=Rohs
+    #                     if self.Reach==chargement:self.Reach=Reach
+    #                     if self.boitier==chargement: self.boitier=boitier
+    #                     if self.Dimensions==chargement: self.Dimensions=Dimensions
+    #                     if self.Floor_life==chargement: self.Floor_life=Floor_life
+    #                 else:
 
-                        # 1re offre : initialise tous les attributs du composant.
-                        self.update(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs,Reach=Reach,boitier=boitier,Dimensions=Dimensions,Fabricant=fabricant,Fiche_Technique=datasheet,status=status)
-                        first_offer=True
+    #                     # 1re offre : initialise tous les attributs du composant.
+    #                     self.update(mpn=ref_dist,Temp_fonc=Temp_fonc,Description=Description,Temp_stock=Temp_Stock,humidity=humidity,Floor_life=Floor_life,Rohs=Rohs,Reach=Reach,boitier=boitier,Dimensions=Dimensions,Fabricant=fabricant,Fiche_Technique=datasheet,status=status)
+    #                     first_offer=True
         
-                    # Une `Offre` par conditionnement ; prix mis en forme en texte (ex. '0.12 € (< 100)').
-                    packages = offre["Package"]
-                    for pkg in packages:
-                        self.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,MOQ= pkg["MOQ"]))
-                return {"Status": "Success"}
+    #                 # Une `Offre` par conditionnement ; prix mis en forme en texte (ex. '0.12 € (< 100)').
+    #                 packages = offre["Package"]
+    #                 for pkg in packages:
+    #                     self.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,MOQ= pkg["MOQ"]))
+    #             return {"Status": "Success"}
     
     def __str__(self):
-        """Résumé texte complet du composant : identité, caractéristiques techniques, champs extraits et offres.
+        """Résumé texte complet du composant.
+
+        Returns
+        -------
+        str
+            Identité, caractéristiques techniques, champs extraits et offres.
         """
         texte = f"""
             === COMPOSANT  ===

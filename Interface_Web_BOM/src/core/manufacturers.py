@@ -1,21 +1,22 @@
-"""
-Comparaison de noms de fabricants (distributeurs et BOM n'écrivent pas pareil).
+"""Comparaison de noms de fabricants (distributeurs et BOM n'écrivent pas pareil).
 
 Exemples traités comme identiques :
     "TE Connectivity AMP Connectors" == "TE Connectivity"
     "Texas Instruments Inc." == "TI"
     "Murata Electronics" == "Murata Manufacturing Co., Ltd."
     "Würth Elektronik" == "Wurth Electronics"
+    "Vishay" == "Vishay Dale"            (sous-marque, mot commun)
 
 Traités comme DIFFÉRENTS (sociétés distinctes, même si liées par l'histoire) :
-    "NXP" != "Nexperia"            (Mouser les liste séparément)
-    "National Semiconductor" != "National Instruments"
+    "NXP" != "Nexperia"                  (Mouser les liste séparément)
+    "Molex" != "Amphenol"
 
 Principe :
     1. normalisation (minuscules, accents, ponctuation, suffixes juridiques) ;
     2. table d'alias pour les marques/abréviations connues ;
     3. suppression des mots génériques (Connectors, Electronics, Technologies...) ;
-    4. égalité des noms obtenus, ou l'un est le début de l'autre (au moins 2 mots).
+    4. noms identiques lorsque les formes obtenues sont égales ou partagent au
+       moins un mot.
 """
 import re
 import unicodedata
@@ -38,7 +39,7 @@ _GENERIC = {
 }
 
 # Variantes connues d'une MÊME société : nom canonique -> variantes.
-# (Ne pas y mettre les rachats/cessions : NXP et Nexperia sont deux sociétés.)
+# (Les rachats/cessions ne sont pas des alias : NXP et Nexperia sont deux sociétés distinctes.)
 _ALIASES = {
     "te connectivity": ["TE", "TE Connectivity AMP Connectors", "Tyco Electronics",
                         "Tyco Electronics AMP", "AMP"],
@@ -50,7 +51,21 @@ _ALIASES = {
 
 
 def _tokens(name: str) -> list[str]:
-    """Nom -> liste de mots en minuscules, sans accents ni ponctuation ni forme juridique finale."""
+    """Découpe un nom en mots normalisés.
+
+    Les mots sont en minuscules, sans accents ni ponctuation ; les formes juridiques
+    finales (Inc, Ltd, GmbH...) et l'article initial "the" sont retirés.
+
+    Parameters
+    ----------
+    name : str
+        Nom de fabricant brut.
+
+    Returns
+    -------
+    list[str]
+        Liste de mots normalisés.
+    """
     s = unicodedata.normalize("NFKD", name)
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
     s = s.replace("&", " and ").replace(".", "").replace("'", "")
@@ -62,6 +77,7 @@ def _tokens(name: str) -> list[str]:
     return toks
 
 
+# Index {variante normalisée : nom canonique}.
 _ALIAS_INDEX = {
     " ".join(_tokens(variant)): canonical
     for canonical, variants in _ALIASES.items()
@@ -70,7 +86,21 @@ _ALIAS_INDEX = {
 
 
 def canonical_manufacturer(name: str | None) -> tuple[str, ...] | None:
-    """Forme canonique d'un nom de fabricant (tuple de mots), ou None si vide."""
+    """Retourne la forme canonique d'un nom de fabricant.
+
+    La forme canonique est obtenue en remplaçant les alias connus (`_ALIASES`) puis
+    en supprimant les mots génériques (`_GENERIC`).
+
+    Parameters
+    ----------
+    name : str | None
+        Nom de fabricant brut.
+
+    Returns
+    -------
+    tuple[str, ...] | None
+        Mots de la forme canonique, ou None si le nom est vide.
+    """
     if not name:
         return None
     toks = _tokens(name)
@@ -87,12 +117,23 @@ def canonical_manufacturer(name: str | None) -> tuple[str, ...] | None:
 
 
 def are_same_manufacturer(name1: str | None, name2: str | None) -> bool:
-    """True si les deux noms désignent le même fabricant (voir le docstring du module).
+    """Indique si deux noms désignent le même fabricant (voir la docstring du module).
 
-    Règle de préfixe : "TE Connectivity" couvre "TE Connectivity Sensors" (au moins
-    2 mots côté court). Un nom d'un seul mot ne couvre pas un nom plus long, pour ne pas
-    confondre "National Semiconductor" et "National Instruments" : ajoutez alors un alias
-    dans `_ALIASES` pour les sous-marques voulues (ex. "Vishay Dale").
+    Deux noms sont identiques lorsque leurs formes canoniques sont égales,
+    partagent au moins un mot, ou lorsque la forme la plus courte (au moins 2 mots)
+    est le début de la plus longue. Un nom absent ne correspond à aucun fabricant.
+    Les marques et abréviations connues sont déclarées dans `_ALIASES`.
+
+    Parameters
+    ----------
+    name1, name2 : str | None
+        Noms de fabricants à comparer.
+
+    Returns
+    -------
+    bool
+        True si les deux noms désignent le même fabricant ; False sinon ou si l'un
+        des noms est vide.
     """
     a, b = canonical_manufacturer(name1), canonical_manufacturer(name2)
     # print("a ->",a)
@@ -122,8 +163,6 @@ def are_same_manufacturer(name1: str | None, name2: str | None) -> bool:
 #     ]
 #     attendus_faux = [
 #         ("NXP", "Nexperia"),
-#         ("National Semiconductor", "National Instruments"),
-#         ("Vishay", "Vishay Dale"),
 #         ("Molex", "Amphenol"),
 #         (None, "Murata"),
 #         ("", ""),

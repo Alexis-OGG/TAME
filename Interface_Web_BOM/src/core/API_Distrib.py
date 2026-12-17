@@ -1,11 +1,32 @@
-"""Outil Requête API - Communique auprès des distributeurs grâce à leur API.
+"""Outil Requête API : interroge les distributeurs (DigiKey, Mouser, Farnell/element14, Future Electronics).
 
-Contient 4 fonctions utilitaires : 
-    query_digikey, query_mouser, query_element14, query_future_electronics 
-    -> Chaque fonction permet d'obtenir les informations sur un composant ou une recherche par keywords
-Continent une fonction de Recherche d'équivalents Digikey : 
-    query_digikey_sub 
-    -> Outil Digikey permettant de faire une recherche paramétrique précise (gérée par Digikey)
+Fonctions d'interrogation (un composant ou une recherche par mots-clés) :
+    query_digikey, query_mouser, query_element14 (et sa version
+    `query_element14_rate_limited`), query_future_electronics.
+    -> Chacune retourne le même format de réponse (voir ci-dessous).
+Recherche d'équivalents DigiKey :
+    query_digikey_sub
+    -> Outil de substitution DigiKey (Cross-Reference), géré par DigiKey.
+Utilitaires :
+    get_digikey_token (jeton OAuth2 DigiKey), info_MSL (niveau de sensibilité à
+    l'humidité), creer_session_resiliente (session HTTP avec réessais),
+    normalize_status (statut de cycle de vie normalisé).
+
+Format commun des réponses `query_*` :
+    {"offres": [ {"REF", "fabricant", "datasheet", "status", "Description",
+                  "Rohs", "Reach", "boitier", "Dimensions", "Temp_fonc",
+                  "Temp_stock", "humidity", "Floor_life",
+                  "Package": [ {"Distributeur", "Conditionnement",
+                                "Stock_Disponible", "MOQ",
+                                "Prix": [ {"Quantite", "Prix_Unitaire"} ]} ]} ],
+     "alternatives": [str], ...}
+    ou {"Erreur": message} en cas d'échec.
+Les clés spécifiques à un distributeur (CategoryID, Parameters, PN pour DigiKey ;
+Descriptions pour Mouser et Farnell ; Parameters pour Farnell) sont décrites
+dans chaque fonction.
+
+Clés d'API lues dans l'environnement : DIGIKEY_CLIENT_ID, DIGIKEY_CLIENT_SECRET,
+MOUSER_API_KEY, FARNELL_API_KEY, FUTURE_ELECTRONICS_KEY.
 """
 #Librairies
 import requests
@@ -20,7 +41,7 @@ import threading
 import json
 from src.core.manufacturers import are_same_manufacturer
 logger = logging.getLogger(__name__)
-#Mots-clés
+# Niveaux de sensibilité à l'humidité (MSL) : durée de vie hors sachet, stockage et humidité.
 Dico_MSL ={
   "MSL 1": {
     "Floor Life": "Illimité",
@@ -72,13 +93,31 @@ Dico_MSL ={
     "Dry Pack Required": "Yes"
   }
 }
+# Noms de fabricants reconnus par Mouser (recherche par référence et fabricant).
 Dico_Mouser = ["1BitSquared","1Global","2J Antennas","3M","4D Systems","AAEON","AATC","Aavid","ABB","ABLIC","ABRACON","Accelerated Tech","Acconeer","ACEINNA","Aces Electronics","AcSiP","Adafruit","Adam Tech","ADDA","ADLINK Technology","Advanced Energy","Advanced Illumination","Advanced Linear Devices","Advanced Photonix","Advanced Thermal Solutions","Advantech","AEM","Aerio Solutions","AIM Solder","AirBorn","Airgain","Alif Semiconductor","Allegro MicroSystems","Alliance Memory","Alorium Technology","Alpha (Taiwan)","Alpha Wire","Alps Alpine","Altech","Altera","Altran Magnetics","Alt Shift","Ambiq","AMD","American Bright LED","AMobile Solutions","Amphenol","Ampleon","AMPROBE","AMSECO","ams OSRAM","Amulet Technologies","Analog Devices Inc.","ANAVI Technology","Anderson Power Products","Andes Technology","Andy Haas","Antenova","Apacer","APC-E","Apem","Apex Microtechnology","Apex Tool Group","apf.audio","AP Memory Technology","APM HEXSEAL","Apogee Semiconductor","Applied Motion","Aptiv","Aratas","ARBOR Technology","Architeuthis Flux","Arduino","ArduSimple","Aries Electronics","Asahi Kasei Microdevices","Astera Labs","Astrocast","Astrodyne TDI","Asus","ATC Diversified Electronics","ATI Industrial Automation","ATLAS","Atmosic Technologies","Atollic Inc.","ATOP","ATP Electronics","Auer Signal","Auvidea","Avalanche Technology","Aven","Avery Dennison","Axelera AI","Axiometa","Axiomtek","Azoteq","B&K Precision","Banner Engineering","Basler","BCM Advanced Research","BeagleBoard","BECOM","Bel","Bela","Belden Wire & Cable","Bellin Dynamic Systems","Bel Power Solutions","Benewake","Bergquist Company","BIAS Power","Bitmerse","BIVAR","BJB Electric","Blackhawk","BlackIoT","BOPLA","Boreas Technologies","Bosch","Bourns","Brainboxes","Breadstick Innovations","Bridgetek","Broadcom Limited","Bud Industries","Bulgin","BusBoard Prototype Systems","C&K Aerospace","C&K Switches","Caddock","Calex","Calian","Cal Test Electronics","Caplugs","Carclo","Cardona Bits","Carling Technologies","Carlo Gavazzi","CCS","CEL","Central Semiconductor","Ceva","Chemi-Con","Chemtronics","CHERRY","CHERRY Embedded Solutions","Chip Quik","Cicor","Cinch Connectivity Solutions","Cincon","Cirque","Cirrus Logic","Citel","Citizen","CMG Research","CML Micro","Coherent","Coilcraft","Comchip Technology","Conexio Technologies","congatec","Connected Development","Connective Peripherals","ControlByWeb","Coral","Cornell Dubilier / Knowles","Corning","Cosel","Coto Technology","Cree LED","Critical Link","Crouzet","Crowd Supply","Crystek","CSB","CTS","CUI Inc.","cupl","CW Industries","Cyntec","Dailywell","Daniels Manufacturing","DAQiFi","Davies Molding","DB Unlimited","DeepSea Developments","Deepwave Digital","Delevan","Delta Electronics","Delta Electronics Mfg Corp","Deltron","Desco","Desco Tools","Design Gateway","DFRobot","Dialight","DiceKeys","Digi International","Digilent","Digital View","Diode Laser Concepts","Diodes Delight","Diodes Incorporated","DIOO","Diotec Semiconductor","Diptronics","Displaytech","Display Visions","dissecto","DiTom","DLP Design","Doodle Labs","DPTechnics","Dunbar","Duracell","Dynament","Eagle Plastic Devices","EAO","Eaton","ebm-papst","eCOUNT Embedded","ECS","EDAC","EDATEC","EETools","Elecrow","Electroswitch","elektroThing","ELKO EP","Elprotronic Inc.","Embedded Artists","EMO Systems","Endress+Hauser","EnOcean","Envox Experimental Zone","EPC","EPC Space","e-peas","Epson","ERP Power","Espressif","Essentra","ESS Technology","E-Switch","E-T-A Circuit Breakers","ETA-USA","ETI Systems","Eurolan","Eurotech","Evans Group","Everlight","Everspin Technologies","Evezor","Exascend","Excamera Labs","Excelitas","Extech","EyeCloud","EZ32","Ezurio","Fair-Rite","Fairview Microwave","Fanstel","Fascomp","Fastron","FCL Components","Festo","Fingerprints","Finwave Semiconductor","Fischer Connectors","Flambeau","Flex","Fluke","Foosn","Formerica","Fortebit","FRAMOS","FTDI","Futaba","Future Designs, Inc. (FDI)","GCT","GHI Electronics","GigaDevice","GIGAIPC","Glenair","Globalscale Technologies","Global Specialties","Gore","GOWIN Semiconductor","Grayhill","Great Big Factory","Great Scott Gadgets","Greenliant","Grinn","GSI Technology","Guerrilla RF","Hackboard","HackerGadgets","Hailo","HALO Electronics","Halo Microelectronics","Hammond","Hantronix","HARTING","Harwin","Hatch Lighting","HDP Power","HellermannTyton","Hencke Technologies","Heyco","Hilscher","Hirose Electric","Hirschmann","HMS Networks","Honeywell","HUBER+SUHNER","Hurley Research","HW Media Lab","Hyfix","IAR Systems","ICE Components","iC-Haus","icotek","Icy Electronics","iDEAL Semiconductor","IDEC","IEI","IET Labs","iFixit","Ignion","igus","indie Semiconductor","Industrial Shields","Industruino","Infineon","InnoComm","Innodisk","InnoPhase IoT","Innovative Sensor Technology","Inolux","InPlay","iNRCORE","Insight SiP","Inspired LED","Intel","Intelligenate","Intelligent Memory","InterFET","International Power","Inventek Systems","Inventus Power","Io Audio","IoTeX","IoTize","Ioxus","IQD Frequency Products","Iso-Tip","ISSI","I-SYST","ITT Cannon","ITW Switches","iVativ","iWave Global","IXYS","JAE Electronics","JKL Components","Johanson","Johnson Electric","Jonard Tools","Jorjin","JST","JUMO","Kaga FEI","Kamaya","Ka-Ro electronics","Keithley Instruments, Inc.","KEMET","Kester","Keysight","Keystone Electronics","Kinetic Technologies","Kingbright","Kingston","Kioxia","Klein Tools","Kneron","Knowles","KOA Speer","Kobiconn","Kontron","KOSTAL","KrakenRF","krtkl","KS Terminals","KUNBUS","Kycon","KYOCERA","KYOCERA AVX","Labforge","Laird","Laird Technologies","Lambda Nu","Lantronix","LAPP","Lattice","L-Com","LeaderTech","Ledil","LedLink Optics","leetronics","Lelon","LEM","LEMO","Leopard Imaging","LightWare","Lime","Linear Integrated Systems","Liquid Instruments","LITEON","LITEON Power","Littelfuse","Lixie Labs","Loctite","Lorlin","LPRS","Lumberg Automation","Lumex","Lumileds","Luminus Devices","Lumissil","LUTZE","Luxonis","M5Stack","MACOM","Macronix","MadMachine Limited","MakerBot","MakerQueenAU","Mallory Sonalert","Maple Systems","Marki Microwave","Marktech Optoelectronics","Marquardt","Marvell","Masach Tech","Matrix Industries","Matrix Orbital","Maxlab","MaxLinear","Maxtena","Maxwell Technologies","MDC","MEAN WELL","MeatPi","MediaTek","meerecompany","Melexis","MemryX","MEMSIC","Menda","Menlo Micro","Merit Sensor","Mersen","Metcal","METZ CONNECT","MG Chemicals","MH Connectors","Micrium","microbit","MicroCare","Microchip","Micro Commercial Components (MCC)","Micro Crystal","Micro-Mode","Micron Technology","MicroPhase","MicroPhonon","MicroStrain by HBK","Microtherm Sentronic","Microtips Technology","MicroWave Technology","Mide","Mikroe","Mill-Max","MIL Tools","Minebea","Mini-Circuits","Mitsubishi Electric","Mitsumi","Mixtile Limited","MNT Research","Mobix Labs","Molex","Monnit","MonoDAQ","Monolithic Power Systems (MPS)","Mord Innovations","Morpheans","Morse Micro","Mountain Switch","Move-X","Mpression","MSA Safety","MSL","Mueller Electric","MultiTech","Murata","Murrelektronik","Murrplastik","MYIR","Nanopower Semiconductor","Navitas Semiconductor","NDK","NeoCortec","Nessie Circuits","NetBurner","NetPower Technologies","Networked Artifacts","Neuralaxy","Neutrik","NewAE Technology","New Age Enclosures","New Energy","Newhaven Display","Nexcom","Nexperia","Nichicon","Nidec","Nisshinbo Micro Devices","Niterra","NKK Switches","NMB Technologies","noliLab","NorComp","Nordic Semiconductor","Noritake","Northern Technologies","NOSHOK","Nth Dimension","Nuvoton","NXP","Octavo Systems","Oddly Specific Objects","ODrive Robotics","ODU","Ohmic Limited","Ohmite","Olimex Ltd.","Olmatic","OLogic","OmniOn Power","OmniPreSense","Omron","OncQue","Onion","onsemi","Opto 22","ORing","Orion Fans","OSEPP Electronics","Othernet","OTTO","Overview Ltd.","PacTec","Panasonic","Panavise","Panduit","Panjit","Parallax","Parker Chomerics","Particle","Pasternack","PCB Arts","PCTEL","PEM","Penguin Edge","Performance Motion Devices","Pervasive Displays","Phambili","Phihong","Phoenix Contact","Pico Technology","Pimoroni","Ping Hobbyelektronik","Pipo Interfaces","Pixblasters","Plato","Pletronics","PolyPhaser","Pomona","Ponoor Experiments","Positronic","Powercast","PowerFilm","Power Integrations","Power-Sonic","Preci-dip","ProGrAnalog Corp","Prokyber","ProSoft Technology","Protektive Pak","Proterial","ProtoCentral","Pro-Wave Electronics","pSemi","PUI Audio","Pulse","Qoitech","Qorvo","Qualcomm RF360","Qualtek","Quectel","QuickLogic","Radiall","Radiona","RAF Electronic Hardware","RAFI","RAMXEED","Raspberry Pi","RECOM","Rectron","Red Pitaya","ReFLEX CES","Rego Electronics","RELOC","Renaissance","Renata","Renesas Electronics","Reversec","RFbeam","RFMi","RF Solutions","Richtek","Riverdi","RK Rose+Krieger","Robins Tools","ROBOTIS","ROHM Semiconductor","RoomSense Labs","Rose","Rosenberger","Royalohm","RRC Power Solutions","RT-Thread","Rubycon","Saleae","Same Sky","Samsung Electro-Mechanics","Samtec","Sanan Semiconductor","SanDisk","SanRex","Sanyo Denki","SaraAI","Sargent Tools","Schaltbau","SchmartBoard","Schneider Electric","Schurter","Schweitzer Engineering Laboratories, Inc.","ScioSense","SCS","SECO","Securing Hardware","Seeed Studio","Segger Microcontroller","Seiko Instruments","SEI Stackpole","SemiQ","Semitec","Semtech","Sensata","Senseair","Sensepeek","SensePlex","SensiEDGE","Sensirion","Sensore Electronic","Sequans","Sequent Microsystems","SERPAC","Servometer","Sfera Labs","Sharp Microelectronics","Sherex","Shibaura Electronics","Shin Chin","Shindengen","SI","Siemens","SiFive","Signalens","Signaloid","Signetik","Signoid","Silanna","Silergy","Silex Technology","Silicognition","Silicom","Silicon Labs","Silvertel","SiMa","Simpson","Siretta","SiTime","Sitron Labs","SkyHigh Memory","Skyworks","SMART","Smart Bee Designs","SMART Modular Technologies","Smiths Interconnect","SolaHD","Soldered","Solidigm","SoMLabs","Song Chuan","Sonocotta","Sony","Soracom","Souriau","SparkFun Electronics","Spectra Symbol","Spectrum Control","SpotSee","SQFMI","SST Sensing","Staco","Standex Electronics","Stanley Electric","Starcat","StarTech","STEMinds","StereoLabs","STMicroelectronics","Storm Interface","Sumida","Summa Cogni","Sunbank","Sundance DSP","Sunon","Superior Sensor Technology","Sure-Seal","Susumu","Sutajio Kosagi","Swissbit","Switchcraft","Swivellink","Synaptics","Syntiant","Tadiran Batteries","Taica","Taiwan Semiconductor","TAIYO YUDEN","Tall Dog Electronics","Tamura","Taoglas","Tark Thermal Solutions","TDK","TDK-Lambda","TechNexion","Technology Automation Consulting","Techspray","Techway","TechxArtisan","TE Connectivity","TE Connectivity Divested","Tekscan","TEKTELIC","Tektronix","Teledatics","Teledyne FLIR","Teledyne LeCroy","Teledyne Relays","Telemecanique Sensors","Telink","Telit Cinterion","Teltonika","Tempo Semiconductor","Terabee","Terasic","Texas Instruments","THAT Corporation","Tianma","Tinkerforge","TinkeringTech","TinyCircuits","tinyVision.ai","Togglebit","Toradex","Torex Semiconductor","Toshiba","TRACO Power","Transtector","Trenz Electronic","Triad Magnetics","Tripp Lite","Tri-Star Electronics","Trumeter","TT Electronics","TTI, Inc Assembly","TTM Technologies","Tusonix / CTS","Twin Industries","TXC Corporation","u-blox","Uhome","Ultralife","Unexpected Maker","Unspecified","Upside Down Labs","Vacuumschmelze","Varitronix","VCC","Vector","Versarien","Vertiq","VIA Technologies","Vicharak","Vicor","Virtium","Visaton","Vishay","Vishay Precision Group","Vision Components","Vision Engineering","Volex","VORAGO Technologies","VOX Power","WAGO","Wakefield Thermal","Walsin","Wandboard","Wavelet Lab","Wee Noise Makers","WeEn Semiconductors","Weidmuller","Weintek","Well Buying","Western Design Center (WDC)","White-Rodgers","Wiha","WIMA","Winbond","Winchester Interconnect","Wiremold","WIZnet","Wolfspeed","Wurth Elektronik","Xeltek","Xenarc","Xicon","X-Microwave","XMOS","XP Power","Xsens","Xtech","Xvisio","YAGEO","YAGEO Nexensos","Yamaichi Electronics","Yazaki","Zentel Japan","ZF Electronics","ZiLOG","Zipcores"]
 
+# Limitation de débit Farnell : un appel au plus toutes les DELAI_MIN_FARNELL secondes.
 farnell_lock = threading.Lock()
 dernier_appel_farnell = 0.0
 DELAI_MIN_FARNELL = 1.6  
 
 def info_MSL(msl):
+    """Retourne les conditions de manipulation associées à un niveau MSL.
+
+    Le niveau MSL (Moisture Sensitivity Level) est recherché dans le texte fourni
+    puis traduit à l'aide de `Dico_MSL`.
+
+    Parameters
+    ----------
+    msl : str
+        Niveau de sensibilité à l'humidité tel que renvoyé par le distributeur (ex. "MSL 3").
+
+    Returns
+    -------
+    dict
+        Clés "Floor Life", "stockage", "humidite", "Dry Pack Required" (et
+        "Conditions" pour MSL 6) ; dictionnaire vide si le niveau est inconnu.
+    """
 
     if "1" in msl :
         return Dico_MSL["MSL 1"]
@@ -100,15 +139,28 @@ def info_MSL(msl):
         return {}
 
 def creer_session_resiliente():
-    """Crée une session HTTP configurée pour réessayer automatiquement en cas d'échec."""
+    """Crée une session HTTP configurée pour réessayer automatiquement en cas d'échec.
+
+    Stratégie de réessai : 3 tentatives au maximum, délai exponentiel (facteur 2,
+    plafonné à 5 s) sur les codes HTTP 500, 502, 503 et 504, pour les méthodes HEAD,
+    GET, OPTIONS et POST. Le `Retry-After` du serveur n'est pas pris en compte.
+
+    Returns
+    -------
+    requests.Session
+        Session dont les adaptateurs http:// et https:// appliquent cette stratégie.
+    """
     session = requests.Session()
     
     # Configuration de la stratégie de Retry
     strategie = Retry(
-        total=3,                # Nombre maximum de tentatives (3 retours d'erreur acceptés)
-        backoff_factor=2,       # Attente exponentielle entre les essais : 2s, puis 4s, puis 8s...
+        total=3,                # Nombre maximum de tentatives
+        backoff_factor=2,  
+        backoff_max=5,    
         status_forcelist=[500, 502, 503, 504], # Codes HTTP déclenchant la nouvelle tentative
-        allowed_methods=["HEAD", "GET", "OPTIONS", "POST"] # Crucial d'inclure POST pour Mouser et Digi-Key
+        allowed_methods=["HEAD", "GET", "OPTIONS", "POST"],
+        raise_on_status=False,
+        respect_retry_after_header=False
     )
     
     # Application de la stratégie à la session
@@ -118,7 +170,7 @@ def creer_session_resiliente():
     
     return session
 
-# Initialisation de vos sessions globales indestructibles
+# Sessions HTTP globales (une par distributeur) avec réessais automatiques
 session_dk = creer_session_resiliente()
 session_ms = creer_session_resiliente()
 session_fn = creer_session_resiliente()
@@ -126,7 +178,16 @@ session_fe = creer_session_resiliente()
 session_tme = creer_session_resiliente()
 
 def get_digikey_token():
-    """Récupère un nouveau jeton d'accès (Token) depuis la Sandbox Digi-Key."""
+    """Récupère un jeton d'accès OAuth2 (client_credentials) auprès de DigiKey.
+
+    Les identifiants sont lus dans les variables d'environnement
+    `DIGIKEY_CLIENT_ID` et `DIGIKEY_CLIENT_SECRET`.
+
+    Returns
+    -------
+    str | None
+        Jeton d'accès, ou None en cas d'erreur réseau ou de réponse sans jeton.
+    """
     url = "https://api.digikey.com/v1/oauth2/token"
     DIGIKEY_CLIENT_ID= os.getenv("DIGIKEY_CLIENT_ID")
     DIGIKEY_CLIENT_SECRET= os.getenv("DIGIKEY_CLIENT_SECRET")
@@ -151,6 +212,38 @@ def get_digikey_token():
 
 #API DIGIKEY
 def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
+    """Interroge l'API DigiKey (recherche par mots-clés, jusqu'à 5 produits).
+
+    Locale FR, devise EUR. Les produits renvoyés sont transformés dans le format
+    commun du module (une offre par produit, un conditionnement par variation).
+
+    Parameters
+    ----------
+    mpn : str
+        Référence recherchée, éventuellement suivie du nom du fabricant ("MPN
+        Fabricant"). Le premier mot est la référence.
+    token_digykey : str | None
+        Jeton d'accès (cf. `get_digikey_token`).
+    Actif : bool
+        Si True, ne retient que les produits actifs.
+    Rohs : bool
+        Si True, ne retient que les produits conformes RoHS.
+    Type_Research : bool
+        True : recherche par mots-clés, sans contrôle de la référence ;
+        False : seuls les produits dont la référence commence par le premier mot de
+        `mpn` sont conservés.
+    extras : dict | None
+        Filtres de recherche paramétrique (catégorie et paramètres) ajoutés à la requête.
+
+    Returns
+    -------
+    dict
+        En cas de succès : {"offres": [...], "alternatives": [], "CategoryID": ...,
+        "Parameters": [...], "PN": ...} où `CategoryID` identifie la catégorie
+        DigiKey, `Parameters` les filtres de paramètres du produit
+        ({"ParameterId", "FilterValues"}) et `PN` la première référence DigiKey ;
+        sinon {"Erreur": message}.
+    """
     url = "https://api.digikey.com/products/v4/search/keyword"
     if token_digykey == None : return {"Erreur" : "Token API échoué OU Erreur réseau"}
     DIGIKEY_CLIENT_ID= os.getenv("DIGIKEY_CLIENT_ID")
@@ -179,7 +272,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
 
     try:
 
-        res = session_dk.post(url, json=payload, headers=headers,timeout=20) #or requests
+        res = session_dk.post(url, json=payload, headers=headers,timeout=(5, 12)) #or requests
         
         if res.status_code in [429,401,403]: 
 
@@ -215,7 +308,7 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
                 MSL = info_MSL(prod.get("Classifications","").get("MoistureSensitivityLevel",""))
 
                 touts_conditionnement = []
-                if not Type_Research and not ref_digikey.lower().startswith(keywords[0].lower()):
+                if not Type_Research and not ref_digikey.lower().replace("-", "").startswith(keywords[0].lower().replace("-", "")):
                     # alternatives.add(f"{ref_digikey}")
                     continue
 
@@ -316,6 +409,22 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
         return {"Erreur" : f"Crash {mpn} : {e}"}
 
 def query_digikey_sub(mpn,token_digykey):
+    """Recherche les substituts d'une référence avec l'outil Cross-Reference de DigiKey.
+
+    Parameters
+    ----------
+    mpn : str
+        Référence recherchée (le premier mot est utilisé).
+    token_digykey : str | None
+        Jeton d'accès (cf. `get_digikey_token`).
+
+    Returns
+    -------
+    dict
+        {"Status": "Success", "content": [(mpn_substitut, type), ...]}, sans doublon,
+        trié par type de substitution (direct, upgrade, similar / parametric
+        equivalent, autres) ; ou {"Status": "Failed", "content": message}.
+    """
     keywords = mpn.split()
     mpn_encode = urllib.parse.quote(keywords[0], safe='')
     if token_digykey == None : return {"Status": "Failed","content" : "Token API échoué OU Erreur réseau"}
@@ -368,6 +477,34 @@ def query_digikey_sub(mpn,token_digykey):
 
 #API MOUSER
 def query_mouser(mpn:str,Actif,Rohs,Type_Research):
+    """Interroge l'API Mouser.
+
+    Selon les paramètres, la requête est une recherche par mots-clés (5 résultats
+    au maximum), par référence et fabricant (si le fabricant figure dans
+    `Dico_Mouser`) ou par référence seule. Les produits dont la référence fabricant
+    est "N/A" sont ignorés. Le statut vaut `LifecycleStatus`, ou "Active" lorsque
+    Mouser n'en indique pas.
+
+    Parameters
+    ----------
+    mpn : str
+        Référence recherchée, éventuellement suivie du nom du fabricant ("MPN Fabricant").
+    Actif : bool
+        Si True, ne retient que les produits actifs.
+    Rohs : bool
+        Si True, ne retient que les produits conformes RoHS.
+    Type_Research : bool
+        True : recherche par mots-clés ; False : seuls les produits dont la
+        référence correspond au premier mot de `mpn` (et au fabricant indiqué, le
+        cas échéant) sont conservés.
+
+    Returns
+    -------
+    dict
+        En cas de succès : {"offres": [...], "alternatives": [...], "Descriptions":
+        [...]} où `alternatives` regroupe les remplacements suggérés par Mouser ;
+        sinon {"Erreur": message}.
+    """
     Search_Request = ""
     payload={}
     MOUSER_API_KEY= os.getenv("MOUSER_API_KEY")
@@ -414,7 +551,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
             payload[Search_Request]["PartSearchOptions"] = "RoHS"
     #print(payload)
     try:
-        res = session_ms.post(url, json=payload, headers={'Content-Type': 'application/json'},timeout=60)
+        res = session_ms.post(url, json=payload, headers={'Content-Type': 'application/json'},timeout=(5, 12))
         # print(json.dumps(res.json(), indent=2, ensure_ascii=False))
         donnees_json = res.json() or {}
         search_results = donnees_json.get('SearchResults') or {}
@@ -441,7 +578,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                 if ManufacturerPartNumber == "N/A":
                     continue
 
-                if not Type_Research and not ManufacturerPartNumber.lower().startswith(keywords[0].lower()) and keywords[0].lower()!=prod.get("MouserPartNumber").lower():
+                if not Type_Research and not ManufacturerPartNumber.lower().replace("-", "").startswith(keywords[0].lower().replace("-", "")) and keywords[0].lower().replace("-", "")!=prod.get("MouserPartNumber").lower().replace("-", ""):
                     # alternatives.add(ManufacturerPartNumber)
                     continue
                 
@@ -449,7 +586,7 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                 if len(keywords)>1 and not Type_Research and not are_same_manufacturer(fabricant," ".join(keywords[1:])):
                     continue
                 datasheet = prod.get("DataSheetUrl", "")
-                status = prod.get("LifecycleStatus", "Unknown") or "Active"
+                status = prod.get("LifecycleStatus", "Unknown") or "Autre"
                 spec = prod.get("Description",None)
                 remplacement = prod.get("SuggestedReplacement", "")
                 if remplacement:
@@ -532,6 +669,32 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
 
 #API FERNELL
 def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
+    """Interroge l'API element14 / Farnell / Newark pour une boutique donnée.
+
+    Les attributs du produit alimentent les champs techniques : températures
+    d'utilisation, dimensions, RoHS, boîtier et MSL.
+
+    Parameters
+    ----------
+    mpn : str
+        Référence recherchée, éventuellement suivie du nom du fabricant ("MPN Fabricant").
+    Actif : bool
+        Si True, ne retient que les produits actifs (`lifecycleState`).
+    Rohs : bool
+        Si True, ne retient que les produits conformes RoHS.
+    Type_Research : bool
+        True : recherche par mots-clés ("any:") ; False : recherche par référence
+        fabricant, avec contrôle de la référence et du fabricant.
+    store_id : str
+        Boutique interrogée : "farnell_fr", "farnell_de", "newark_us" ou "element14_sg".
+
+    Returns
+    -------
+    dict
+        En cas de succès : {"offres": [...], "alternatives": [], "Descriptions":
+        [...], "Parameters": [...]} où `Parameters` contient les attributs bruts de
+        chaque produit ; sinon {"Erreur": message}.
+    """
     # Endpoint de l'API element14/Farnell
     url = "https://api.element14.com/catalog/products"
     FARNELL_API_KEY= os.getenv("FARNELL_API_KEY")
@@ -548,11 +711,11 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
     }
     params = {
            # Recherche par référence fabricant
-        "storeInfo.id": stores[store_id][0],       # Boutique France (Euros)
+        "storeInfo.id": stores[store_id][0],       # Boutique choisie via store_id
         "resultsSettings.offset": 0,  
         "resultsSettings.numberOfResults" : 5,
         "resultsSettings.responseGroup": "large", # Nécessaire pour prix et stock
-        "callInfo.responseDataFormat": "json",  # CRUCIAL : Force la réponse en JSON
+        "callInfo.responseDataFormat": "json",  # Force la réponse au format JSON
         "callInfo.apiKey": FARNELL_API_KEY,
     }
     keywords= mpn.split()
@@ -572,7 +735,7 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
     }
     
     try:
-        res = session_fn.get(url, params=params,headers=headers,timeout=60)
+        res = session_fn.get(url, params=params,headers=headers,timeout=(5, 12))
         if res.status_code == 200:
             data = res.json()
             # print(json.dumps(data, indent=2, ensure_ascii=False))
@@ -594,7 +757,7 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
                     ref_unique=prod.get("id", None)
                     status = "Unknown"
                     ref_farnell = prod.get("translatedManufacturerPartNumber", "")
-                    if not Type_Research and not ref_farnell.lower().startswith(keywords[0].lower()):
+                    if not Type_Research and not ref_farnell.lower().replace("-", "").startswith(keywords[0].lower().replace("-", "")):
                         # alternatives.add(f"{ref_farnell}")
                         continue
 
@@ -641,7 +804,7 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
                             case "Température d'utilisation Max.":
                                 temp_fonc = temp_fonc + " to " + value +" "+ param.get("attributeUnit","")
                             case "Largeur du produit":
-                                Dimensions = Dimensions + " x " + value +" "+ param.get("attributeUnit")
+                                Dimensions = Dimensions + " x " + value +" "+ param.get("attributeUnit","")
                             case "Longueur du produit":
                                 Dimensions =  value+Dimensions
                             case "MSL":
@@ -713,6 +876,21 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
         return {"Erreur" : f"Erreur code : {e}"}
 
 def query_element14_rate_limited(*args, **kwargs):
+    """Appelle `query_element14` en espaçant les appels d'au moins `DELAI_MIN_FARNELL` secondes.
+
+    Un verrou global sérialise les appels de tous les threads afin de respecter la
+    limite de débit de l'API.
+
+    Parameters
+    ----------
+    *args, **kwargs
+        Transmis tels quels à `query_element14`.
+
+    Returns
+    -------
+    dict
+        Résultat de `query_element14`.
+    """
     global dernier_appel_farnell
     with farnell_lock:
         maintenant = time.monotonic()
@@ -724,14 +902,34 @@ def query_element14_rate_limited(*args, **kwargs):
 
 #API FUTURE ELECTRONICS
 def query_future_electronics(mpn, Actif, Rohs, Type_Research):
-    # L'endpoint exact dépend de la version de l'API Future Electronics (v1/v2)
+    """Interroge l'API Future Electronics (recherche "starts_with" sur la référence).
+
+    Les attributs du produit alimentent le statut (`productLifeCycle`), le
+    fabricant, le conditionnement, le MOQ, la description et le statut RoHS.
+
+    Parameters
+    ----------
+    mpn : str
+        Référence recherchée, éventuellement suivie du nom du fabricant ("MPN Fabricant").
+    Actif, Rohs : bool
+        Paramètres conservés pour une signature commune aux fonctions `query_*`.
+    Type_Research : bool
+        True : la chaîne complète est recherchée ; False : seul le premier mot est
+        recherché, avec contrôle du fabricant éventuel.
+
+    Returns
+    -------
+    dict
+        {"offres": [...], "alternatives": []} en cas de succès ; {"Erreur": message} sinon.
+    """
+    # Point d'accès de recherche par référence de l'API Future Electronics (v1)
     url = "https://api.futureelectronics.com/api/v1/pim-future/lookup" 
     FUTURE_ELECTRONICS_KEY= os.getenv("FUTURE_ELECTRONICS_KEY")
     keywords= mpn.split()
-    # Configuration de l'authentification (souvent via un header x-api-key)
+    # Authentification par clé de licence (en-tête x-orbweaver-licensekey)
     headers = {
         "Accept": "application/json",
-        "x-orbweaver-licensekey": FUTURE_ELECTRONICS_KEY, # Assurez-vous que cette variable est définie
+        "x-orbweaver-licensekey": FUTURE_ELECTRONICS_KEY, # Variable d'environnement FUTURE_ELECTRONICS_KEY
         "Content-Type": "application/json"
     }
     
@@ -743,12 +941,11 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
 
         
     try:
-        # L'API Future utilise souvent GET pour la recherche, mais vérifiez si votre version nécessite un POST avec un payload JSON.
-        res = session_fe.get(url, params=params, headers=headers,timeout=60)
+        res = session_fe.get(url, params=params, headers=headers,timeout=(5, 12))
         if res.status_code == 200:
             data = res.json()
             # print(json.dumps(data, indent=2, ensure_ascii=False))  
-            # La clé exacte ('offers', 'parts', 'results') dépend de la documentation de votre accès Future
+            # Les offres sont listées sous la clé 'offers'
             parts = data.get("offers", []) 
             
             if parts:
@@ -763,7 +960,7 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                     # Mapping des clés spécifiques à Future Electronics
                     ref_future = prod.get("part_id", "").get("mpn","")
                     
-                    if not ref_future.lower().startswith(keywords[0].lower()):
+                    if not ref_future.lower().replace("-", "").startswith(keywords[0].lower().replace("-", "")):
                         # alternatives.add(f"{ref_future}")
                         continue
 
@@ -779,7 +976,7 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                     # Extraction des attributs techniques
                     rohs_status = ""
                     reach_status = ""
-                    
+                    description=""
                     for param in prod.get("part_attributes", []):
                         valueLabel = param.get("name")
                         
@@ -816,7 +1013,7 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
                         except (ValueError, TypeError):
                             continue
                             
-                    # Ajout de l'offre si le stock est valide
+                    # Ajout de l'offre à la liste
                     toutes_offres.append({
                             "fabricant": fabricant,
                             "datasheet": datasheet,
@@ -859,10 +1056,30 @@ def query_future_electronics(mpn, Actif, Rohs, Type_Research):
 
 #Normalistion status Produits
 def normalize_status(raw_status):
+    """Normalise le statut de cycle de vie renvoyé par un distributeur.
+
+    Les tests sont appliqués dans l'ordre suivant sur le texte en minuscules :
+        1. "Actif"          : direct_ship, acti(f/ve), production, stocked, new ;
+        2. "Obsolète"       : obsol, eol, discontinued, end of life,
+                              no_longer_manufactured, restricted ;
+        3. "Non Recommandé" : nrnd, « pas pour les nouvelles conceptions »,
+                              not recommended (for new designs).
+
+    Parameters
+    ----------
+    raw_status : Any
+        Statut brut du distributeur.
+
+    Returns
+    -------
+    str
+        "Actif", "Obsolète", "Non Recommandé", "Autre" (statut non reconnu) ou
+        "Inconnu" (statut vide).
+    """
     if not raw_status: return "Inconnu"
     s = str(raw_status).lower()
     if "direct_ship" in s or "acti" in s or "production" in s or "stocked" in s or 'new' in s: return "Actif"
-    if "obsol" in s or "eol" in s or "fin de cycle" in s or "end of life"  in s or 'no_longer_manufactured' in s or "restricted" in s: return "Obsolète"
+    if "obsol" in s or "eol" in s or "discontinued" in s or "end of life"  in s or 'no_longer_manufactured' in s or "restricted" in s: return "Obsolète"
     if "nrnd" in s or "pas pour les nouvelles conceptions" in s or "not recommended for new designs" in s or"not recommended" in s: return "Non Recommandé"
     return "Autre"
 
@@ -939,8 +1156,12 @@ if __name__ == "__main__":
       ]
     
     }]}
-    response = query_element14_rate_limited("BUZZER ELECTROMAGNÉTIQUE, 3V, 2.67KHZ",True,True,True,"element14_sg")
+    print("token")
+    token = get_digikey_token()
+    print("eretrete")
+    response = query_digikey("CRCW0603165KFKEB",token, False,False,False)
     # print(response)
+    print("FIN")
     # response = query_digikey("BAS116T,115",get_digikey_token(),False,True,False)
     print(json.dumps(response,indent=2,ensure_ascii=False))
 

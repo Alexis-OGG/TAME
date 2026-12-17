@@ -25,16 +25,23 @@ Les clés API permettent de **communiquer** avec les distributeurs en direct pou
 2. Ouvrez la section **Paramètres / Clés API** (ex. dans la barre latérale ou l'onglet dédié).
 3. Saisissez vos clés (ex. DigiKey, Mouser, Farnell) puis validez. *(Selon le comportement de l'app, précisez si elles restent en session mémoire ou sont enregistrées localement.)* -->
 
-### Option A : Via un fichier local (`.env`)
+### Via un fichier local (`.env`)
 Créez un fichier à la racine du projet (non suivi par Git) :
 
 ```toml
 # .env
+#API Distributeurs
 DIGIKEY_CLIENT_ID = "votre_client_id"
 DIGIKEY_CLIENT_SECRET = "votre_client_secret"
 MOUSER_API_KEY = "votre_cle_mouser"
 ELEMENT14_API_KEY = "votre_cle_element 14" # Farnell, Newark, Element14
 FUTURE_ELECTRONICS_KEY = "votre_cle_future_electronics"
+
+#API IA Cloud
+GEMINI_API_KEY="votre_cle_gemini"
+GROQ_API_KEY= "votre_cle_groq"
+OPENAI_API_KEY="votre_cle_openai"
+ANTHROPIC_API_KEY="votre_cle_claude"
 ```
 
 ## Getting Started
@@ -65,6 +72,10 @@ FUTURE_ELECTRONICS_KEY = "votre_cle_future_electronics"
      ```bash
     ollama -v
     ```
+    Installation du model IA local (4GB) :
+    ```bash
+    ollama run qwen3.5:4b
+    ```
 ### Installation et Lancement de l'Interface dans un environnement via "uv"
 
 #### a) Installer **uv** 
@@ -80,17 +91,22 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ```bash
 pip install uv
 ```
+#### C) Création de l'environnement
+```bash
+uv venv
+.venv\Scripts\activate
+```
 
-#### b) Installer les dépendances
+#### C) Installer les dépendances
 ```bash
 uv pip install -r requirements.txt
 ```
 
-#### c) Lancement 
+#### d) Lancement 
 ```bash
 uv run python -m streamlit run src/__init__.py --server.headless true
 ```
-#### d) Désinstallation
+#### e) Désinstallation
 
 Supprimer l'environnement virtuel du projet (et optionnellement le cache uv) :
 - macOS et Linux :
@@ -111,7 +127,15 @@ Désinstaller uv (si vous n'en avez plus besoin) :
 ```bash
 pip uninstall uv
 ```
-* Si installé via le script (curl / PowerShell) : supprimez les exécutables uv et uvx ainsi que les dossiers de données/cache associés (par exemple ~/.local/bin/uv et ~/.local/bin/uvx sous macOS/Linux, ou %LocalAppData%\uv sous Windows), et retirez la ligne d'ajout au PATH de votre profil shell (.bashrc, .zshrc, etc.) si nécessaire.
+* Si installé via le script (curl / PowerShell) : supprimez les exécutables uv et uvx ainsi que les dossiers de données/cache associés (par exemple ~/.local/bin/uv et ~/.local/bin/uvx sous macOS/Linux, ou %LocalAppData%\uv sous Windows), et retirez la ligne d'ajout au PATH de votre profil shell (.bashrc, .zshrc, etc.) si nécessaire. Sur Windows, cela donne :
+```bash
+Remove-Item "$HOME\.local\bin\uv.exe", "$HOME\.local\bin\uvx.exe", "$HOME\.local\bin\uvw.exe"
+```
+
+Si la commande suivante vous affiche une erreur, alors uv est désinstallé :
+```bash
+Get-Command uv
+```
 ### Installation et Lancement de l'Interface dans un environnement via Docker
 
 #### a) Construire l'image

@@ -1,15 +1,38 @@
+"""Utilitaires de lecture de fichiers Excel et CSV pour la détection des MPN d'une BOM.
+
+Fonctions :
+    extraire_colonnes()       décrit les en-têtes de chaque feuille sous forme de prompt pour l'IA ;
+    extraire_liste_colonne()  extrait les valeurs d'une colonne désignée ;
+    is_likely_mpn()           teste si un mot ressemble à une référence fabricant.
+"""
+
 
 import pandas as pd
 from pathlib import Path
 import warnings
 import re 
 def extraire_colonnes(uploaded_file):
-  """
-  Goal : 
-    Cette fonction Analyse les 50 premières ligne de chaque feuille d'un Classeur Excel etextrait le noms des colonnes du premier tableau identifié de la feuill. 
-    Cette fonction n'est pas efficace si plusieurs tableaux sont présents dans une même feuille
-  Input : Chemin de fichier Excel
-  Output : Prompt IA listes entêtes de chaque feuille
+  """Décrit les en-têtes de chaque feuille d'un classeur Excel (ou d'un CSV) sous forme de prompt pour l'IA.
+
+  Les 50 premières lignes de chaque feuille sont analysées. Pour chaque feuille,
+  les lignes et colonnes vides sont ignorées, puis la première ligne dont le
+  nombre de cellules renseignées atteint 80 % du maximum est retenue comme ligne
+  d'en-têtes (le premier tableau identifié de la feuille est utilisé). Un CSV est
+  lu avec détection du séparateur (encodage utf-8, puis latin-1 en repli) et
+  traité comme une feuille unique nommée "CSV_File".
+
+  Parameters
+  ----------
+  uploaded_file : str | file-like
+      Chemin ou objet fichier (par ex. fichier téléversé dans Streamlit) au format
+      Excel ou CSV.
+
+  Returns
+  -------
+  dict
+      {"Status": "Success", "content": texte} où le texte est un prompt listant,
+      pour chaque feuille, son nom, l'index de la ligne d'en-têtes et les noms de
+      colonnes ; ou {"Status": "Failed", "content": message d'erreur}.
   """
   try : 
     warnings.filterwarnings('ignore', category=UserWarning, module='openpyxl')
@@ -63,14 +86,28 @@ def extraire_colonnes(uploaded_file):
     return {"Status" : "Failed", "content" : str(e)}
 
 def extraire_liste_colonne(fichier_excel, response):
-    """
-    Extrait les données d'une colonne spécifique sous forme de liste de strings.
-    
-    :param fichier_excel: Chemin vers le fichier (str)
-    :param nom_feuille: Nom de la feuille Excel (str)
-    :param ligne_entete_index: Numéro de la ligne d'en-tête (Index Python commençant à 0. 
-                               Si c'est la ligne 10 dans Excel, mettre 9).
-    :param nom_colonne: Nom exact de la colonne (str)
+    """Extrait les valeurs d'une colonne désignée sous forme de liste de chaînes.
+
+    La localisation de la colonne est donnée par `response` (schéma `Ref` :
+    feuille, ligne d'en-têtes, nom de colonne). Les valeurs vides sont ignorées,
+    les espaces de début/fin supprimés et les retours à la ligne remplacés par des
+    espaces. Un CSV est lu avec détection du séparateur (utf-8, puis latin-1 en repli).
+
+    Parameters
+    ----------
+    fichier_excel : str | file-like
+        Chemin ou objet fichier au format Excel ou CSV.
+    response : Ref
+        Objet portant les attributs `sheet` (nom de la feuille), `line` (index
+        Python, à partir de 0, de la ligne d'en-têtes) et `column` (nom exact de la
+        colonne).
+
+    Returns
+    -------
+    dict
+        {"Status": "Success", "content": list[str]} ou {"Status": "Failed",
+        "content": message d'erreur}, notamment si la colonne n'existe pas à la
+        ligne indiquée.
     """
 
     try : 
@@ -114,7 +151,20 @@ def extraire_liste_colonne(fichier_excel, response):
           return {"Status" : "Failed", "content" : str(e)}
 
 def is_likely_mpn(word):
-    """Vérifie si un mot ressemble à un MPN (Lettres + Chiffres, taille > 4)"""
+    """Indique si un mot peut être une référence fabricant (MPN).
+
+    Critères : longueur comprise entre 2 et 30 caractères et au moins un chiffre.
+
+    Parameters
+    ----------
+    word : str
+        Mot à tester.
+
+    Returns
+    -------
+    bool
+        True si le mot satisfait les critères.
+    """
     if len(word) < 2 or len(word) > 30:
         return False
     # Contient au moins une lettre et au moins un chiffre

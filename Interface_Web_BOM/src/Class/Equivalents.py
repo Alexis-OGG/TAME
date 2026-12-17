@@ -1,10 +1,10 @@
-"""
-Recherche d'équivalents extensible : générer -> dédoublonner -> vérifier -> classer.
+"""Recherche d'équivalents extensible : générer -> dédoublonner -> vérifier -> classer.
 
-Idée : séparer TROUVER des candidats (autant de "sources" qu'on veut, plugées sans toucher
-au reste) de DÉCIDER s'ils sont équivalents (règles déterministes sur les champs critiques).
-Les petites IA locales servent à ce qu'elles font bien : proposer des requêtes ou extraire
-des champs ; la décision finale (comparaison de valeurs, cycle de vie) reste en Python.
+Principe : séparer TROUVER des candidats (autant de "sources" que nécessaire,
+branchées sans modifier le reste) de DÉCIDER s'ils sont équivalents (règles
+déterministes sur les champs critiques). Les petites IA locales servent à
+proposer des requêtes ou à extraire des champs ; la décision finale (comparaison
+de valeurs, cycle de vie) est prise en Python.
 
     sources (distributeurs, DigiKey, série, paramétrique, LLM...)  -> candidats bruts
     dedupe()   : même pièce vue par plusieurs sources -> une seule entrée
@@ -28,7 +28,29 @@ log = logging.getLogger(__name__)
 # =====================================================================
 @dataclass
 class Candidate:
-    """Un équivalent possible, avec sa provenance et le résultat de la vérification."""
+    """Équivalent possible, avec sa provenance et le résultat de la vérification.
+
+    Attributes
+    ----------
+    mpn : str
+        Référence fabricant du candidat.
+    manufacturer : str | None
+        Fabricant du candidat, s'il est connu.
+    origin : str
+        Source ayant proposé le candidat (ex. "Alternative Distributeur", "Série", "LLM").
+    confidence : float
+        Confiance a priori de la source (0 à 1).
+    evidence : str
+        Raison de la proposition (lien, champ série...).
+    fields : dict
+        Champs récupérés après analyse du candidat.
+    level : str | None
+        Résultat de la vérification : "compatible", "à valider" ou "rejeté".
+    score : float | None
+        Part des champs comparés qui concordent.
+    diffs : list[str]
+        Différences constatées par rapport à la pièce d'origine.
+    """
     mpn: str
     manufacturer: str | None = None
     origin: str = ""                 # ex. "Alternative Distributeur", "Série", "LLM"
@@ -42,18 +64,44 @@ class Candidate:
 
 @dataclass
 class SourceContext:
-    """Ce que reçoit une source : la pièce d'origine et les paramètres d'appel."""
+    """Contexte transmis à une source : la pièce d'origine et les paramètres d'appel.
+
+    Attributes
+    ----------
+    mpn : str
+        Référence fabricant de la pièce d'origine.
+    manufacturer : str | None
+        Fabricant de la pièce d'origine.
+    spec : dict
+        Champs de la pièce d'origine {champ: valeur}.
+    extra : dict
+        Paramètres complémentaires (token_digikey, Actif, Rohs, type_AI, ...).
+    """
     mpn: str
     manufacturer: str | None = None
     spec: dict = field(default_factory=dict)    # champs de la pièce d'origine {champ: valeur}
     extra: dict = field(default_factory=dict)   # token_digikey, Actif, Rohs, type_AI, ...
 
 
+# Une source reçoit un SourceContext et retourne une liste de candidats.
 Source = Callable[[SourceContext], list[Candidate]]
 
 
 def base_mpn(mpn: str) -> str:
-    """MPN sans suffixe de conditionnement : 'BAS116T,115' -> 'BAS116T'."""
+    """Retourne le MPN sans suffixe de conditionnement, en majuscules.
+
+    Le MPN est coupé au premier séparateur parmi ",", "#" et "/".
+
+    Parameters
+    ----------
+    mpn : str
+        Référence fabricant, éventuellement suivie d'un suffixe.
+
+    Returns
+    -------
+    str
+        MPN de base ; par exemple 'BAS116T,115' -> 'BAS116T'.
+    """
     return re.split(r"[,#/]", mpn.strip())[0].upper()
 
 
@@ -61,12 +109,42 @@ def base_mpn(mpn: str) -> str:
 # 1. Génération et dédoublonnage
 # =====================================================================
 def _meme_fabricant(a: str | None, b: str | None) -> bool:
-    """Fabricant inconnu d'un côté = on ne peut pas les distinguer (donc considérés pareils)."""
+    """Indique si deux fabricants peuvent être considérés comme identiques.
+
+    Un fabricant inconnu d'un côté ne permet pas de les distinguer : ils sont alors
+    considérés comme identiques.
+
+    Parameters
+    ----------
+    a, b : str | None
+        Noms de fabricants à comparer.
+
+    Returns
+    -------
+    bool
+        True si l'un des noms est absent ou si `are_same_manufacturer` les associe.
+    """
     return not a or not b or are_same_manufacturer(a, b)
 
 
 def dedupe(cands: list[Candidate], ctx: SourceContext) -> list[Candidate]:
-    """Retire la pièce d'origine et fusionne les doublons (même MPN de base, même fabricant)."""
+    """Retire la pièce d'origine et fusionne les doublons (même MPN de base, même fabricant).
+
+    Lorsqu'un candidat a déjà été vu, la confiance la plus élevée est conservée et
+    les origines sont cumulées ("origine1 + origine2").
+
+    Parameters
+    ----------
+    cands : list[Candidate]
+        Candidats bruts, issus d'une ou plusieurs sources.
+    ctx : SourceContext
+        Contexte contenant la pièce d'origine à exclure.
+
+    Returns
+    -------
+    list[Candidate]
+        Candidats uniques, hors pièce d'origine.
+    """
     uniques: list[Candidate] = []
     for c in cands:
         if not c.mpn:
@@ -87,10 +165,28 @@ def dedupe(cands: list[Candidate], ctx: SourceContext) -> list[Candidate]:
 
 def collect(sources: list[Source], ctx: SourceContext, wanted: int, oversample: int = 3,
             cancelled: Callable[[], bool] | None = None) -> list[Candidate]:
-    """Interroge les sources dans l'ordre jusqu'à avoir `wanted * oversample` candidats.
+    """Interroge les sources dans l'ordre jusqu'à obtenir `wanted * oversample` candidats.
 
-    On en récupère plus que demandé car beaucoup seront rejetés à la vérification.
-    Une source qui plante est ignorée : elle ne doit pas bloquer les autres.
+    Plus de candidats que demandé sont récupérés, une partie étant rejetée à la
+    vérification. Une source en échec est ignorée afin de ne pas bloquer les autres.
+
+    Parameters
+    ----------
+    sources : list[Source]
+        Sources de candidats, interrogées dans l'ordre.
+    ctx : SourceContext
+        Contexte transmis à chaque source.
+    wanted : int
+        Nombre d'équivalents souhaités.
+    oversample : int, optional
+        Facteur de sur-échantillonnage (3 par défaut).
+    cancelled : Callable[[], bool] | None, optional
+        Callback d'annulation ; la collecte s'arrête si elle renvoie True.
+
+    Returns
+    -------
+    list[Candidate]
+        Candidats dédoublonnés.
     """
     found: list[Candidate] = []
     target = wanted * oversample
@@ -115,12 +211,21 @@ def collect(sources: list[Source], ctx: SourceContext, wanted: int, oversample: 
 class FieldRule:
     """Règle de comparaison d'un champ entre la pièce d'origine (a) et le candidat (b).
 
-    kind : "eq"   valeurs égales (numériques : à `tol` près, 0.05 = 5 %)
-           "gte"  candidat >= origine (ex. tension max, courant max)
-           "lte"  candidat <= origine (ex. résistance série, courant de fuite)
-           "text" texte identique ou contenu dans l'autre (ex. boîtier, diélectrique)
-    critical : un champ critique non respecté fait rejeter le candidat ;
-               un champ critique inconnu le laisse "à valider".
+    Attributes
+    ----------
+    name : str
+        Nom du champ comparé.
+    kind : str
+        Type de comparaison :
+          "eq"   valeurs égales (numériques : à `tol` près, 0.05 = 5 %)
+          "gte"  candidat >= origine (ex. tension max, courant max)
+          "lte"  candidat <= origine (ex. résistance série, courant de fuite)
+          "text" texte identique ou contenu dans l'autre (ex. boîtier, diélectrique)
+    critical : bool
+        Un champ critique non respecté fait rejeter le candidat ; un champ critique
+        inconnu le laisse "à valider".
+    tol : float
+        Tolérance relative appliquée aux comparaisons numériques.
     """
     name: str
     kind: str = "eq"
@@ -132,10 +237,22 @@ _SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "k": 1e3, "M": 1
 
 
 def parse_value(v) -> float | None:
-    """'10 µF' -> 1e-5 ; '16 V' -> 16.0 ; 'X7R' -> None.
+    """Convertit une valeur avec préfixe SI en nombre flottant.
 
-    Limite : une unité commençant par un préfixe SI ('mm') est lue comme ce préfixe. Sans
-    conséquence tant qu'on compare des valeurs du MÊME champ (même parsing des deux côtés).
+    Exemples : '10 µF' -> 1e-5 ; '16 V' -> 16.0 ; 'X7R' -> None.
+    Le préfixe SI suit le nombre (p, n, u, µ, m, k, M, G) ; la virgule décimale
+    est acceptée. Les valeurs comparées étant celles d'un même champ, le même
+    décodage s'applique des deux côtés.
+
+    Parameters
+    ----------
+    v : Any
+        Valeur à convertir (nombre, texte ou None).
+
+    Returns
+    -------
+    float | None
+        Valeur numérique, ou None si elle n'est pas décodable.
     """
     if v is None:
         return None
@@ -148,10 +265,42 @@ def parse_value(v) -> float | None:
 
 
 def _norm(s) -> str:
+    """Normalise un texte pour comparaison : minuscules, caractères alphanumériques seuls.
+
+    Parameters
+    ----------
+    s : Any
+        Valeur à normaliser.
+
+    Returns
+    -------
+    str
+        Texte normalisé.
+    """
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
 
 def _compare(a, b, r: FieldRule) -> bool:
+    """Compare deux valeurs selon une règle de champ.
+
+    Les valeurs numériques sont comparées selon `r.kind` ("eq", "gte", "lte") et
+    `r.tol` ; sinon la comparaison porte sur les textes normalisés (égalité ou
+    inclusion).
+
+    Parameters
+    ----------
+    a : Any
+        Valeur de la pièce d'origine.
+    b : Any
+        Valeur du candidat.
+    r : FieldRule
+        Règle de comparaison.
+
+    Returns
+    -------
+    bool
+        True si le candidat respecte la règle.
+    """
     fa, fb = parse_value(a), parse_value(b)
     if r.kind != "text" and fa is not None and fb is not None:
         if r.kind == "gte":
@@ -164,7 +313,27 @@ def _compare(a, b, r: FieldRule) -> bool:
 
 
 def verify(spec: dict, cand: dict, rules: list[FieldRule]) -> tuple[str, float, list[str]]:
-    """Compare le candidat à la pièce d'origine. Retourne (niveau, score, différences)."""
+    """Compare le candidat à la pièce d'origine champ par champ.
+
+    Les champs absents de la pièce d'origine ne sont pas comparés. Un champ critique
+    non respecté donne le niveau "rejeté" ; un champ critique inconnu chez le
+    candidat, ou l'absence de champ comparable, donne "à valider".
+
+    Parameters
+    ----------
+    spec : dict
+        Champs de la pièce d'origine {champ: valeur}.
+    cand : dict
+        Champs du candidat {champ: valeur}.
+    rules : list[FieldRule]
+        Règles de comparaison.
+
+    Returns
+    -------
+    tuple[str, float, list[str]]
+        (niveau, score, différences) ; le niveau vaut "compatible", "à valider" ou
+        "rejeté", et le score est la part des champs comparés qui concordent.
+    """
     ok = total = 0
     diffs: list[str] = []
     rejete = a_valider = False
@@ -200,14 +369,32 @@ def find_equivalents(sources: list[Source], ctx: SourceContext, rules: list[Fiel
                      cancelled: Callable[[], bool] | None = None) -> dict:
     """Génère des candidats, les vérifie et retourne les `n` meilleurs.
 
-    fetch_fields(candidat) : analyse le candidat (distributeurs + extraction par IA) et
-        retourne ses champs {nom: valeur}, ou None si l'analyse échoue. C'est l'étape
-        coûteuse : elle n'est faite que pour les candidats les plus fiables d'abord, et
-        s'arrête dès que `n` candidats "compatible" sont trouvés.
+    L'analyse d'un candidat (`fetch_fields`) est l'étape coûteuse : elle est
+    effectuée d'abord pour les candidats les plus fiables et s'arrête dès que `n`
+    candidats "compatible" sont trouvés. Les retenus sont triés par niveau, puis par
+    score décroissant, puis par confiance décroissante.
+
+    Parameters
+    ----------
+    sources : list[Source]
+        Sources de candidats.
+    ctx : SourceContext
+        Pièce d'origine et paramètres d'appel.
+    rules : list[FieldRule]
+        Règles de comparaison des champs.
+    fetch_fields : Callable[[Candidate], dict | None]
+        Analyse un candidat (distributeurs + extraction par IA) et retourne ses champs
+        {nom: valeur}, ou None si l'analyse échoue.
+    n : int
+        Nombre d'équivalents à retourner.
+    cancelled : Callable[[], bool] | None, optional
+        Callback d'annulation.
 
     Returns
     -------
-    dict : {"retenus": [Candidate], "rejetes": [Candidate]} (rejetés conservés pour l'audit).
+    dict
+        {"retenus": [Candidate], "rejetes": [Candidate]} ; les rejetés sont conservés
+        pour l'audit.
     """
     cands = collect(sources, ctx, n, cancelled=cancelled)
     cands.sort(key=lambda c: -c.confidence)             # sources les plus fiables d'abord
@@ -233,14 +420,43 @@ def find_equivalents(sources: list[Source], ctx: SourceContext, rules: list[Fiel
 def make_llm_keyword_source(ask_llm: Callable[[str], list[str]],
                             search: Callable[[str], list[Candidate]],
                             max_queries: int = 3) -> Source:
-    """Source "petite IA locale" : le LLM propose des requêtes, Python fait le reste.
+    """Construit une source « petite IA locale » : le LLM propose des requêtes, Python fait le reste.
 
-    ask_llm(prompt) -> liste de requêtes courtes (sortie JSON contrainte par schéma).
-    search(requête) -> candidats (appel d'un distributeur, ex. query_digikey en mode mot-clé).
-    Le LLM ne décide jamais de l'équivalence : il ne sert qu'à bien formuler la recherche,
-    ce qu'un modèle de 4B fait correctement quand on lui donne les champs structurés.
+    Le LLM ne décide jamais de l'équivalence : il formule la recherche à partir des
+    champs structurés de la pièce d'origine.
+
+    Parameters
+    ----------
+    ask_llm : Callable[[str], list[str]]
+        Prend un prompt et retourne une liste de requêtes courtes (sortie JSON
+        contrainte par schéma).
+    search : Callable[[str], list[Candidate]]
+        Prend une requête et retourne des candidats (appel d'un distributeur, ex.
+        `query_digikey` en mode mot-clé).
+    max_queries : int, optional
+        Nombre maximal de requêtes (3 par défaut).
+
+    Returns
+    -------
+    Source
+        Fonction source utilisable dans `collect` et `find_equivalents`.
     """
     def llm_keywords(ctx: SourceContext) -> list[Candidate]:
+        """Source : demande au LLM des requêtes de recherche puis collecte les candidats.
+
+        Les candidats reçoivent l'origine "LLM" (si aucune n'est définie) et une
+        confiance plafonnée à 0.3 : cette source est vérifiée en dernier.
+
+        Parameters
+        ----------
+        ctx : SourceContext
+            Pièce d'origine (référence, fabricant et champs).
+
+        Returns
+        -------
+        list[Candidate]
+            Candidats issus des requêtes proposées par le LLM.
+        """
         specs = "; ".join(f"{k}={v}" for k, v in ctx.spec.items() if v)
         prompt = (f"Component {ctx.mpn} ({ctx.manufacturer or 'unknown manufacturer'}). "
                   f"Key specs: {specs}. Write {max_queries} short distributor search queries "
@@ -265,14 +481,17 @@ if __name__ == "__main__":
              FieldRule("boitier", "text"), FieldRule("dielectrique", "text")]
 
     def src_distrib(ctx):
+        """Fausse source de test : candidat distributeur et pièce d'origine."""
         return [Candidate("C1", "Murata Electronics", "Alternative Distributeur", 0.9),
                 Candidate("ORIG-01", "Murata", "Alternative Distributeur", 0.9)]   # = origine
 
     def src_serie(ctx):
+        """Fausse source de test : doublon de C1 et deux candidats de la même série."""
         return [Candidate("C1,115", "murata", "Série", 0.7),                       # doublon de C1
                 Candidate("C2", "Murata", "Série", 0.7), Candidate("C3", "TDK", "Série", 0.7)]
 
     def src_plante(ctx):
+        """Fausse source de test : lève une exception (API indisponible)."""
         raise RuntimeError("API indisponible")
 
     llm = make_llm_keyword_source(lambda p: ["10uF 16V 0603 X7R"],
@@ -310,7 +529,7 @@ if __name__ == "__main__":
 #       return [Candidate(m, None, "Alternative Digikey", 0.8) for m in r.get("content", [])] \
 #              if r["Status"] == "Success" else []
 #
-#   def src_description(ctx):               # votre branche "Recherche Paramétrique" actuelle
+#   def src_description(ctx):               # branche « Recherche Paramétrique »
 #       ...
 #
 #   def fetch_fields(c):                    # analyse + extraction (Component.fill_champs_category)
