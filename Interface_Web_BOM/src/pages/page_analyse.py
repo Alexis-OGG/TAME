@@ -80,7 +80,8 @@ def analyse_page():
     st.toggle("IA Local" if st.session_state.type_AI  else "IA Cloud",key="type_AI",disabled=not st.session_state.cloud_AI_available)
     if not st.session_state.cloud_AI_available:
         st.warning("Aucun provider LLM Cloud configuré dans l'environnement (.env vide ou incomplet).")
-
+    if not st.session_state.local_AI_available:
+        st.warning("Le serveur Ollama n'est pas lancé, veuillez ouvrir Ollama pour le lancer. Redémarrez ensuite l'interface.")
     st.title("Analyse de Composants (BOM)")
     col1, col2 = st.columns([0.7, 0.3])
     List_to_analyze=[]
@@ -169,6 +170,7 @@ def analyse_page():
         #Gestion des équivalents
         liste_obso_nrnd = (st.session_state.Analyse).get_mpn_obso()
         liste_obso_nrnd.extend((st.session_state.Analyse).get_mpn_NRND())
+        liste_obso_nrnd.extend((st.session_state.Analyse).get_mpn_verif())
         if liste_obso_nrnd : 
             st.divider()
             st.subheader("Gestion Composants Obsolètes/NRND")
@@ -291,7 +293,7 @@ def analyse_page():
             st.success("✅ Données enregistrées")
         # Sauvegarde automatique
         if st.session_state.auto_save and not ((st.session_state.equiv_button_state) and not st.session_state.complete_status_2) and not st.session_state.is_saved:
-            archiver_instance(st.session_state.Analyse,st.session_state.Analyse.metadatas["Date d'exécution"])
+            archiver_instance(st.session_state.Analyse,st.session_state.Analyse.metadatas["Date d'exécution"],st.session_state.id_Analyse)
 
     if st.session_state.debug :
         st.divider()

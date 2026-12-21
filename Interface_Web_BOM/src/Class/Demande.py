@@ -616,6 +616,6 @@ class Demande:
 # Test manuel : analyse d'un MPN d'exemple et affichage du résultat.
 if __name__=="__main__":
     token = get_digikey_token()
-    demande = Demande("CRCW06034K99FKEAHP VISHAY")
+    demande = Demande("5206052-3")
     print(demande.analyse_mpn(token,False,False,False))
-    # print(demande)
+    print(demande)

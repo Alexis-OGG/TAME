@@ -14,7 +14,6 @@ import chromadb
 from chromadb.utils import embedding_functions
 import pymupdf4llm
 from .AI import Agent_AI
-from docling_core.types.doc import DocItemLabel, SectionHeaderItem, TableItem, PictureItem
 import re
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 # Taille cible maximale d'un morceau de texte.

@@ -11,7 +11,29 @@ import logging
 from src.core.logging_config import setup_logging
 import os
 from dotenv import load_dotenv
+import requests
 load_dotenv()
+
+
+
+def ollama_disponible():
+    """
+    Vérifie si le serveur Ollama est accessible.
+
+    Returns
+    -------
+    bool
+        True si Ollama répond, False sinon.
+    """
+    try:
+        response = requests.get(
+            "http://localhost:11434/api/tags",
+            timeout=2
+        )
+        return response.status_code == 200
+
+    except requests.exceptions.RequestException:
+        return False
 
 def main():
     """Configure l'application et lance la navigation multi-pages.
@@ -69,6 +91,8 @@ def main():
         st.session_state.nombre_max_equiv=1
     if "cloud_AI_available" not in st.session_state:
         st.session_state.cloud_AI_available= os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY")
+    if "local_AI_available" not in st.session_state:
+            st.session_state.local_AI_available=ollama_disponible()
     if 'type_AI' not in st.session_state:
         st.session_state.type_AI = not st.session_state.cloud_AI_available # False = cloud, True = local
 

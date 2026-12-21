@@ -8,7 +8,6 @@ Fonctions :
 
 
 import pandas as pd
-from pathlib import Path
 import warnings
 import re 
 def extraire_colonnes(uploaded_file):

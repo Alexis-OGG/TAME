@@ -30,7 +30,6 @@ MOUSER_API_KEY, FARNELL_API_KEY, FUTURE_ELECTRONICS_KEY.
 """
 #Librairies
 import requests
-import base64
 from urllib3.util.retry import Retry
 from requests.adapters import HTTPAdapter
 import logging
@@ -38,7 +37,6 @@ import urllib.parse
 import os 
 import time
 import threading
-import json
 from src.core.manufacturers import are_same_manufacturer
 logger = logging.getLogger(__name__)
 # Niveaux de sensibilité à l'humidité (MSL) : durée de vie hors sachet, stockage et humidité.
@@ -99,7 +97,7 @@ Dico_Mouser = ["1BitSquared","1Global","2J Antennas","3M","4D Systems","AAEON","
 # Limitation de débit Farnell : un appel au plus toutes les DELAI_MIN_FARNELL secondes.
 farnell_lock = threading.Lock()
 dernier_appel_farnell = 0.0
-DELAI_MIN_FARNELL = 1.6  
+DELAI_MIN_FARNELL = 1
 
 def info_MSL(msl):
     """Retourne les conditions de manipulation associées à un niveau MSL.
@@ -279,10 +277,10 @@ def query_digikey(mpn,token_digykey,Actif,Rohs,Type_Research,extras=None):
                 return {"Erreur" : f"Conexion API échouée (Erreur : {res.status_code})"}
         data = res.json()
         
-        parts = data.get('Products', [])
+        parts = data.get('ExactMatches', [])
         # print(json.dumps(data, indent=2, ensure_ascii=False))        
-        if not parts and data.get('ExactMatches'):
-            parts = data.get('ExactMatches', [])
+        if not parts and data.get('Products'):
+            parts = data.get('Products', [])
         
         if res.status_code == 200 and parts:
             toutes_offres = []  
@@ -774,7 +772,7 @@ def query_element14(mpn,Actif,Rohs,Type_Research,store_id):
                         datasheet = datasheets_list[0].get("url", "")
                     
                     status = prod.get("productStatus", "")or "Unknown"
-                    
+
                     conditionnement = prod.get("unitOfMeasure")
                     if prod.get("packaging"):
                         conditionnement += f" ({prod.get('packaging')})"
@@ -1156,14 +1154,12 @@ if __name__ == "__main__":
       ]
     
     }]}
-    print("token")
     token = get_digikey_token()
-    print("eretrete")
-    response = query_digikey("CRCW0603165KFKEB",token, False,False,False)
+
+    response = query_element14("5206052-3", False,False,False,"farnell_fr")
     # print(response)
-    print("FIN")
     # response = query_digikey("BAS116T,115",get_digikey_token(),False,True,False)
-    print(json.dumps(response,indent=2,ensure_ascii=False))
+    # print(json.dumps(response,indent=2,ensure_ascii=False))
 
 
     #06033C104KAT2A AVX,IRLML2502TRPBF,SKRNPME010

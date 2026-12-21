@@ -1,8 +1,8 @@
 import os
 from seleniumbase import SB
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup #Pas installer de base -> voir requirements
 from urllib.parse import urljoin
-from seleniumbase import SB
+from seleniumbase import SB #Pas installer de base -> voir requirements
 BASE_URL = "https://www.digikey.fr"
 import json
 with open(os.path.join(os.path.dirname(__file__),"site.html"), "r", encoding="utf-8") as f:
