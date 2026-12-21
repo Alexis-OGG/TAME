@@ -584,7 +584,9 @@ def query_mouser(mpn:str,Actif,Rohs,Type_Research):
                 if len(keywords)>1 and not Type_Research and not are_same_manufacturer(fabricant," ".join(keywords[1:])):
                     continue
                 datasheet = prod.get("DataSheetUrl", "")
-                status = prod.get("LifecycleStatus", "Unknown") or "Autre"
+                status = prod.get("LifecycleStatus", "Unknown") 
+                if not status:
+                    status = "Actif" if int(prod.get("AvailabilityInStock", "0") or "0") > 0 and prod.get("LeadTime", "0")!= "0 Jours" else "Autre"
                 spec = prod.get("Description",None)
                 remplacement = prod.get("SuggestedReplacement", "")
                 if remplacement:

@@ -17,7 +17,7 @@ class Offre:
         Grille tarifaire. Les classes `Component` et `Demande` y stockent une
         chaîne formatée du type "0.12 € (< 100) 0.10 € (< 1000)", ou "N/A".
     """
-    def __init__(self,Distributeur:str="N/A",Conditionnement:str="N/A",Stock:int=0,MOQ:float=1,Prix_Unitaire:list=[]):
+    def __init__(self,Distributeur:str="N/A",Conditionnement:str="N/A",Stock:int=0,status="Unknown",MOQ:float=1,Prix_Unitaire:list=[]):
         """Initialise une offre commerciale.
 
         Parameters
@@ -38,7 +38,7 @@ class Offre:
         self.Stock=Stock
         self.MOQ=MOQ
         self.Prix_Unitaire=Prix_Unitaire
-
+        self.status = status
     def __str__(self):
         """Représentation textuelle multiligne de l'offre.
 
@@ -49,6 +49,7 @@ class Offre:
         """
         return(f"""
             == Offres ==
+            status : {self.status}
             Distributeur : {self.Distributeur}
             Conditionnement : {self.Conditionnement}
             Stock : {self.Stock}

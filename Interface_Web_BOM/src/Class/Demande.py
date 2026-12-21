@@ -313,7 +313,7 @@ class Demande:
                 # Une `Offre` par conditionnement ; la grille de prix est mise en forme en texte (ex. '0.12 € (< 100)').
                 packages = offre["Package"]
                 for pkg in packages:
-                    target_component.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,MOQ= pkg["MOQ"]))
+                    target_component.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,status=status,MOQ= pkg["MOQ"]))
                 
             # Analyse terminée : marque la demande comme traitée et calcule le statut global.
             self.istreated = True
@@ -520,7 +520,7 @@ class Demande:
                         # Une `Offre` par conditionnement ; la grille de prix est mise en forme en texte (ex. '0.12 € (< 100)').
                         packages = offre["Package"]
                         for pkg in packages:
-                            target_component.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,MOQ= pkg["MOQ"]))
+                            target_component.offres.append(Offre(Distributeur= pkg["Distributeur"],Conditionnement= pkg["Conditionnement"],Stock= pkg["Stock_Disponible"],Prix_Unitaire= (" ".join([f"{p['Prix_Unitaire']} € (< {p['Quantite'] })" for p in pkg["Prix"]]) if pkg["Prix"] else "N/A") ,status=status,MOQ= pkg["MOQ"]))
                         
             # Analyse terminée : marque la demande comme traitée et calcule le statut global.
             for d,src_type,note in liste:

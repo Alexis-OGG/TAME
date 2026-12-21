@@ -616,7 +616,7 @@ Output:"""
                         lignes_excel_offres.append({
                             "MPN Identifié(s)": demande.mpn_demande,
                             "MPN Trouvé(s)" : mpn_response.mpn,
-                            "Statut ": mpn_response.status,
+                            "Statut ": offre.status,
                             "Fabricant": mpn_response.Fabricant,
                             "Distributeur": offre.Distributeur,
                             "Conditionnement": offre.Conditionnement ,
@@ -779,7 +779,7 @@ Output:"""
                                 if val_actuelle != val_suivante:
                                     if ref_start < r:
                                         worksheet_offres.merge_cells(f"B{ref_start}:B{r}")
-                                        worksheet_offres.merge_cells(f"C{ref_start}:C{r}")
+                                        # worksheet_offres.merge_cells(f"C{ref_start}:C{r}")
 
                                     ref_start = r + 1
             

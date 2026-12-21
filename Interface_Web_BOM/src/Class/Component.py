@@ -17,12 +17,9 @@ Fonctions utilitaires : `est_un_vrai_pdf`. Modèle de sortie IA : `Classifier`.
 
 
 from ..core.Codification_BT import get_champs,SUB_CATEGORIES
-import concurrent.futures
-from .Offre import Offre
 from .AI import Agent_AI
 from .RAG import Embeddings
 from ..core.API_Distrib import *
-import re
 # from docling.datamodel.pipeline_options import (PdfPipelineOptions,HeadingHierarchyOptions)
 # from docling.document_converter import DocumentConverter, PdfFormatOption,HttpSource
 # from docling.datamodel.base_models import InputFormat
