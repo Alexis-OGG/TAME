@@ -7470,7 +7470,8 @@
         "REF_FAB": "M-0603K2003FST0",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "1231": {
         "REF_FAB": "RCL06121R00FKEA",
@@ -10210,7 +10211,8 @@
         "REF_FAB": "127KXM016M",
         "FAB": "ILLINOIS CAPACITOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "1685": {
         "REF_FAB": "50TRV820M18X16.5",
@@ -11249,13 +11251,15 @@
         "REF_FAB": "CL03C5R1CA3GNNH",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "1857": {
         "REF_FAB": "CL03C2R4CA3GNNH",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "1858": {
         "REF_FAB": "GRM0335C1E680JA01J",
@@ -11333,7 +11337,8 @@
         "REF_FAB": "GRM21BR60J476ME15",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "1871": {
         "REF_FAB": "GRM31CR71A106KA01L",
@@ -11582,7 +11587,8 @@
         "REF_FAB": "251R14S3R6DV4T",
         "FAB": "JOHANSON",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "1912": {
         "REF_FAB": "CC0603CRNPO9BN1R2",
@@ -11594,7 +11600,7 @@
         "REF_FAB": "06031A2R7CAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "1914": {
         "REF_FAB": "C1608C0G1H030C080AA",
@@ -11890,7 +11896,8 @@
         "REF_FAB": "C1206C225J5RAC7800",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "1963": {
         "REF_FAB": "C1608X7S1A475K080AC",
@@ -12502,7 +12509,8 @@
         "REF_FAB": "CL10B203KB8NNNC",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2064": {
         "REF_FAB": "GRM32ER61A107ME20L",
@@ -12580,37 +12588,37 @@
         "REF_FAB": "CL10B225KP8NNNC",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2077": {
         "REF_FAB": "06035C222KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2078": {
         "REF_FAB": "C0603C472K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2079": {
         "REF_FAB": "C0603C229D5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2080": {
         "REF_FAB": "12106D107MAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2081": {
         "REF_FAB": "F471K33Y5RP6UK5R",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2082": {
         "REF_FAB": "1808GC221KAT1A",
@@ -12622,271 +12630,272 @@
         "REF_FAB": "C0402C104K4RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2084": {
         "REF_FAB": "C0402C100J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2085": {
         "REF_FAB": "C1206C476M9PACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2086": {
         "REF_FAB": "C0805C106K8RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2087": {
         "REF_FAB": "C0603C102G3GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2088": {
         "REF_FAB": "C0402C221J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2089": {
         "REF_FAB": "C0402C222K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2090": {
         "REF_FAB": "C1210C102KGRACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2091": {
         "REF_FAB": "C0402C471J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2092": {
         "REF_FAB": "C0402C472K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2093": {
         "REF_FAB": "C0603C471J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2094": {
         "REF_FAB": "C1206C105K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2095": {
         "REF_FAB": "C1206C105K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2096": {
         "REF_FAB": "C1210C226M3RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2097": {
         "REF_FAB": "C1206C106K4RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2098": {
         "REF_FAB": "615R100GAT25",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2099": {
         "REF_FAB": "CC0402KRX7R9BB102",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2100": {
         "REF_FAB": "VJ0603Y102KXBAC",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2101": {
         "REF_FAB": "12101C104KAZ2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2102": {
         "REF_FAB": "C1206C560JGGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2103": {
         "REF_FAB": "CC1206JKNPODBN101",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2104": {
         "REF_FAB": "2220Y4K00472MXT",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2105": {
         "REF_FAB": "C1206C393J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2106": {
         "REF_FAB": "C0402C102J3GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2107": {
         "REF_FAB": "C0603C103J3GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2108": {
         "REF_FAB": "CC0402KRX7R9BB182",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2109": {
         "REF_FAB": "06035C105KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2110": {
         "REF_FAB": "C2012X7R1H225K125AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2111": {
         "REF_FAB": "C1210C476M9RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2112": {
         "REF_FAB": "VJ0402A101JXAAC",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2113": {
         "REF_FAB": "C0603C681F5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2114": {
         "REF_FAB": "C0402C332K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2115": {
         "REF_FAB": "C0805C473J3GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2116": {
         "REF_FAB": "C0603C153J3GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2117": {
         "REF_FAB": "CKG57NX7S2A226M500JH",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2118": {
         "REF_FAB": "SV09CC185KAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2119": {
         "REF_FAB": "VJ1210Y223KXEAT",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2120": {
         "REF_FAB": "08051C104K4T2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2121": {
         "REF_FAB": "VJ0603Y223KXBAC",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2122": {
         "REF_FAB": "12101C225K4Z2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2123": {
         "REF_FAB": "12065C105KAZ2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2124": {
         "REF_FAB": "C5750X7S2A106K230KE",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2125": {
         "REF_FAB": "CC0402KRX7R7BB183",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2126": {
         "REF_FAB": "KRM55TR73A224MH01K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2127": {
         "REF_FAB": "2220J1K00104MXT",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2128": {
         "REF_FAB": "1812Y1K20104KXTWS2",
@@ -12898,7 +12907,7 @@
         "REF_FAB": "VJ2220Y472KXUSTX1",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2130": {
         "REF_FAB": "SV09AC105MAA",
@@ -12946,31 +12955,31 @@
         "REF_FAB": "GRT188R6YA475KE13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2138": {
         "REF_FAB": "GRT155R61E105KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2139": {
         "REF_FAB": "GCM155R71H104KE02J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2140": {
         "REF_FAB": "GCM155R71E103KA37D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2141": {
         "REF_FAB": "GRT188R61C106KE13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2142": {
         "REF_FAB": "SV09SC274KAA",
@@ -12982,61 +12991,61 @@
         "REF_FAB": "SV05AC104KAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2144": {
         "REF_FAB": "12067C103KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2145": {
         "REF_FAB": "C0805C101JCGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2146": {
         "REF_FAB": "C668C104KGR5TA",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2147": {
         "REF_FAB": "C350C224KDR5TA",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2148": {
         "REF_FAB": "C1206C332K2RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2149": {
         "REF_FAB": "2220Y1K00474KXTWS2",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2150": {
         "REF_FAB": "CKG57NX7S2A226M500JJ",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2151": {
         "REF_FAB": "C3040C103JGGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2152": {
         "REF_FAB": "C1825C152JGGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2153": {
         "REF_FAB": "C1206C100JGGACTU",
@@ -13048,37 +13057,38 @@
         "REF_FAB": "C1812C102JGGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2155": {
         "REF_FAB": "C1812C471JGGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2156": {
         "REF_FAB": "C1206C150JGGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2157": {
         "REF_FAB": "CC1206JKNPODBN470",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2158": {
         "REF_FAB": "C1812C121JHGAC7800",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2159": {
         "REF_FAB": "C1812C331JZGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2160": {
         "REF_FAB": "1825GA561JAT1A",
@@ -13090,55 +13100,55 @@
         "REF_FAB": "GRT155C71A225KE13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2162": {
         "REF_FAB": "GRT21BR61H475KE13L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2163": {
         "REF_FAB": "GRT188R61E106ME13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2164": {
         "REF_FAB": "C0805C101J1GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2165": {
         "REF_FAB": "C0805C221J1GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2166": {
         "REF_FAB": "GCM21BR71H474KA55L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2167": {
         "REF_FAB": "C0603C220J1GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2168": {
         "REF_FAB": "C2012X7R2A104K125AE",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2169": {
         "REF_FAB": "C3216X7R2A105K160AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2170": {
         "REF_FAB": "1808GA221KAT1A",
@@ -13150,91 +13160,91 @@
         "REF_FAB": "GR442QR73D221KW01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2172": {
         "REF_FAB": "2220J1K50272JCR",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2173": {
         "REF_FAB": "CKC33C563KDGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2174": {
         "REF_FAB": "C1206C222KCRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2175": {
         "REF_FAB": "06035A100JAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2176": {
         "REF_FAB": "C0603C151J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2177": {
         "REF_FAB": "06035A471JAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2178": {
         "REF_FAB": "06031A220JAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2179": {
         "REF_FAB": "1206GA100JAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2180": {
         "REF_FAB": "C1825C561JZGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2181": {
         "REF_FAB": "GRM31A7U3D150JW31D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2182": {
         "REF_FAB": "GRM31A7U3D560JW31D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2183": {
         "REF_FAB": "CC1206JKNPODBN121",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2184": {
         "REF_FAB": "CC0603JRNPO9BN102",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2185": {
         "REF_FAB": "CC0603JRNPO9BN152",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2186": {
         "REF_FAB": "1825SA472JAT1A",
@@ -13252,25 +13262,25 @@
         "REF_FAB": "C1206C560JGGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2189": {
         "REF_FAB": "2220Y2000225KXTWS2",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2190": {
         "REF_FAB": "22201C106K4Z2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2191": {
         "REF_FAB": "GRM188R6YA225KA12D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2192": {
         "REF_FAB": "C901U102MVVDBA7317",
@@ -13288,19 +13298,19 @@
         "REF_FAB": "C0603C560J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2195": {
         "REF_FAB": "C0603C472J5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2196": {
         "REF_FAB": "CKG57NX5R1H226M500JH",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2197": {
         "REF_FAB": "GRT31CR61E226ME01L",
@@ -13312,127 +13322,129 @@
         "REF_FAB": "1206J1000102MCTE01",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2199": {
         "REF_FAB": "CBR04C560F1GAC",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2200": {
         "REF_FAB": "885012207080",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2201": {
         "REF_FAB": "885342207015",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2202": {
         "REF_FAB": "GRT31CR61H106ME01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2203": {
         "REF_FAB": "CL05B224KO5NNNC",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2204": {
         "REF_FAB": "CKG57KX7S2A685K335JJ",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2205": {
         "REF_FAB": "GCJ31CC71H475KA01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2206": {
         "REF_FAB": "C0603C152J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2207": {
         "REF_FAB": "08055C104KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2208": {
         "REF_FAB": "C1206C475K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2209": {
         "REF_FAB": "C0402C102J5RAC7411",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2210": {
         "REF_FAB": "C0603C104J5RAC",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2211": {
         "REF_FAB": "C0603C103J5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2212": {
         "REF_FAB": "C0603C154K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2213": {
         "REF_FAB": "C0603C225K4PACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2214": {
         "REF_FAB": "C1206C221KGRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2215": {
         "REF_FAB": "C1210C226K3PACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2216": {
         "REF_FAB": "C0805C683K1RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2217": {
         "REF_FAB": "C2225C474KBRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2218": {
         "REF_FAB": "CGA9P4X7T2W105M250KA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2219": {
         "REF_FAB": "DE6B3KJ101KN3A",
@@ -13444,7 +13456,7 @@
         "REF_FAB": "KC355WD7LQ125MV01K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2221": {
         "REF_FAB": "C901U101KUYDBAWL35",
@@ -13456,109 +13468,122 @@
         "REF_FAB": "HV2220Y102KXMATHV",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2223": {
         "REF_FAB": "VY1472M51Y5VQ63V0",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2224": {
         "REF_FAB": "C2220C102KHRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2225": {
         "REF_FAB": "GCH155R71H104KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2226": {
         "REF_FAB": "GCH188C71A225KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2227": {
         "REF_FAB": "GCH155C71A105KE11D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2228": {
         "REF_FAB": "GCH21BC7YA475KE11L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2229": {
         "REF_FAB": "GCH21BR71A106KE01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2230": {
         "REF_FAB": "GCH155R71E103KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2231": {
         "REF_FAB": "GCH1555C1H101JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2232": {
         "REF_FAB": "GCH155R71H472KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2233": {
         "REF_FAB": "GCH1555C1H150JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2234": {
         "REF_FAB": "GCH32ER70J476KE01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2235": {
         "REF_FAB": "GCH188R71C474KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2236": {
         "REF_FAB": "GCH155R71H223KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2237": {
         "REF_FAB": "GCH188R71C105KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2238": {
         "REF_FAB": "C0805C274K3RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2239": {
         "REF_FAB": "C0402C132G8HACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2240": {
         "REF_FAB": "C0805C104K5RAC7411",
@@ -13570,211 +13595,222 @@
         "REF_FAB": "C1206C155M5REC7210",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2242": {
         "REF_FAB": "562R10TST75",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2243": {
         "REF_FAB": "VJ1206Y274KXXTW1BC",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2244": {
         "REF_FAB": "GCH188R71E105KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2245": {
         "REF_FAB": "C1812X335K1RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2246": {
         "REF_FAB": "C1812C665K1RLCAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2247": {
         "REF_FAB": "C1812J105K1RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2248": {
         "REF_FAB": "CC1808KKX7REBB221",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2249": {
         "REF_FAB": "GCH188R61C475KE11D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2250": {
         "REF_FAB": "C1206X223KDRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2251": {
         "REF_FAB": "CS1206KKX7RCBB103",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2252": {
         "REF_FAB": "CC0402KRX7R9BB104",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2253": {
         "REF_FAB": "CC1206MKX7R7BB226",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2254": {
         "REF_FAB": "CC0603KRX7R0BB104",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2255": {
         "REF_FAB": "AC0603JRNPO0BN101",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2256": {
         "REF_FAB": "C1812X104KDRACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2257": {
         "REF_FAB": "GCH1555C1H220JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2258": {
         "REF_FAB": "GCH155R71H102KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2259": {
         "REF_FAB": "GCH1555C1H100JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2260": {
         "REF_FAB": "C1210C106K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2261": {
         "REF_FAB": "C1210C226K3RAC7210",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2262": {
         "REF_FAB": "C1206C105M1RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2263": {
         "REF_FAB": "C1206C334K1RECAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2264": {
         "REF_FAB": "CC1206JKNPOCBN102",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2265": {
         "REF_FAB": "GCH155R71H473KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2266": {
         "REF_FAB": "GCH1555C1H8R0DE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2267": {
         "REF_FAB": "GCH21BR7YA105KE01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2268": {
         "REF_FAB": "GCH21BR71H105KE01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2269": {
         "REF_FAB": "CC1206KKX7RCBB221",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2270": {
         "REF_FAB": "CC0805KRX7RABB102",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2271": {
         "REF_FAB": "CC1210MKX7R7BB226",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2272": {
         "REF_FAB": "885012205080",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2273": {
         "REF_FAB": "CC0402KRX7R0BB103",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2274": {
         "REF_FAB": "GCH1555C1H471JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2275": {
         "REF_FAB": "GCH1555C1H470JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2276": {
         "REF_FAB": "GCH1555C1H220JE01D",
@@ -13786,49 +13822,54 @@
         "REF_FAB": "GCH1555C1H5R0CE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2278": {
         "REF_FAB": "VJ0402D100JXCAJ",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2279": {
         "REF_FAB": "C0603C102J2GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2280": {
         "REF_FAB": "22201C106MAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2281": {
         "REF_FAB": "0402RN100F500NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2282": {
         "REF_FAB": "0402RN7R5B500NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2283": {
         "REF_FAB": "0603RN222F100NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2284": {
         "REF_FAB": "0402RN220F500NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2285": {
         "REF_FAB": "0402RN470J500NHT-HB",
@@ -13852,19 +13893,22 @@
         "REF_FAB": "0603RB473J250NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2289": {
         "REF_FAB": "0603RB683K160NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2290": {
         "REF_FAB": "0402RB682K160NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2291": {
         "REF_FAB": "0402RB104J100NHT-HB",
@@ -13882,91 +13926,97 @@
         "REF_FAB": "GCH21BR71H474KE01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2294": {
         "REF_FAB": "0603RN122F100NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2295": {
         "REF_FAB": "0603RB221J251NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2296": {
         "REF_FAB": "0805RN472F250NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2297": {
         "REF_FAB": "0603RN821G250NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2298": {
         "REF_FAB": "0603RB104J100NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2299": {
         "REF_FAB": "GCM219R71H334KA55D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2300": {
         "REF_FAB": "GCM31CC71H475KA03K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2301": {
         "REF_FAB": "GRT21BR61E226ME13L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2302": {
         "REF_FAB": "ZRB18AR61E106ME01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2303": {
         "REF_FAB": "04023C104JAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2304": {
         "REF_FAB": "C1005X5R0J475K050BC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2305": {
         "REF_FAB": "C1608X7S1C225K080AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2306": {
         "REF_FAB": "CC0603MPX5R5BB106",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2307": {
         "REF_FAB": "GCM188D70J106ME36D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2308": {
         "REF_FAB": "CL10A106MP8NNNC",
@@ -13978,7 +14028,7 @@
         "REF_FAB": "C3216X5R1A107M160AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2310": {
         "REF_FAB": "CL05A106MP5NUNC",
@@ -13990,31 +14040,34 @@
         "REF_FAB": "C1812C223KDRACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2312": {
         "REF_FAB": "CKG57KX7R2A475K335JJ",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2313": {
         "REF_FAB": "0402RB182J500NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2314": {
         "REF_FAB": "0603RB103J500NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2315": {
         "REF_FAB": "0603RB272J500NHT-HB",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2316": {
         "REF_FAB": "VJ0402D100JXCAJ2L",
@@ -14026,7 +14079,8 @@
         "REF_FAB": "0603B475K6R3CT",
         "FAB": "WALSIN",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2318": {
         "REF_FAB": "2220YA250103KXTB16",
@@ -14038,139 +14092,139 @@
         "REF_FAB": "C1210X185K5RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2320": {
         "REF_FAB": "C1206C335K3RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2321": {
         "REF_FAB": "12065C474KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2322": {
         "REF_FAB": "C3216X5R1E476M160AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2323": {
         "REF_FAB": "C1210C185K3RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2324": {
         "REF_FAB": "C2220C471KHGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2325": {
         "REF_FAB": "C7563X7R1E476M230LE",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2326": {
         "REF_FAB": "CC0402KRX7R9BB473",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2327": {
         "REF_FAB": "C0805C822JAGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2328": {
         "REF_FAB": "1812Y5000474KXTWS2",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2329": {
         "REF_FAB": "C1812C943KCGLCAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2330": {
         "REF_FAB": "GCM155R71H102KA37D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2331": {
         "REF_FAB": "CL21Y106KPQVPNE",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2332": {
         "REF_FAB": "GCM155C71A105KE38D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2333": {
         "REF_FAB": "GCM1885C2A330JA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2334": {
         "REF_FAB": "CAS21C332KARFC",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2335": {
         "REF_FAB": "GCM155R71H472KA37J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2336": {
         "REF_FAB": "CGA9N2X7R2A475M230KA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2337": {
         "REF_FAB": "1812VC105KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2338": {
         "REF_FAB": "C1812C104KARACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2339": {
         "REF_FAB": "C1812C103KARACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2340": {
         "REF_FAB": "CC0402BRNPO9BN8R2",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2341": {
         "REF_FAB": "04025A4R7CAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2342": {
         "REF_FAB": "C1005X5R0J335K050BC",
@@ -14182,31 +14236,31 @@
         "REF_FAB": "C2012X5R1A336M125AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2344": {
         "REF_FAB": "CKC33C472JJGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2345": {
         "REF_FAB": "CGA9N3X7R2E105M230KE",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2346": {
         "REF_FAB": "C0402C122J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2347": {
         "REF_FAB": "GRM1885C1H392JA01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2348": {
         "REF_FAB": "GRM155R71A273KA01D",
@@ -14218,49 +14272,53 @@
         "REF_FAB": "GRM1885C1H272JA01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2350": {
         "REF_FAB": "VJ0402Y271KXAAC",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2351": {
         "REF_FAB": "C5750X7S2A226M280KB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2352": {
         "REF_FAB": "GCH1555C1H681JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2353": {
         "REF_FAB": "GCH1555C1H221JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2354": {
         "REF_FAB": "GCH155R71C224KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2355": {
         "REF_FAB": "GCH155R71H103KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2356": {
         "REF_FAB": "C3216X5R1V226M160AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2357": {
         "REF_FAB": "C2012X7R1V335K125AC",
@@ -14272,19 +14330,19 @@
         "REF_FAB": "1812Y1K00332FKT",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2359": {
         "REF_FAB": "2220Y6300333FKT",
         "FAB": "KNOWLES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2360": {
         "REF_FAB": "CKC21C472FEGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2361": {
         "REF_FAB": "1210BB225K500NX110HT-HB",
@@ -14296,163 +14354,165 @@
         "REF_FAB": "CC0402KRX7R7BB823",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2363": {
         "REF_FAB": "GCQ1555C1H470JB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2364": {
         "REF_FAB": "GCH155R71H221KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2365": {
         "REF_FAB": "GCH1555C1H102JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2366": {
         "REF_FAB": "CGA3E2C0G1H050C080AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2367": {
         "REF_FAB": "GCM1555C1H820GA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2368": {
         "REF_FAB": "C0402C151J5GACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2369": {
         "REF_FAB": "CGA6M1X7S1A336M200AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2370": {
         "REF_FAB": "C2012X7S0J226M125AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2371": {
         "REF_FAB": "GCM1555C1H511FA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2372": {
         "REF_FAB": "GRM21BZ71A226ME15L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2373": {
         "REF_FAB": "C2012X7R1A106K125AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2374": {
         "REF_FAB": "CGA4J3X7R1C155K125AB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2375": {
         "REF_FAB": "0402ZC474KAT2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2376": {
         "REF_FAB": "C2220X205K2RLCAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2377": {
         "REF_FAB": "C1812C104J2GACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2378": {
         "REF_FAB": "C628C103KGR5TA",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2379": {
         "REF_FAB": "S222K53X7RP63K7R",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2380": {
         "REF_FAB": "SV15JA102JAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2381": {
         "REF_FAB": "GCM21BR71A106ME22L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2382": {
         "REF_FAB": "C0402C222F3GECAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2383": {
         "REF_FAB": "CGA3E2X7R2A103K080AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2384": {
         "REF_FAB": "SV07GC473KAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2385": {
         "REF_FAB": "C1210C225K5RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2386": {
         "REF_FAB": "C0603C330K5RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2387": {
         "REF_FAB": "GCJ21BR71H105KA01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2388": {
         "REF_FAB": "GCM188R71H224KA64J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2389": {
         "REF_FAB": "CGA3E2C0G1H103J080AD",
@@ -14464,7 +14524,7 @@
         "REF_FAB": "C0805C683K5RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2391": {
         "REF_FAB": "GCM1885C1H102JA16J",
@@ -14476,355 +14536,357 @@
         "REF_FAB": "C0603C102J2GECAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2393": {
         "REF_FAB": "CNA6P1X7R1H106K250AE",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2394": {
         "REF_FAB": "C1206C470JGGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2395": {
         "REF_FAB": "KC355QD72E105KH01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2396": {
         "REF_FAB": "C0603C394J4RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2397": {
         "REF_FAB": "C3216NP02J472J085AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2398": {
         "REF_FAB": "GRT155R70J105KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2399": {
         "REF_FAB": "SV03HC102KAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2400": {
         "REF_FAB": "SV03HC472MAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2401": {
         "REF_FAB": "SV07KC332KAR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2402": {
         "REF_FAB": "GCM1555C1H331JA16J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2403": {
         "REF_FAB": "GCM1555C1H681JA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2404": {
         "REF_FAB": "CC0603CRNPO0BN4R7",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2405": {
         "REF_FAB": "GRM31CD71H106KE11L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2406": {
         "REF_FAB": "GRM1885C1H472JA01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2407": {
         "REF_FAB": "CC0603KRX5R8BB105",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2408": {
         "REF_FAB": "GC355XD72E105KX05L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2409": {
         "REF_FAB": "KC355WD7LP225MV01L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2410": {
         "REF_FAB": "CGA9P4X7T2W105K250KA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2411": {
         "REF_FAB": "C1812C102KHRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2412": {
         "REF_FAB": "C1808C221JGGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2413": {
         "REF_FAB": "C2220C106K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2414": {
         "REF_FAB": "GCM1885C2A151FA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2415": {
         "REF_FAB": "GRM21BR61H106KE43L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2416": {
         "REF_FAB": "GRM155R61A106ME11D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2417": {
         "REF_FAB": "CGA4C4C0G2W102J060AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2418": {
         "REF_FAB": "C0603X5R1E473K030BB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2419": {
         "REF_FAB": "GRM033R61E104KE14D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2420": {
         "REF_FAB": "GRM033R71H101KA12D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2421": {
         "REF_FAB": "GRM033R71H102KA12J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2422": {
         "REF_FAB": "GRT0335C1H180FA02D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2423": {
         "REF_FAB": "CC0201KRX7R9BB102",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2424": {
         "REF_FAB": "CL03A105KP3NSNC",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2425": {
         "REF_FAB": "GRM033R61A225KE47D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2426": {
         "REF_FAB": "GRM033R61E103KA12D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2427": {
         "REF_FAB": "GRM155R61H474KE11D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2428": {
         "REF_FAB": "GRM188R61E106KA73D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2429": {
         "REF_FAB": "GRM033R71H122KA12D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2430": {
         "REF_FAB": "GRM033R71H151KA12D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2431": {
         "REF_FAB": "EMK063BJ473KP-F",
         "FAB": "TAIYO YUDEN",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2432": {
         "REF_FAB": "885012004013",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2433": {
         "REF_FAB": "C0805C471KDRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2434": {
         "REF_FAB": "885012004006",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2435": {
         "REF_FAB": "C1210C331KDGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2436": {
         "REF_FAB": "CKG57KX7R1H226M335JH",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2437": {
         "REF_FAB": "C1210C331KDGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2438": {
         "REF_FAB": "GMK105CC6105KV-F",
         "FAB": "TAIYO YUDEN",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2439": {
         "REF_FAB": "C2220C102JGGACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2440": {
         "REF_FAB": "C1210C105K5RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2441": {
         "REF_FAB": "MSASG105CC6105KFNA01",
         "FAB": "TAIYO YUDEN",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2442": {
         "REF_FAB": "GRT21BC71E106KE13L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2443": {
         "REF_FAB": "CL31B475KBHVPNE",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2444": {
         "REF_FAB": "GRT188R71E105KE13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2445": {
         "REF_FAB": "C1206C564K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2446": {
         "REF_FAB": "GCH1885C1H152JE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2447": {
         "REF_FAB": "GCH188R71E224KE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2448": {
         "REF_FAB": "C1206C564K1RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2449": {
         "REF_FAB": "CGA9P3X7T2E225K250KA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2450": {
         "REF_FAB": "GCQ1555C1H8R7BB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2451": {
         "REF_FAB": "0402A8R7BAXBD55681",
@@ -14842,421 +14904,424 @@
         "REF_FAB": "CGA3E3X7R1H474K080AB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2454": {
         "REF_FAB": "CC0603KRX7R9BB223",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2455": {
         "REF_FAB": "CGA5L2NP01H104J160AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2456": {
         "REF_FAB": "C3216X8R1H105K160AB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2457": {
         "REF_FAB": "C3216X8R1C475K160AB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2458": {
         "REF_FAB": "C3225X8R1C106K250AB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2459": {
         "REF_FAB": "CGA2B2NP01H102J050BA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2460": {
         "REF_FAB": "C1210C104MBRACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2461": {
         "REF_FAB": "GC332QD7LP104KX18K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2462": {
         "REF_FAB": "GCM155C71A474KE36D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2463": {
         "REF_FAB": "GRM21BR71C475ME51K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2464": {
         "REF_FAB": "GRM188Z71A475ME15D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2465": {
         "REF_FAB": "08051C105K4T2A",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2466": {
         "REF_FAB": "CGA4J1X7R1V335K125AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2467": {
         "REF_FAB": "CGA5L1X7R1H106K160AC",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2468": {
         "REF_FAB": "CGA2B3X7R1H683K050BB",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2469": {
         "REF_FAB": "GRT188R6YA475KE13J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2470": {
         "REF_FAB": "CGA2B3X7R1E224K050BE",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2471": {
         "REF_FAB": "GCM1555C1H101JA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2472": {
         "REF_FAB": "GRT155C71A225KE13J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2473": {
         "REF_FAB": "GRT155R61A106ME13J",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2474": {
         "REF_FAB": "GCM155R71C823KA55D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2475": {
         "REF_FAB": "GCM1555C1H151JA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2476": {
         "REF_FAB": "VJ2220Y102KXUSTX1A",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2477": {
         "REF_FAB": "C0805C473F3GECAUTO7210",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2478": {
         "REF_FAB": "C1206C102KGRACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2479": {
         "REF_FAB": "GCM155R71H104KE02D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2480": {
         "REF_FAB": "GCM1885C2A101FA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2481": {
         "REF_FAB": "GRT188R6YA225KE13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2482": {
         "REF_FAB": "C0603C103J5RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2483": {
         "REF_FAB": "GRM0335C1E391GA01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2484": {
         "REF_FAB": "2220Y5K00472KST",
         "FAB": "KNOWLES SYFER",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2485": {
         "REF_FAB": "C1210C472KGRACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2486": {
         "REF_FAB": "GRM21BR60J107ME15K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2487": {
         "REF_FAB": "GRM155R71H152KA01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2488": {
         "REF_FAB": "CGA3E2NP01H103J080AA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2489": {
         "REF_FAB": "CGA2B2C0G1H080D050BA",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2490": {
         "REF_FAB": "GCM188R71C104JA37D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2491": {
         "REF_FAB": "GRT155C81A475ME13D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2492": {
         "REF_FAB": "C1206C472K2GECTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2493": {
         "REF_FAB": "GRT1555C1H130FA02D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2494": {
         "REF_FAB": "C0402C221K5RACTU",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2495": {
         "REF_FAB": "GJM1555C1H190FB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2496": {
         "REF_FAB": "GRM1555C1H332GE01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2497": {
         "REF_FAB": "KGM21BCG1H270FT",
         "FAB": "KYOCERA AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2498": {
         "REF_FAB": "GRM035R61C225ME01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2499": {
         "REF_FAB": "GCM21BC7YA475KE36K",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2500": {
         "REF_FAB": "GCQ1555C1H100FB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2501": {
         "REF_FAB": "C0603C473J3RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2502": {
         "REF_FAB": "GCM188R71H272JA37D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2503": {
         "REF_FAB": "GCM155R71H182KA37D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2504": {
         "REF_FAB": "GCM188R71H103JA37D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2505": {
         "REF_FAB": "C0805C472F3GECAUTO7210",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2506": {
         "REF_FAB": "CKC21C393JCGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2507": {
         "REF_FAB": "CKC21C822JEGACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2508": {
         "REF_FAB": "CC0402JRNPO9BN301",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2509": {
         "REF_FAB": "C0402C682J3RACAUTO",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2510": {
         "REF_FAB": "GCM21B5C2E103FX0AL",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2511": {
         "REF_FAB": "GCM32E5C2J333FX0AL",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2512": {
         "REF_FAB": "GJM1555C1H1R2WB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2513": {
         "REF_FAB": "GRM188R61A226ME15D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2514": {
         "REF_FAB": "GRM1555C1H2R7CA01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2515": {
         "REF_FAB": "GCM1555C1HR50BA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2516": {
         "REF_FAB": "GJM1555C1H5R1BB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2517": {
         "REF_FAB": "GJM1555C1HR50WB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2518": {
         "REF_FAB": "GCM1555C1H240FA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2519": {
         "REF_FAB": "GCM1555C1H3R3BA16D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2520": {
         "REF_FAB": "GJM1555C1H1R6BB01D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2521": {
         "REF_FAB": "GCM31M5C1H473FA16L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2522": {
         "REF_FAB": "GRM0225C1E390GA02L",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2523": {
         "REF_FAB": "C0402C273K8RACTU",
@@ -15268,7 +15333,8 @@
         "REF_FAB": "CL05A226MQ6ZUN8",
         "FAB": "SAMSUNG",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2525": {
         "REF_FAB": "B32652A2332J000",
@@ -15292,13 +15358,13 @@
         "REF_FAB": "B32673P6105K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2529": {
         "REF_FAB": "B32673P4225K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2530": {
         "REF_FAB": "B32036A4105M000",
@@ -15310,7 +15376,8 @@
         "REF_FAB": "B32913B5224M189",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2532": {
         "REF_FAB": "MKT 10-22.0 SMD K",
@@ -15322,13 +15389,13 @@
         "REF_FAB": "PHE845VY6220MR30L2",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2534": {
         "REF_FAB": "B81123C1472M000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2535": {
         "REF_FAB": "B81141C1223M000",
@@ -15352,13 +15419,13 @@
         "REF_FAB": "B32778Z0406K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2539": {
         "REF_FAB": "MKP1848C71050JY5",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2540": {
         "REF_FAB": "B32672P6105K000",
@@ -15370,19 +15437,19 @@
         "REF_FAB": "B32774P7155K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2542": {
         "REF_FAB": "ECWFE2J155K",
         "FAB": "PANASONIC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2543": {
         "REF_FAB": "C4AQSBU4100A1WJ",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2544": {
         "REF_FAB": "F611DY564M1K0R",
@@ -15400,331 +15467,337 @@
         "REF_FAB": "MKP1848510924K2",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2547": {
         "REF_FAB": "MKS4O132205G00KSSD",
         "FAB": "WIMA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2548": {
         "REF_FAB": "B32652A6473K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2549": {
         "REF_FAB": "JSNEJ5430KB6L0",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2550": {
         "REF_FAB": "R60ER5100AA40K",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2551": {
         "REF_FAB": "C4AQQLU4250A12J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2552": {
         "REF_FAB": "R413F1220CK00M",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2553": {
         "REF_FAB": "R413N310040M1M",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2554": {
         "REF_FAB": "BFC233860473",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2555": {
         "REF_FAB": "B81123C1332M000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2556": {
         "REF_FAB": "PHE844RF7100MR30L2",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2557": {
         "REF_FAB": "B32933A3334K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2558": {
         "REF_FAB": "LDEDD3680KA5N00",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2559": {
         "REF_FAB": "R76QF1100SE00J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2560": {
         "REF_FAB": "ECW-FG80355J",
         "FAB": "PANASONIC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2561": {
         "REF_FAB": "B81123C1103M189",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2562": {
         "REF_FAB": "B81123C1152M189",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2563": {
         "REF_FAB": "BLH156K801B084",
         "FAB": "CORNELL DUBILIER",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2564": {
         "REF_FAB": "B32529C1104M000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2565": {
         "REF_FAB": "B32774P6155K000",
         "FAB": "EPCOS/TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2566": {
         "REF_FAB": "BFC233868145",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2567": {
         "REF_FAB": "R474F147050A1K V057",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2568": {
         "REF_FAB": "ECWFG70155JA",
         "FAB": "PANASONIC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2569": {
         "REF_FAB": "B32774X1155K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2570": {
         "REF_FAB": "R76TI147050H3J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2571": {
         "REF_FAB": "MKP1848530924K2",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2572": {
         "REF_FAB": "MKP1848630094Y5",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2573": {
         "REF_FAB": "C4AQQBU4100P1WJ",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2574": {
         "REF_FAB": "B32714H2505K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2575": {
         "REF_FAB": "ECWFG2J305QA",
         "FAB": "PANASONIC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2576": {
         "REF_FAB": "C4AQOEW5650P3BJ",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2577": {
         "REF_FAB": "R75UR32204040J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2578": {
         "REF_FAB": "R76UR322050H3J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2579": {
         "REF_FAB": "R76UN222050H4J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2580": {
         "REF_FAB": "R75UI122050H4J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2581": {
         "REF_FAB": "R76IN368050H3J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2582": {
         "REF_FAB": "R76UR32204030J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2583": {
         "REF_FAB": "R76UN247050H4J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2584": {
         "REF_FAB": "B81123C1222M189",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2585": {
         "REF_FAB": "MKP1848540704K2",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2586": {
         "REF_FAB": "B32924A4474K000",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2587": {
         "REF_FAB": "R463I347040H1M",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2588": {
         "REF_FAB": "C4AQJBW5550P3NJ",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2589": {
         "REF_FAB": "MKP1848716704Y5",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2590": {
         "REF_FAB": "MKP1848650704Y2",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2591": {
         "REF_FAB": "MKP1848680704Y5",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2592": {
         "REF_FAB": "B81123C1102M189",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2593": {
         "REF_FAB": "F862BP224K310R",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2594": {
         "REF_FAB": "R76QI210050H4J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2595": {
         "REF_FAB": "R76QI247050H4J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2596": {
         "REF_FAB": "EFDKA70J506E174DH",
         "FAB": "EATON",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2597": {
         "REF_FAB": "R523I347050P1M",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2598": {
         "REF_FAB": "C4AQLLW5120A34K",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2599": {
         "REF_FAB": "C4AQJLU5100M19J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2600": {
         "REF_FAB": "C4AQJBU5150M12J",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2601": {
         "REF_FAB": "B32674D3126",
@@ -15736,31 +15809,31 @@
         "REF_FAB": "C4AQIBU4400M1XJ",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2603": {
         "REF_FAB": "C4AQPBU4370M1EJ",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2604": {
         "REF_FAB": "B81123C1332M189",
         "FAB": "TDK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2605": {
         "REF_FAB": "04023J0R8PBSTR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2606": {
         "REF_FAB": "04023J0R5PBSTR",
         "FAB": "AVX",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2607": {
         "REF_FAB": "MP023J0R5PBSG",
@@ -15778,43 +15851,45 @@
         "REF_FAB": "FTW0H104ZF",
         "FAB": "KEMET",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2610": {
         "REF_FAB": "501X41W103MV4E",
         "FAB": "JOHANSON DIELECTRICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2611": {
         "REF_FAB": "NFM21PC105B1C3D",
         "FAB": "MURATA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2612": {
         "REF_FAB": "STTH6010W",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2613": {
         "REF_FAB": "VS-60EPF12-M3",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2614": {
         "REF_FAB": "STPS2L30A ",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2615": {
         "REF_FAB": "ES3A",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2616": {
         "REF_FAB": "APT15D120KG",
@@ -15850,7 +15925,8 @@
         "REF_FAB": "ES1D",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2622": {
         "REF_FAB": "BAS21",
@@ -15862,31 +15938,34 @@
         "REF_FAB": "BAS116",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2624": {
         "REF_FAB": "MURS160",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2625": {
         "REF_FAB": "S5BC-13-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2626": {
         "REF_FAB": "PDS5100H-13",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2627": {
         "REF_FAB": "GL41Y-E3/96",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2628": {
         "REF_FAB": "BAV3004W",
@@ -15898,7 +15977,7 @@
         "REF_FAB": "ES2D-13-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2630": {
         "REF_FAB": "S1A",
@@ -15910,61 +15989,63 @@
         "REF_FAB": "STPS2150A",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2632": {
         "REF_FAB": "BAS21",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2633": {
         "REF_FAB": "BAS40-04-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2634": {
         "REF_FAB": "STTH212S",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2635": {
         "REF_FAB": "SF1200-TAP",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2636": {
         "REF_FAB": "VS-60EPU02-N3",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2637": {
         "REF_FAB": "VS-UFB280FA40",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2638": {
         "REF_FAB": "STTH12S06FP",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2639": {
         "REF_FAB": "SBR1U200P1",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2640": {
         "REF_FAB": "1N5408G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2641": {
         "REF_FAB": "RURG3060CC",
@@ -15976,7 +16057,7 @@
         "REF_FAB": "BU2508-E3/45",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2643": {
         "REF_FAB": "1N5408GP-E3/54",
@@ -15988,13 +16069,13 @@
         "REF_FAB": "ES1DHE3_A/H",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2645": {
         "REF_FAB": "S1GB-13-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2646": {
         "REF_FAB": "1N4007",
@@ -16006,109 +16087,111 @@
         "REF_FAB": "S1A-13-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2648": {
         "REF_FAB": "VS-MBRS360-M3/9AT",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2649": {
         "REF_FAB": "STTH112A",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2650": {
         "REF_FAB": "US1FFA",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2651": {
         "REF_FAB": "US1NWF-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2652": {
         "REF_FAB": "V8PA15HM3/I",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2653": {
         "REF_FAB": "SBR1U200P1Q-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2654": {
         "REF_FAB": "S8NC-13",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2655": {
         "REF_FAB": "SE50PAJHM3/I",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2656": {
         "REF_FAB": "NRVUS1JFA",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2657": {
         "REF_FAB": "RF201LAM4STFTR",
         "FAB": "ROHM",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2658": {
         "REF_FAB": "BZX384C12",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2659": {
         "REF_FAB": "BZX384C5V1-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2660": {
         "REF_FAB": "BZX384C3V3-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2661": {
         "REF_FAB": "BZX384C10-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2662": {
         "REF_FAB": "BZX384-C20,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2663": {
         "REF_FAB": "BZX384-C22-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2664": {
         "REF_FAB": "BZX84-C15,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2665": {
         "REF_FAB": "1N5225B-TP",
@@ -16132,7 +16215,7 @@
         "REF_FAB": "BZX84C15LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2669": {
         "REF_FAB": "BZX84C33",
@@ -16156,19 +16239,19 @@
         "REF_FAB": "BZX384C16-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2673": {
         "REF_FAB": "MMSZ4684T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2674": {
         "REF_FAB": "BZT52H-B5V1,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2675": {
         "REF_FAB": "BZX84-C15",
@@ -16180,31 +16263,32 @@
         "REF_FAB": "BZX84C30LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2677": {
         "REF_FAB": "BZX84C43-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2678": {
         "REF_FAB": "SMAZ30-13-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2679": {
         "REF_FAB": "SMAZ27-13-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2680": {
         "REF_FAB": "BZX384-C3V9, 115",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2681": {
         "REF_FAB": "BZX384-C18",
@@ -16216,13 +16300,14 @@
         "REF_FAB": "BZT52H-B12,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2683": {
         "REF_FAB": "SMBJ5347B-TP",
         "FAB": "MCC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2684": {
         "REF_FAB": "BZG05C5V1-E3-TR",
@@ -16234,49 +16319,49 @@
         "REF_FAB": "BZX384-C4V7,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2686": {
         "REF_FAB": "MMSZ4678T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2687": {
         "REF_FAB": "BZT52C5V6-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2688": {
         "REF_FAB": "LM4040CEM3-3.0+T",
         "FAB": "MAXIM",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2689": {
         "REF_FAB": "BZT52C6V2-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2690": {
         "REF_FAB": "LM4040CEM3-3.0/NOPB",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2691": {
         "REF_FAB": "BZX84C10LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2692": {
         "REF_FAB": "MM3Z5V6ST1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2693": {
         "REF_FAB": "BZT52H-B56,115",
@@ -16300,37 +16385,37 @@
         "REF_FAB": "PDZVTFTR36B",
         "FAB": "ROHM",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2697": {
         "REF_FAB": "SZSMF6.0AT1G",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2698": {
         "REF_FAB": "BZX884-B3V3,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2699": {
         "REF_FAB": "BZX384-C12,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2700": {
         "REF_FAB": "BZX384B20",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2701": {
         "REF_FAB": "BZX384B5V1",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2702": {
         "REF_FAB": "BZT52B22-HE3-08",
@@ -16348,145 +16433,146 @@
         "REF_FAB": "BZT52C4V3-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2705": {
         "REF_FAB": "BZX384C24-HE3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2706": {
         "REF_FAB": "BZX884-B7V5",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2707": {
         "REF_FAB": "BZT52H-B8V2",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2708": {
         "REF_FAB": "BZT52B22-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2709": {
         "REF_FAB": "BZT52H-B7V5",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2710": {
         "REF_FAB": "BZX884-B6V8,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2711": {
         "REF_FAB": "BZT52H-B6V2,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2712": {
         "REF_FAB": "PZU3.6B2L",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2713": {
         "REF_FAB": "PZU3.3B2L,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2714": {
         "REF_FAB": "PZU3.0B2L",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2715": {
         "REF_FAB": "SZBZX84C15LT3G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2716": {
         "REF_FAB": "SZMM5Z3V9T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2717": {
         "REF_FAB": "MMSZ5248CT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2718": {
         "REF_FAB": "BZT52B6V2-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2719": {
         "REF_FAB": "BZT52H-B2V4,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2720": {
         "REF_FAB": "MM3Z5V6C",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2721": {
         "REF_FAB": "BZX84-B3V0,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2722": {
         "REF_FAB": "TZM5231B-GS08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2723": {
         "REF_FAB": "TZM5242B-GS08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2724": {
         "REF_FAB": "TZM5252B-GS08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2725": {
         "REF_FAB": "TZM5253B-GS08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2726": {
         "REF_FAB": "TZM5243B-GS08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2727": {
         "REF_FAB": "TZM5227B-GS08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2728": {
         "REF_FAB": "BZT52B5V1-HE3-08",
@@ -16498,109 +16584,110 @@
         "REF_FAB": "BZT52H-B22",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2730": {
         "REF_FAB": "BZB84-B18,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2731": {
         "REF_FAB": "BZX384-A18-Q",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2732": {
         "REF_FAB": "BZX84-C12,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2733": {
         "REF_FAB": "BZX884S-B3V3-QYL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2734": {
         "REF_FAB": "BZX884S-B6V8-QYL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2735": {
         "REF_FAB": "PDZ18BGWJ",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2736": {
         "REF_FAB": "MMSZ16T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2737": {
         "REF_FAB": "BZX38450-C4V7-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2738": {
         "REF_FAB": "BZT52H-B2V4-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2739": {
         "REF_FAB": "BZX884B5V1L-G3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2740": {
         "REF_FAB": "BZX884B4V7L-G3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2741": {
         "REF_FAB": "BZX884-B12,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2742": {
         "REF_FAB": "1N5348BG",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2743": {
         "REF_FAB": "BZX884S-B3V9-QYL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2744": {
         "REF_FAB": "GDZ6V2LP3-7",
         "FAB": "DIODES INCORPORATED",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2745": {
         "REF_FAB": "SZMM5Z4678T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2746": {
         "REF_FAB": "BZT52C5V1-E3-18",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2747": {
         "REF_FAB": "BAS16",
@@ -16618,7 +16705,7 @@
         "REF_FAB": "1N4448W-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2750": {
         "REF_FAB": "BAV70",
@@ -16630,13 +16717,13 @@
         "REF_FAB": "BAV199,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2752": {
         "REF_FAB": "74LVC1G14SE-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2753": {
         "REF_FAB": "MMBD7000",
@@ -16648,25 +16735,27 @@
         "REF_FAB": "BAV99W",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2755": {
         "REF_FAB": "1N4148WT-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2756": {
         "REF_FAB": "BAV199T-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2757": {
         "REF_FAB": "BAV23S,215",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2758": {
         "REF_FAB": "BAT54",
@@ -16678,97 +16767,99 @@
         "REF_FAB": "MURS360-E3/57T",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2760": {
         "REF_FAB": "FDLL4148-D87Z",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2761": {
         "REF_FAB": "BAV70LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2762": {
         "REF_FAB": "FFSB3065B-F085",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2763": {
         "REF_FAB": "BAS16VV,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2764": {
         "REF_FAB": "BAS16L,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2765": {
         "REF_FAB": "1N4148WQ-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2766": {
         "REF_FAB": "BAS45AL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2767": {
         "REF_FAB": "BAS16L-QYL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2768": {
         "REF_FAB": "BAS716,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2769": {
         "REF_FAB": "RS1MWF-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2770": {
         "REF_FAB": "1N4148W",
         "FAB": "DIOTEC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2771": {
         "REF_FAB": "1N4448WQ-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2772": {
         "REF_FAB": "SBAS16XV2T5G",
         "FAB": "ONSEMI",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2773": {
         "REF_FAB": "BAS116TT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2774": {
         "REF_FAB": "SMBJ5.0CA",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2775": {
         "REF_FAB": "SMCJ33CA",
@@ -16780,13 +16871,13 @@
         "REF_FAB": "1.5KE540CA ",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2777": {
         "REF_FAB": "1.5KE480CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2778": {
         "REF_FAB": "SMCJ20CA",
@@ -16810,7 +16901,7 @@
         "REF_FAB": "SMAJ33CA-E3",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2782": {
         "REF_FAB": "SMBJ5.0A-E3",
@@ -16822,79 +16913,81 @@
         "REF_FAB": "5.0SMDJ15A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2784": {
         "REF_FAB": "1.5KE320CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2785": {
         "REF_FAB": "1.5KE160CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2786": {
         "REF_FAB": "SMBJ12A",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2787": {
         "REF_FAB": "SMAJ18A",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2788": {
         "REF_FAB": "PTVS3V3S1UR,115",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2789": {
         "REF_FAB": "SMCJ43A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2790": {
         "REF_FAB": "SMBJ33A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2791": {
         "REF_FAB": "SMBJ36A",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2792": {
         "REF_FAB": "SMBJ43A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2793": {
         "REF_FAB": "SMBJ43CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2794": {
         "REF_FAB": "SMCJ36CA-E3/57T",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2795": {
         "REF_FAB": "TPSMF4L33A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2796": {
         "REF_FAB": "PTVS33VS1UTR,115",
@@ -16906,181 +16999,187 @@
         "REF_FAB": "SMBJ36CA",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2798": {
         "REF_FAB": "SMBJ6V5CA",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2799": {
         "REF_FAB": "SMBJ5V0CA",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2800": {
         "REF_FAB": "SMBJ6V5A",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Non Recommand\u00e9"
     },
     "2801": {
         "REF_FAB": "SM12-02HTG",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2802": {
         "REF_FAB": "SMM4F5.0A-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2803": {
         "REF_FAB": "SMAJ33CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2804": {
         "REF_FAB": "SMBJ40CA",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2805": {
         "REF_FAB": "TPSMC82CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2806": {
         "REF_FAB": "1.5SMC33CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2807": {
         "REF_FAB": "5.0SMDJ30A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2808": {
         "REF_FAB": "5.0SMDJ36A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2809": {
         "REF_FAB": "5.0SMDJ30CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2810": {
         "REF_FAB": "SMCJ11CA-E3/57T",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2811": {
         "REF_FAB": "5.0SMDJ16CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2812": {
         "REF_FAB": "1.5KE600CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2813": {
         "REF_FAB": "ES1D-E3/61T",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2814": {
         "REF_FAB": "MURS320T3G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2815": {
         "REF_FAB": "SMDJ10A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2816": {
         "REF_FAB": "SMDJ13CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2817": {
         "REF_FAB": "SMDJ11CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2818": {
         "REF_FAB": "SMCJ45A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2819": {
         "REF_FAB": "1.5KE300CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2820": {
         "REF_FAB": "1.5KE6.8CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2821": {
         "REF_FAB": "SMDJ6.5CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2822": {
         "REF_FAB": "5.0SMDJ170CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2823": {
         "REF_FAB": "SMC30J10CA",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2824": {
         "REF_FAB": "SMC30J10A",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2825": {
         "REF_FAB": "5KP51CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2826": {
         "REF_FAB": "30KPA33CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2827": {
         "REF_FAB": "PTVS54VS1UTR,115",
@@ -17092,85 +17191,85 @@
         "REF_FAB": "PTVS60VS1UTR,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2829": {
         "REF_FAB": "30KPA39CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2830": {
         "REF_FAB": "30KPA42CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2831": {
         "REF_FAB": "30KPA39A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2832": {
         "REF_FAB": "D3V3Q1B2LP3-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2833": {
         "REF_FAB": "5.0SMDJ51CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2834": {
         "REF_FAB": "TPSMP15AHM3_A/H",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2835": {
         "REF_FAB": "1.5SMC300A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2836": {
         "REF_FAB": "SMBJ40A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2837": {
         "REF_FAB": "SMCJ20CA-E3/57T",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2838": {
         "REF_FAB": "1.5KE440CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2839": {
         "REF_FAB": "1.5KE400CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2840": {
         "REF_FAB": "1.5KE530CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2841": {
         "REF_FAB": "PTVS5V0S1UR,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2842": {
         "REF_FAB": "30KPA54CA",
@@ -17182,271 +17281,272 @@
         "REF_FAB": "SM30T33CAY",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2844": {
         "REF_FAB": "PTVS16VS1UR,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2845": {
         "REF_FAB": "1.5KE440CA",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2846": {
         "REF_FAB": "SMBJ15CA-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2847": {
         "REF_FAB": "SMBJ48A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2848": {
         "REF_FAB": "PTVS6V0S1UR",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2849": {
         "REF_FAB": "5.0SMDJ40CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2850": {
         "REF_FAB": "5.0SMDJ40A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2851": {
         "REF_FAB": "SMAJ40A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2852": {
         "REF_FAB": "PTVS7V5U1UPAZ",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2853": {
         "REF_FAB": "SMAJ5.0A-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2854": {
         "REF_FAB": "1.5KE300A",
         "FAB": "Littelfuse",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2855": {
         "REF_FAB": "SMBG51AHE3/52",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2856": {
         "REF_FAB": "SMBJ33CA-Q",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2857": {
         "REF_FAB": "PTVS20VS1UR,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2858": {
         "REF_FAB": "PTVS14VS1UR,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2859": {
         "REF_FAB": "PTVS14VS1UR-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2860": {
         "REF_FAB": "SMBJ48CA-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2861": {
         "REF_FAB": "SMBJ350CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2862": {
         "REF_FAB": "PESD2IVN24-TR",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2863": {
         "REF_FAB": "SMBJ30A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2864": {
         "REF_FAB": "SMCJ48CA-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2865": {
         "REF_FAB": "SMBJ60CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2866": {
         "REF_FAB": "SMBJ20CA-Q",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2867": {
         "REF_FAB": "SMBJ36CA-Q",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2868": {
         "REF_FAB": "SMBJ22CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2869": {
         "REF_FAB": "SMCJ350CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2870": {
         "REF_FAB": "SMBJ22A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2871": {
         "REF_FAB": "1.5KE530A-AT",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2872": {
         "REF_FAB": "1.5KE350A-AT",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2873": {
         "REF_FAB": "SMDJ48CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2874": {
         "REF_FAB": "1.5KE350CA-AT",
         "FAB": "YAGEO",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2875": {
         "REF_FAB": "5.0SMDJ48CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2876": {
         "REF_FAB": "5.0SMDJ43A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2877": {
         "REF_FAB": "5.0SMDJ48A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2878": {
         "REF_FAB": "PTVS12VU1UPAZ",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2879": {
         "REF_FAB": "PTVS10VS1UR-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2880": {
         "REF_FAB": "SMCJ12CA",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2881": {
         "REF_FAB": "SMAJ15A-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2882": {
         "REF_FAB": "SMCJ40A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2883": {
         "REF_FAB": "SMBJ26A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2884": {
         "REF_FAB": "SMF150A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2885": {
         "REF_FAB": "AQ05C-01FTG",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2886": {
         "REF_FAB": "5.0SMDJ70A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2887": {
         "REF_FAB": "VTVS11GSMF-HM3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2888": {
         "REF_FAB": "DF04S2",
@@ -17464,13 +17564,14 @@
         "REF_FAB": "SRV05-4.TCT",
         "FAB": "SEMTECH",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2891": {
         "REF_FAB": "PESD12VL2BT",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2892": {
         "REF_FAB": "IP4252CZ12-6-TTL",
@@ -17482,7 +17583,7 @@
         "REF_FAB": "PESD5V0S1UB,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2894": {
         "REF_FAB": "PESD15VS1UB",
@@ -17494,13 +17595,14 @@
         "REF_FAB": "TPD2E001DZDR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2896": {
         "REF_FAB": "TPD2E001DRLR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2897": {
         "REF_FAB": "CLPS145V0-G",
@@ -17512,19 +17614,19 @@
         "REF_FAB": "CDSOT23-SM712",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2899": {
         "REF_FAB": "TPD2S017DBVR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2900": {
         "REF_FAB": "CDSOD323-T05C",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2901": {
         "REF_FAB": "GSOT05C-E3-08",
@@ -17536,13 +17638,14 @@
         "REF_FAB": "PESD3V3L1BA,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2903": {
         "REF_FAB": "TPD8E003DQDR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2904": {
         "REF_FAB": "PESD5V0L1BA",
@@ -17554,85 +17657,87 @@
         "REF_FAB": "PTVS33VP1UP,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2906": {
         "REF_FAB": "PESD3V3S1UB,115",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2907": {
         "REF_FAB": "PESD24VS1UB",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2908": {
         "REF_FAB": "ESD5Z5.0T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2909": {
         "REF_FAB": "ESD9X5.0ST5G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2910": {
         "REF_FAB": "UCLAMP3311T.TCT",
         "FAB": "SEMTECH",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2911": {
         "REF_FAB": "NUF2101MT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2912": {
         "REF_FAB": "CDSOD323-T12C",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2913": {
         "REF_FAB": "TPD4E001DBVR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2914": {
         "REF_FAB": "TPD6E001RSER",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2915": {
         "REF_FAB": "CG0603MLU-05E",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2916": {
         "REF_FAB": "USBLC6-2SC6",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2917": {
         "REF_FAB": "TPD1E6B06DPLR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2918": {
         "REF_FAB": "USBLC6-4SC6",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2919": {
         "REF_FAB": "1.5SMC33CA",
@@ -17644,13 +17749,14 @@
         "REF_FAB": "VCAN26A2-03GHE3-18",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2921": {
         "REF_FAB": "SRV05-4-P-T7",
         "FAB": "PROTEK DEVICES",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2922": {
         "REF_FAB": "VCAN33A2-03SHE3-08",
@@ -17662,61 +17768,61 @@
         "REF_FAB": "CDSOD323-T12S",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2924": {
         "REF_FAB": "CDSOD323-T15S",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2925": {
         "REF_FAB": "PESD12VS1UB,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2926": {
         "REF_FAB": "PESD15VL2BT,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2927": {
         "REF_FAB": "DESD2CAN2SOQ-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2928": {
         "REF_FAB": "NUP2115LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2929": {
         "REF_FAB": "ESDCAN06-2BLY",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2930": {
         "REF_FAB": "ESD9X3.3ST5G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2931": {
         "REF_FAB": "SP3205-01ETG",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2932": {
         "REF_FAB": "VBUS05B1-SD0-G4-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2933": {
         "REF_FAB": "ESD7331MUT5G",
@@ -17728,97 +17834,98 @@
         "REF_FAB": "SMF40A",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2935": {
         "REF_FAB": "SP3030-01ETG",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2936": {
         "REF_FAB": "DT1240A-04LP20-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2937": {
         "REF_FAB": "PESD24VS2UQ,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2938": {
         "REF_FAB": "VCAN36A2-03S-E3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2939": {
         "REF_FAB": "PESD18VF1BL-QYL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2940": {
         "REF_FAB": "SP4020-01FTG",
         "FAB": "LITTELFUSE",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2941": {
         "REF_FAB": "ESDA25P35-1U1M",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2942": {
         "REF_FAB": "ESDA25W",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2943": {
         "REF_FAB": "ESD321DPYR",
         "FAB": "TEXAS INSTRUMENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2944": {
         "REF_FAB": "SZNUP2105LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2945": {
         "REF_FAB": "SZESD9X5.0ST5G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2946": {
         "REF_FAB": "ESD5Z3.3T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2947": {
         "REF_FAB": "SMF48A-M3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2948": {
         "REF_FAB": "ESD1V8WT",
         "FAB": "DIOTEC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2949": {
         "REF_FAB": "ESDAXLC5-1U2",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2950": {
         "REF_FAB": "BAT54J",
@@ -17830,7 +17937,7 @@
         "REF_FAB": "BAT54J,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2952": {
         "REF_FAB": "BAS70SL",
@@ -17842,7 +17949,7 @@
         "REF_FAB": "MBRS260T3G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2954": {
         "REF_FAB": "BAT54C",
@@ -17854,13 +17961,13 @@
         "REF_FAB": "STPS20200CG-TR",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2956": {
         "REF_FAB": "IDK08G65C5",
         "FAB": "INFINEON",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2957": {
         "REF_FAB": "BAT54S,235",
@@ -17872,13 +17979,14 @@
         "REF_FAB": "1PS76SB40",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "2959": {
         "REF_FAB": "MBR0540T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2960": {
         "REF_FAB": "PMEG3030EP",
@@ -17890,31 +17998,32 @@
         "REF_FAB": "RB706F-40T106",
         "FAB": "ROHM",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2962": {
         "REF_FAB": "BAT54,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "2963": {
         "REF_FAB": "DFLS220L-7",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2964": {
         "REF_FAB": "BAS70-05",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2965": {
         "REF_FAB": "BAT54SLT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2966": {
         "REF_FAB": "DB2W31900L",
@@ -17944,25 +18053,25 @@
         "REF_FAB": "MBR0520LT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2971": {
         "REF_FAB": "1PS79SB70,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2972": {
         "REF_FAB": "SS2PH10-M3/84A",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2973": {
         "REF_FAB": "BAS70-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2974": {
         "REF_FAB": "SS16",
@@ -17980,19 +18089,19 @@
         "REF_FAB": "BAS70-04W",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2977": {
         "REF_FAB": "US1M-TP",
         "FAB": "MCC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2978": {
         "REF_FAB": "MBRS140T3G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2979": {
         "REF_FAB": "PMEG10030ELP",
@@ -18010,7 +18119,7 @@
         "REF_FAB": "MBR130T1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2982": {
         "REF_FAB": "MBRA210ET3G",
@@ -18022,61 +18131,63 @@
         "REF_FAB": "CUS08F30",
         "FAB": "TOSHIBA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2984": {
         "REF_FAB": "STPS1L30U",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2985": {
         "REF_FAB": "BAS40-05-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2986": {
         "REF_FAB": "BAS70-04",
         "FAB": "NXP",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2987": {
         "REF_FAB": "BAT54CLT1G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2988": {
         "REF_FAB": "1N5819HW-7-F",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "2989": {
         "REF_FAB": "SBRT5A50SAF-13",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2990": {
         "REF_FAB": "V10P20-M3/86A",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2991": {
         "REF_FAB": "VS-20TQ045S-M3",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2992": {
         "REF_FAB": "STPS1045B",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2993": {
         "REF_FAB": "RB161L-40TE25",
@@ -18100,7 +18211,7 @@
         "REF_FAB": "V20PW60-M3/I",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "2997": {
         "REF_FAB": "C4D02120A",
@@ -18118,25 +18229,25 @@
         "REF_FAB": "FFSB20120A-F085",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3000": {
         "REF_FAB": "FFSB10120A-F085",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3001": {
         "REF_FAB": "RBR3MM30ATR",
         "FAB": "ROHM",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3002": {
         "REF_FAB": "SS14HE3_B/H",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3003": {
         "REF_FAB": "GC15MPS12-247",
@@ -18154,13 +18265,13 @@
         "REF_FAB": "STPS340U",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3006": {
         "REF_FAB": "FFSH50120A",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3007": {
         "REF_FAB": "C3D25170H",
@@ -18178,31 +18289,31 @@
         "REF_FAB": "PMEG40T50EPX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3010": {
         "REF_FAB": "PMEG3020EGWX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3011": {
         "REF_FAB": "RBR3MM40ATFTR",
         "FAB": "ROHM",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3012": {
         "REF_FAB": "BAT54CM,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3013": {
         "REF_FAB": "FFSH2065B-F085",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3014": {
         "REF_FAB": "AIDW40S65C5XKSA1",
@@ -18214,19 +18325,20 @@
         "REF_FAB": "STPS2L30A",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "3016": {
         "REF_FAB": "STTH102A",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3017": {
         "REF_FAB": "SS12P4CHM3_A/H",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3018": {
         "REF_FAB": "ACDBCT340-HF",
@@ -18238,103 +18350,103 @@
         "REF_FAB": "MBRS1100T3G",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3020": {
         "REF_FAB": "BAT54XY,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3021": {
         "REF_FAB": "BAT54L,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3022": {
         "REF_FAB": "VSS8D5M10-M3/I",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3023": {
         "REF_FAB": "V10P10-M3/86A",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3024": {
         "REF_FAB": "PMEG4010EPK,315",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3025": {
         "REF_FAB": "PMEG1020EJ,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3026": {
         "REF_FAB": "V12PM45HM3/H",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3027": {
         "REF_FAB": "PMEG6002EB,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3028": {
         "REF_FAB": "VS-QA250FA20",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3029": {
         "REF_FAB": "VBT5202-M3/4W",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3030": {
         "REF_FAB": "PMEG60T50ELPX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3031": {
         "REF_FAB": "BYS10-35-E3/TR",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3032": {
         "REF_FAB": "PMEG2005CT,215",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3033": {
         "REF_FAB": "SS8P3LHM3_A/I",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3034": {
         "REF_FAB": "PMEG2010EA,135",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3035": {
         "REF_FAB": "SD103AW",
         "FAB": "DIOTEC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3036": {
         "REF_FAB": "PMEG045V100EPDZ",
@@ -18346,67 +18458,69 @@
         "REF_FAB": "PMEG6002EB-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3038": {
         "REF_FAB": "PMEG045V100EPE-QZ",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3039": {
         "REF_FAB": "PMEG4010CPA,115",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3040": {
         "REF_FAB": "STPS1150AY",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3041": {
         "REF_FAB": "SS10PH45HM3_A/H",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3042": {
         "REF_FAB": "PMEG100T10ELRX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3043": {
         "REF_FAB": "GD60MPS17H",
         "FAB": "GENESIC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Obsol\u00e8te"
     },
     "3044": {
         "REF_FAB": "UJ3D1210K2",
         "FAB": "ON SEMICONDUCTOR",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3045": {
         "REF_FAB": "PDS360-13",
         "FAB": "DIODES INC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "3046": {
         "REF_FAB": "VS-3C20ET07S2L-M3",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3047": {
         "REF_FAB": "RB751S-40DP-TP",
         "FAB": "MICRO COMMERCIAL COMPONENTS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3048": {
         "REF_FAB": "LSIC2SD120D15",
@@ -18418,61 +18532,62 @@
         "REF_FAB": "IDK20G120C5XTMA1",
         "FAB": "INFINEON",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3050": {
         "REF_FAB": "BAT54SW-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3051": {
         "REF_FAB": "PMEG4010EPK-QYL",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3052": {
         "REF_FAB": "BAT54FILM",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3053": {
         "REF_FAB": "BAS70JFILM",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3054": {
         "REF_FAB": "PMEG4010EGW-QJ",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "Autre"
     },
     "3055": {
         "REF_FAB": "PMEG4010BEA-QX",
         "FAB": "NEXPERIA",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3056": {
         "REF_FAB": "BAS70-04WFILM",
         "FAB": "ST MICROELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3057": {
         "REF_FAB": "RB751S-40DP-TP",
         "FAB": "MCC",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3058": {
         "REF_FAB": "BAS40LTH-G3-08",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3059": {
         "REF_FAB": "LM4040CEM3-3.0/NOPB",
@@ -18484,7 +18599,7 @@
         "REF_FAB": "750315371",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3061": {
         "REF_FAB": "1682PRS003",
@@ -18526,49 +18641,50 @@
         "REF_FAB": "760390014",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3068": {
         "REF_FAB": "750313734",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3069": {
         "REF_FAB": "HCTSM80910BAL-E",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true,
+        "New_Status": "\u00c0 v\u00e9rifier"
     },
     "3070": {
         "REF_FAB": "HCTSM80809AAL-E",
         "FAB": "BOURNS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3071": {
         "REF_FAB": "PM2190.083NLT",
         "FAB": "PULSE ELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3072": {
         "REF_FAB": "PM2190.011NLT",
         "FAB": "PULSE ELECTRONICS",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3073": {
         "REF_FAB": "750811330",
         "FAB": "WURTH ELEKTRONIK",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3074": {
         "REF_FAB": "IHTH1125KZEB6R8M5A",
         "FAB": "VISHAY",
         "Status": "ACTIF",
-        "Checked": false
+        "Checked": true
     },
     "3075": {
         "REF_FAB": "IHTH1125KZEB3R3M5A",

@@ -3,10 +3,10 @@ import pandas as pd
 import numpy as np
 from src.Class.Demande import Demande
 from src.core.API_Distrib import get_digikey_token
-FILE_PATH_ORIGIN = "src/test/BT.json"
-FILE_PATH_CHANGED = "src/test/BT_c_V3.json"
+FILE_PATH_ORIGIN = "src/Macro/BT.json"
+FILE_PATH_CHANGED = "src/Macro/BT_c_V3.json"
 def create_BT_json():
-    Base_technique = pd.read_excel(io="src/test/BT_Consult.xlsx",sheet_name="BT")
+    Base_technique = pd.read_excel(io="src/Macro/BT_Consult.xlsx",sheet_name="BT")
 
     # Base_technique.fillna("", inplace=True)
     Base_technique_json = {}
