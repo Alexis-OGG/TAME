@@ -1,0 +1,60 @@
+# Load cell
+- 4 Standard Load cell
+- 6 Miniature Load cell
+- 35 High capacity Load Cell
+- 20 Multi-Axis Load cell
+- 19 Custom Load pins
+- 34 Single point weighing cell
+
+# Inclinometer
+- 27 Single Axis Inclinometer
+- 29 Multi-Axis Inclinometer
+- 37 Servo Inclinometer
+- 85 Digital Inclinometers
+
+# Accelerometer
+- 30 Single Axis Accelerometer
+- 31 Multi-Axis Accelerometer
+- 66 Single Axis Piezoelectric
+- 67 Multi-Axis Piezoelectric
+- 69 Vibration Velocity
+
+# Dynamometer Test Stand
+- 38 Crane scales Dynamometers
+- 39 Mechanical Force Gauge
+- 40 Digital Force Gauge
+- 41 Manual Test Stand
+- 42 Motorized Test Stand
+- 59 Attachements Accessories
+
+# Torque sensor
+- 25 Static Torque sensor
+- 24 Rotary Torque sensor
+- 26 Digital Torque sensor
+- 82 Screwdriver torque wrench
+- 68 Custom Torque Sensors
+
+# Pressure sensor
+- Pressure sensors
+- Digital manometer
+- Differential pressure transducers
+- Flush diaphragm pressure transducer
+- Water monitors meter
+
+# Displacement sensor
+- 32 Cable displacement sensor
+- 33 Angular and Linear position sensors
+- 36 LVDT Position Sensor
+- 84 Incremental Encoder
+- 56 Digital Gauges-Magnescale
+- 58 Digital Magnetique Scale-Magnescale
+- 57 Digital Rulers-Magnescale
+- 48 Eddy current probe
+- 81 Laser Sensor
+
+# Instruments
+- 21 Signal conditioning
+- 22 Digital Display
+- 23 Data acquisition
+- 47 Wireless system
+- 65 Junction Boxes
