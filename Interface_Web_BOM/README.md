@@ -48,12 +48,6 @@ ANTHROPIC_API_KEY="votre_cle_claude"
 
 ### Prérequis
 
-* **Python** (Exemple Version : 3.14) -> Lien de téléchargement : https://www.python.org/downloads/ | Vérifier que python est bien installé avec la commande :
-    ```bash
-    python -V
-    ```
-
-
 * Si installation via un conteneur **Docker**, Installer **Docker Desktop** (ou Docker Engine sous Linux) -> lien de téléchargement : https://docs.docker.com/engine/install/ | Vérifier que le démon Docker est démarré avec la commande :
     ```bash
     docker --version
@@ -91,13 +85,14 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ```bash
 pip install uv
 ```
-#### C) Création de l'environnement
+Redémarrage de l'invité de commandes nécessaire pour continuer les prochaines étapes
+#### b) Création de l'environnement
 ```bash
 uv venv
 .venv\Scripts\activate
 ```
 
-#### C) Installer les dépendances
+#### c) Installer les dépendances
 ```bash
 uv pip install -r requirements.txt
 ```

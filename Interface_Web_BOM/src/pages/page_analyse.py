@@ -101,7 +101,7 @@ def analyse_page():
             st.session_state.text = st.text_input(label="FORMAT -> MPN1;MPN2;MPN3",placeholder="Rentrez un ou plusieurs composants",type='search')
         
         with col2:
-            st.session_state.file = st.file_uploader(label="BOM",accept_multiple_files=False,type=[".csv",".xlsx"])
+            st.session_state.file = st.file_uploader(label="BOM",accept_multiple_files=False,type=[".csv",".xlsx",".xlsm"])
         label_bouton = "Lancer l'analyse"
         type_bouton = "primary"
     else:
