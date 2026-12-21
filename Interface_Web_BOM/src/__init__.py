@@ -90,7 +90,7 @@ def main():
     if "nombre_max_equiv" not in st.session_state:
         st.session_state.nombre_max_equiv=1
     if "cloud_AI_available" not in st.session_state:
-        st.session_state.cloud_AI_available= os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY")
+        st.session_state.cloud_AI_available= os.getenv("GITHUB_COPILOT_ENABLED") or os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY")
     if "local_AI_available" not in st.session_state:
             st.session_state.local_AI_available=ollama_disponible()
     if 'type_AI' not in st.session_state:

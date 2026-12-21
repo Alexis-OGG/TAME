@@ -42,8 +42,12 @@ GEMINI_API_KEY="votre_cle_gemini"
 GROQ_API_KEY= "votre_cle_groq"
 OPENAI_API_KEY="votre_cle_openai"
 ANTHROPIC_API_KEY="votre_cle_claude"
+GITHUB_COPILOT_ENABLED = "true" # Si vous utilisez Github Copilot
 ```
-
+Si vous utilisez Github Copilot, vous devez vous identifier (une seule fois) avant le lancement de l'interface avec la commande suivante : 
+```bash
+.\.venv\Scripts\python.exe -c "from litellm.llms.github_copilot.authenticator import Authenticator; auth = Authenticator(); tok = auth.get_access_token(); print('TOKEN OK:', bool(tok))"
+```
 ## Getting Started
 
 ### Prérequis

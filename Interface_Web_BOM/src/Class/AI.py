@@ -19,6 +19,7 @@ Exemple
 from ollama import chat, ChatResponse
 import litellm 
 from litellm import Router
+litellm.drop_params = True
 import json
 import os
 import logging
@@ -47,28 +48,41 @@ def build_router() -> Router:
     """
     model_list: list[dict] = []
 
-    # 1. Groq
+    # 1. Github Copilot
+    copilot_enabled = os.getenv("GITHUB_COPILOT_ENABLED", "").lower() in {"1", "true", "yes"}
+    if copilot_enabled:
+        copilot_headers = {
+            "editor-version": "vscode/1.96.0",
+            "Copilot-Integration-Id": "vscode-chat",
+        }
+        model_list.extend([
+            # Pool (priorité au modèle Free auto + repli léger)
+            {"model_name": "pool", "litellm_params": {"model": "github_copilot/gpt-5.4-nano", "extra_headers": copilot_headers,"additional_drop_params": ["temperature", "top_p"]}},
+            # Secours
+            {"model_name": "secours", "litellm_params": {"model": "github_copilot/gpt-4.1", "extra_headers": copilot_headers}},
+        ])
+    # 2. Groq
     if os.getenv("GROQ_API_KEY"):
         model_list.extend([
             {"model_name": "pool", "litellm_params": {"model": "groq/llama-3.3-70b-versatile", "tpm": 6000}},
             {"model_name": "pool", "litellm_params": {"model": "groq/openai/gpt-oss-120b", "tpm": 8000}},
             {"model_name": "pool", "litellm_params": {"model": "groq/openai/gpt-oss-20b", "tpm": 8000}},
         ])
-    # 2. OpenAI
+    # 3. OpenAI
     if os.getenv("OPENAI_API_KEY"):
         model_list.extend([
             {"model_name": "pool", "litellm_params": {"model": "openai/gpt-4o-mini", "api_key": os.getenv("OPENAI_API_KEY")}},
             {"model_name": "secours", "litellm_params": {"model": "openai/gpt-4o", "api_key": os.getenv("OPENAI_API_KEY")}},
         ])
 
-    # 3. Claude (Anthropic)
+    # 4. Claude (Anthropic)
     if os.getenv("ANTHROPIC_API_KEY"):
         model_list.extend([
             {"model_name": "pool", "litellm_params": {"model": "anthropic/claude-3-5-haiku-latest", "api_key": os.getenv("ANTHROPIC_API_KEY")}},
             {"model_name": "secours", "litellm_params": {"model": "anthropic/claude-sonnet-4-5", "api_key": os.getenv("ANTHROPIC_API_KEY")}},
         ])
 
-    # 4. Gemini (Google)
+    # 5. Gemini (Google)
     if os.getenv("GEMINI_API_KEY"):
         model_list.append({
             "model_name": "secours",
@@ -105,7 +119,11 @@ def build_router() -> Router:
 
 
 # Router partagé, construit au chargement du module (None si aucune clé d'API cloud).
-ROUTER = build_router()
+try:
+    ROUTER = build_router()
+except Exception as exc:
+    logging.getLogger(__name__).warning("Router LiteLLM non initialisé au démarrage : %s", exc)
+    ROUTER = None
 
 
 class Agent_AI:
@@ -384,76 +402,95 @@ class Agent_AI:
             épuisé ou si la génération est annulée.
         """
         # Alias par défaut : le pool de modèles cloud défini dans `build_router()`.
-        if self.model == None :
-            model = "pool"
-        else:
-            model = self.model
-        if message : self.messages.append({"role": "user", "content": message})
+        model = "pool" if self.model is None else self.model
+        print(model)
+        if message:
+            self.messages.append({"role": "user", "content": message})
 
-        # Conversion du JSON Schema en `response_format` strict compatible API OpenAI/litellm.
-        if self.format :
-            format = {
+        # Évite de masquer le builtin `format` et prépare le schéma si demandé.
+        response_format = None
+        if self.format:
+            response_format = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "Format_1", 
-                    "strict": True,
-                    "schema": self.format
-                }
+                    "name": "Format_1",
+                    "schema": self.format,
+                },
             }
-        else :
-            format = None
+
+        reasoning_effort = "medium" if think else None
+        # Détection simple si le modèle cible est un alias Copilot sans autre provider
+        is_copilot_only = model in {"copilot", "copilot_plus"}
+
         logger.info("===DEBUT Réponse en Streaming de l'IA Cloud...===")
-        # Boucle agentique bornée par `max_steps` (génération -> outils -> génération ...).
         for _ in range(max_steps):
             if fonction_annulation and fonction_annulation():
                 break
 
-            stream = ROUTER.completion(
-                model=model, 
-                messages=self.messages,
-                tools=self.tools, 
-                stream=True,
-                temperature=temperature,
-                top_p=top_p,
-                presence_penalty=presence_penalty,
-                seed=seed,
-                reasoning_effort="medium" if think else None, 
-                num_retries=5,
-                timeout=60,
-                response_format=format,
-                allowed_openai_params=['presence_penalty']
-                )
+            kwargs: dict = {
+                "model": model,
+                "messages": self.messages,
+                "tools": self.tools,
+                "stream": True,
+                "presence_penalty": presence_penalty,
+                "seed": seed,
+                "timeout": 60,
+                "response_format": response_format,
+                "allowed_openai_params": ["presence_penalty"],
+            }
+
+            if reasoning_effort is not None:
+                kwargs["reasoning_effort"] = reasoning_effort
+
+            kwargs["temperature"] = temperature
+            # N'envoie top_p que si le raisonnement n'est pas actif (évite UnsupportedParamsError
+            # sur gpt-5.6-luna / github_copilot) et si la valeur est explicite.
+            if reasoning_effort is None and not is_copilot_only and top_p is not None:
+                kwargs["top_p"] = top_p
+
+            # Si self.tools est vide, évitez de passer tools=None/[] si certains backends le refusent
+            if not self.tools:
+                kwargs.pop("tools", None)
+
+            stream = ROUTER.completion(**kwargs)
             chunks = []
             for chunk in stream:
                 chunks.append(chunk)
                 delta = chunk.choices[0].delta
                 if delta.content:
-                    print(delta.content, end="", flush=True)   # affichage en direct
-    
-            # Reconstruit le message complet (texte + appels d'outils) à partir des chunks
+                    print(delta.content, end="", flush=True)
+
+            if not chunks:
+                logger.warning("Flux vide reçu du Router.")
+                return ""
+
             msg = litellm.stream_chunk_builder(chunks, messages=self.messages).choices[0].message
             tool_calls = msg.tool_calls or []
-    
+
             self.messages.append({
                 "role": "assistant",
                 "content": msg.content,
                 "tool_calls": [tc.model_dump() for tc in tool_calls] or None,
             })
-            # Pas d'appel d'outil = réponse finale.
+
             if not tool_calls:
                 logger.info("===FIN Réponse en Streaming de l'IA Cloud...===")
                 return msg.content or ""
-    
-            # Exécution des outils ; une erreur est renvoyée au LLM sous forme de texte.
+
             for tc in tool_calls:
                 args = json.loads(tc.function.arguments or "{}")
                 print(f"\n[outil] {tc.function.name}({args})")
                 try:
-                    result =  self.available_functions[tc.function.name](**args)
+                    result = self.available_functions[tc.function.name](**args)
                 except Exception as e:
                     result = f"Erreur : {e}"
-                self.messages.append({"role": "tool", "tool_call_id": tc.id,
-                                "name": tc.function.name, "content": str(result)})
+                self.messages.append({
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "name": tc.function.name,
+                    "content": str(result),
+                })
+
         logger.info("===FIN Réponse en Streaming de l'IA Cloud...===")
         return "Nombre maximal d'étapes atteint"
 
